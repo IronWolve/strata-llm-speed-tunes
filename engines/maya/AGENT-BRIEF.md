@@ -9,8 +9,13 @@ for single RTX 5090 (32 GiB, sm_120a) + 1-socket Ryzen 9 9950X3D (64 GiB DDR5) +
      and pick_rows1 with 306-vector ggml startup parity check and MSVC __cpuidex/_xgetbv detection.
    - Guard GCC inline-asm barriers in exl3_cpu.cpp with #if defined(__GNUC__) || defined(__clang__).
    - Implement Windows GetLogicalProcessorInformationEx CCD0 (96 MiB L3) physical-core pinning
-     (MAYA_GLM_CPU_PIN=1), use std::memory_order_seq_cst on Workers::run gen_ store before
-     sleeping_ load, and overlap NVMe chunk reads with fast_cpu_experts on cpu_pool.
+     (MAYA_GLM_CPU_PIN=1, Basalt PR #584 SetThreadGroupAffinity), use std::memory_order_seq_cst
+     on Workers::run gen_ store before sleeping_ load, and overlap NVMe chunk reads with
+     fast_cpu_experts on cpu_pool.
+   - Include Windows 11 SystemFileCacheInformation (MmSystemCacheWs, B1) in RAM budget accounting
+     and support \\?\ extended-length UTF-8 paths + TF5 continuation-consensus SuffixDrafter +
+     Basalt PR #929 all-VRAM prior gated on off_card_share=1.0 default + PR #1082 raw image
+     SHA-256 vision cache before PIL normalize.
 2. DFlash 2 v2 fused verify window (1-socket 64 GB safe):
    - Wire F->disk_skip_from, F->disk_skip_w, and layer-gated F->miss_w into glm_window.cu
      gf::moe_route(...) calls (never hardcode 8, 0.0f, 0.0f).
@@ -28,4 +33,7 @@ for single RTX 5090 (32 GiB, sm_120a) + 1-socket Ryzen 9 9950X3D (64 GiB DDR5) +
 4. Guardrails:
    - Verify cuobjdump LOCAL:0; NEVER port 117.7 KB dynamic smem moe_gate_up_kernel (sm_120a max
      is 99 KB), MAYA_GLM_DECODE_CHUNK=4096, or MAYA_GLM_RAM_RESIDENT=1 on 64 GB RAM.
+   - NEVER call cudaStreamQuery(F->cs) from Maya's concurrent fast_service background thread on
+     Windows CUDA WDDM: cross-thread CUcontext lock contention cuts coding decode -38.1%
+     (41.92 -> 25.95 tok/s) and warmup -60.8%. Keep WDDM flush strictly same-thread.
 ```

@@ -21,7 +21,8 @@ Naively keeping a `1–6 GiB` Vision Transformer (`mmproj` / SigLIP2 / ViT) perm
 1. **Phase-Liveness Workspace Union + Query Chunking (`inkling`):**
    - Alias mutually exclusive ViT scratch buffers (`patch`, `qkv`, `attn`, `mlp`, `merge`) in a single 256-byte-aligned union (`union_bytes = max(...)`).
    - Chunk batched self-attention along the query axis (`Q_CHUNK = 512`) so scratch scales **$O(S)$** instead of $O(S^2)$ up to `4096×4096` images.
-2. **Content-Hashed `ImageEmbedCache` + `image_aware_match`:**
+2. **Content-Hashed `ImageEmbedCache` + Raw Image SHA-256 Cache Before PIL Normalize (`Basalt PR #1082`):**
+   - Hash raw input image bytes with SHA-256 **before** PIL decode & PNG re-encode (`compress_level=1`), skipping redundant PNG compression on repeated multi-turn images (shipped in `basalt` and `maya`, `176/176` server tests pass).
    - Hash `(grid_h, grid_w, pixel_values)` with FNV-1a into a 16-entry / `512 MiB` LRU cache (`ImageSpan {start, len, hash}`). Multi-turn GUI/browser agents that resend screenshots skip re-running ViT **and** keep `prompt_ckpt` KV cache hits intact!
 3. **Never Permanently Drop Speculative Decoding After an Image (`hy4` `V26`):**
    - For all generated text tokens after an image (`p0 >= vis->tab_n`), 3D M-RoPE collapses to a **uniform scalar shift `idx + pos.delta`** across all 3 axes.

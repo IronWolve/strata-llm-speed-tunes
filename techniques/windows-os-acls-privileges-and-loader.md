@@ -87,5 +87,8 @@ See verbatim implementation in [`engines/basalt/src/win_privileges_and_lock_resi
   - Open model/Engram files with `FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED | FILE_FLAG_RANDOM_ACCESS` and reuse a `thread_local` RAII `OVERLAPPED` event (`CreateEventA`) — **never** call `CloseHandle(ev)` inside the read loop (fixes double-close `V03`) and **never** call `CreateFileW`/`CloseHandle` per token (`61 µs -> 3–5 µs`, `10–20×` faster).
 - **Network / NAS / SMB Readahead Guard (`is_remote_file`, `RustingStrata P8`):**
   - Check UNC prefix (`\\server\share` / `\\?\UNC\...`) and `GetDriveTypeW(root) == DRIVE_REMOTE`; skip `PrefetchVirtualMemory` / pre-touch loops on network drives so NAS models aren't read twice!
-- **UTF-8 File Open (`open_file_utf8`) & Ctrl+C Handler (`SetConsoleCtrlHandler`):**
-  - Convert UTF-8 paths via `MultiByteToWideChar(CP_UTF8, ...)` + `_wfopen`/`CreateFileW` so international model filenames never fail on Windows, and install `SetConsoleCtrlHandler` for clean subprocess interrupt teardown.
+- **UTF-8 File Open (`open_file_utf8`), `\\?\` Long Paths (`>= 248` UTF-16) & Ctrl+C Handler (`SetConsoleCtrlHandler`):**
+  - Convert UTF-8 paths via `MultiByteToWideChar(CP_UTF8, ...)` + `_wfopen`/`CreateFileW` (prepending `\\?\` when UTF-16 length `>= 248` so deeply nested HuggingFace caches never hit Windows `MAX_PATH = 260`), and install `SetConsoleCtrlHandler` for clean subprocess interrupt teardown.
+- **WDDM Immediate `cudaStreamQuery` Flush Rule (`Basalt PR #1040` + Phase 4 Guardrail):**
+  - Flushing async copy/graph launches with `cudaStreamQuery(stream)` **from the same producer thread** immediately after `cudaGraphLaunch` eliminates WDDM command-buffer batching stalls (verified win in `basalt` and `inkling` `#1`).
+  - **CRITICAL GUARDRAIL:** **NEVER** call `cudaStreamQuery` from a *second* concurrent polling/service thread on CUDA WDDM (live Maya A/B measured **`-38.1%`** decode and **`-60.8%`** warmup loss from cross-thread `CUcontext` mutex contention against main-thread graph launches!).

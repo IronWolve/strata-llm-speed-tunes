@@ -11,7 +11,7 @@
 
 | Profile | Mode | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- | :--- |
-| **`#36` `DFlash 2` (`v2` Fused Graphs + 16C `WIN_CPU_MERGE`)** | Turbo + 3-seg `DFlash 2` | **`41.4–42.6 tok/s`** C++20 coding (**`93.4%` acc**) · **`35.8–38.0 tok/s`** `T=1.0` thinking | `1.3 s` TTFT, `0.151 ms/exp` 16C physical pool (**`+19.0%`** over 256 GB Xeon defaults!) |
+| **`#36` `DFlash 2` (`v2` Fused Graphs + 16C `WIN_CPU_MERGE` + Phase 4)** | Turbo + 3-seg `DFlash 2` | **`42.18 tok/s`** `T=1.0` thinking (**`96.5%` acc**, **`+11.0%`** new record!) · **`41.92–42.6 tok/s`** C++20 coding (**`92.9–93.4%` acc**) | `1.2 s` TTFT, `0.151 ms/exp` 16C physical pool, `B1` + `TF5` + `PR #584` + `PR #1082` |
 | **`#33` 1-Tok KDA+DSA-FFN Graphs** | Turbo (`SPLIT_SHARED` + `MV_BF16_W1`) | **`39.8–40.4 tok/s`** C++20 coding · **`38.0 tok/s`** `T=1.0` thinking | `83.1%` VRAM hit, `1.3 s` TTFT, `0` verify clashes |
 | **`#34` Exact Lossless** | `0` skipped experts (`100%` exact) | **`11.9–12.9 tok/s`** (`13.3` peak) | `76%` pinned (`VRAM + DDR5 = 64.2–64.8 GB`), `0.115 ms/exp` Zen 5 AVX-512 |
 | **`#35` Multimodal Vision** | `VLEND` / `VRECLAIM` GPU ViT | **`38+ tok/s`** text · **`22.7 tok/s`** GPU vision | `0` idle ViT VRAM (`--prefill 16384` shrinks borrowed expert tail) |
@@ -39,10 +39,14 @@
    - **`TF4` (`Second-Sight` + `16 MiB` pinned H2D restore):** `0` cold SSD write stalls + `3×–5×` faster repeated-prefix NVMe restore.
    - **`V17`/`V18`:** `seq_cst` worker wakeup, Windows CCD0 affinity (`MAYA_GLM_CPU_PIN=1`), `8000 µs` spin, and overlapped NVMe reads + CPU expert compute.
 
+5. **Phase 4 Cross-Engine Ports (`2026-12-02`):**
+   - Ported **`B1` (`MmSystemCacheWs` `SystemFileCacheInformation=21`)** into `expert_source.cpp`, **`Basalt PR #584` (`SetThreadGroupAffinity`)** into `pool.cpp` + `glm_fast_state.hpp`, **`TF5` consensus `SuffixDrafter`** into `suffix_drafter.cpp`, **`Basalt PR #929` (`kResidentRow=0.14` with safe `off_card_share=1.0` default)** into `draft_policy.{hpp,cpp}`, and **`Basalt PR #1082` (raw image SHA-256 cache before PIL normalize + `compress_level=1`)** into `serve/server.py` (`176/176` server tests pass) -> lifted `#36` `temp=1.0` thinking to **`42.18 tok/s` (`96.5%` DFlash2 acc, `+11.0%`)**.
+
 ---
 
 ## Do Not Re-Try (32 GiB VRAM + 64 GiB DDR5 Guardrails)
 
+- **NEVER call `cudaStreamQuery(F->cs)` from Maya's concurrent `fast_service` thread on CUDA WDDM (`glm_fast_path.cu:5856`):** Live RTX 5090 A/B measured a **`-38.1%`** coding regression (`41.92 → 25.96 tok/s`) and **`-60.8%`** warmup drop (`24.81 → 9.72 tok/s`) from cross-thread `CUcontext` mutex contention against main-thread graph launches. Keep strictly `#if defined(_WIN32) && defined(MAYA_USE_HIP)`.
 - **`MAYA_GLM_RAM_RESIDENT=1`:** Unsafe on 64 GB DDR5 (`Maya-S24` is `94.7 GB`).
 - **`MAYA_GLM_DFLASH_GPU_STAGE=1`, `WIN_LANES=1`, `PROMOTE_MIN=2`:** `-19%` slower on 1-socket 9950X3D + 32 GB RTX 5090.
 - **`MAYA_GLM_DECODE_CHUNK=4096`:** `-12%` to `-14%` prefill regression on Blackwell L2 (keep `256`).

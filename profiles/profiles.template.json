@@ -11,18 +11,19 @@
     "30-32: DaisyRose-27B Q6_K 256K, text baseline, embedded MTP, and MTP with vision.",
     "33-36: GLM-5.3-Flash Maya-S24 128K (run\\strata-maya.exe, 321B-A18B MoE) - Single-GPU Turbo, Exact Lossless, GPU Vision (VLEND/VRECLAIM), and DFlash2.",
     "37-39: DeepSeek-V4.1-Flash-1017 UD-IQ1_M 128K Vision (run\\strata-basalt.exe, .basalt) - Single-GPU Turbo, Fast, and Exact Lossless with DSpark + Suffix + Engram.",
-    "40-42: Looped Qwen3.8-Flash-Next Abliterated IQ3_S 256K (run\\strata.exe, engine=qfn) - T=2 text, T=2 vision, and T=3 LoopCD with ckpt_final.safetensors + Huihui refusal projection."
+    "40-44: Looped Qwen3.8-Flash-Next Abliterated IQ3_S 256K (run\\strata.exe, engine=qfn) - T=2 text, T=2 vision, T=3 LoopCD, T=4 LoopCD, and T=4 LoopCD vision.",
+    "45-46: Inkling-2-Mini-Cyber-v2 NVFP4 Vision (run\\strata-basalt.exe, .basalt) - 256K FP8 KV and 1M NVFP4 KV all-GPU with embedded DSpark + dynamic BF16 ViT."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
-  "engine_sha256": "da57f922cfc72fbaf0f14b739e77dbac471f1dbb77a6315dc4e5823376e76264",
-  "strata_engine_sha256": "64aa0e095907c3dcdd28c7930d4e913b87b01bf9a542edbfa0c561a4b28db25c",
-  "hy4_engine_sha256": "8e9c13adda7f6c7eec918f3acfddba5256ea1c022d148027f623e699413cc2ea",
-  "maya_engine_sha256": "ae393d4bf960fcdd91130cab57f48e8885990d6147d9b2c1a9c9a255c8630e09",
-  "maya_vision_sha256": "d74f1ceab3e8e46ca0d84ced7885a9ffe67e4392f081ca61fcf97fb371e8e085",
-  "basalt_engine_sha256": "aceb25ac2c82f60b343c2d0d08f67b7510fb43e52dff7794393b23186653934e",
-  "basalt_vision_sha256": "9c51a39572068ed6028b2f735b186fbf2ee4e946219b37c397c1918343b2652c",
+  "engine_sha256": "bc2e04e34fe6e8c877e9a448c9cb4dfbc79a7894047509c1afba464d75e60243",
+  "strata_engine_sha256": "e84b06b667ba63ab93386114f0a1ce9113c8fee43a8d2060508f837ff257bdb1",
+  "hy4_engine_sha256": "2b70d7a05ea32a479f0c486daf18eb08183100274c150dd3ba4c575078df8665",
+  "maya_engine_sha256": "eefadfbd0a801cff3c7b4bf6e0a3b96cc5511085ce017b42562bd25313e43664",
+  "maya_vision_sha256": "86f04343f35164585cf2268b45f20ff0e806361efd85608f55871860891d4cfb",
+  "basalt_engine_sha256": "0d06609b2e1931d0ca3179c4984a85565b12cb884c4c16ee1e916732bcb62535",
+  "basalt_vision_sha256": "962b0f473e6395db0b16357b5de2d19330e97e780d45e77c686a9348f5482a46",
   "profiles": [
     {
       "id": 1,
@@ -66,11 +67,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 24.4,
-        "free_vram_mib": 8435,
-        "experts_note": "3072/3072 experts in VRAM; SWITCH {2,4,8} spec graph + 100% lookahead reuse + TR=128 K256 SF4 prefill + high-prio stream",
-        "perf": "587.6 tok/s short (637.6 tok/s @60.5K prefix reuse), 666.7 tok/s high-effort math (68.9% acc), 12.75K tok/s cold 11.5K prefill (+26% TR=128), 2026-12-01"
+        "date": "2026-12-02",
+        "vram_gib": 24.2,
+        "free_vram_mib": 7408,
+        "experts_note": "3072/3072 experts in VRAM; SWITCH {2,4,8} spec graph + 1-warp __match_any_sync MoE bin + TR=128 K256 SF4 prefill + high-prio stream + WDDM flush",
+        "perf": "711.1 tok/s high-effort math (68.9% acc, 74ms TTFT) / 470.0-477.9 tok/s effort=none SPSC C++20 (32ms TTFT) / 13.81K tok/s cold 11.5K prefill (+8.3% vs Phase 3) / 595.7 tok/s post-11.5K decode, 2026-12-02"
       }
     },
     {
@@ -1587,11 +1588,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 30.5,
-        "free_vram_mib": 958,
-        "ram_note": "36.0 GB pinned DDR5 (68/68 slabs, 0 SSD cold experts) + 71% VRAM hit (-753 MiB ivg ring -> vcache) + SM120a PDL + 3-CTA L1-Direct MoE",
-        "perf": "65.1-74.4 tok/s multi-turn coding (73.8% DFly2+Splash acc, 184-289 ms TTFT) / 61.9-64.5 tok/s temp=0.9 thinking / 54.6 tok/s no_think (219 ms TTFT), 2026-11-29 | 11-30 chunk 8192: reads 96K tokens at 2.5-2.6K tok/s (was 2.0K)"
+        "date": "2026-12-02",
+        "vram_gib": 30.7,
+        "free_vram_mib": 715,
+        "ram_note": "37.95 GB pinned DDR5 (15,617 RAM experts, 0 SSD) + 20.10 GB VRAM (5,375 static + 710 adaptive vcache) + SM120a PDL + 16-warp __shfl_up_sync k_moe_route",
+        "perf": "75.3 tok/s sampled math (71.5% DFly2 acc, 233 ms TTFT) / 65.1-74.4 tok/s multi-turn coding (73.8% acc, 184-289 ms TTFT) / 68.8 tok/s warmup, 2026-12-02"
       }
     },
     {
@@ -2049,11 +2050,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 30.5,
-        "free_vram_mib": 1160,
-        "ram_note": "33.2-40.7 GiB pinned DDR5 (5,015-6,144 slots) + 20.6 GiB VRAM (3,077-3,108 slots) + 717 MiB DFlash2 (3-seg CUDA graph + 16C WIN_CPU_MERGE)",
-        "perf": "41.4-42.6 tok/s C++20 coding (93.4% DFlash2 acc, 1.3s TTFT) / 35.8-38.0 tok/s temp=1.0 thinking (92.4% acc, 0.151 ms/exp 16C CPU merge), 2026-12-01"
+        "date": "2026-12-02",
+        "vram_gib": 30.1,
+        "free_vram_mib": 1191,
+        "ram_note": "34.0-40.7 GiB pinned DDR5 (5,044-6,144 slots, B1 MmSystemCacheWs) + 20.2 GiB VRAM (3,055-3,108 slots) + 717 MiB DFlash2 (3-seg CUDA graph + 16C WIN_CPU_MERGE)",
+        "perf": "41.9-42.6 tok/s C++20 coding (92.9-93.4% DFlash2 acc, 1.2s TTFT) / 42.2 tok/s temp=1.0 thinking (96.5% acc, 79.0% VRAM hit, +11% vs Phase 3), 2026-12-02"
       }
     },
     {
@@ -2085,7 +2086,9 @@
         "--route-prior",
         "0.1",
         "--route-tail-skip",
-        "5"
+        "5",
+        "--max-running",
+        "1"
       ],
       "provenance": {
         "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
@@ -2141,7 +2144,9 @@
         "--route-prior",
         "0.1",
         "--route-tail-skip",
-        "3"
+        "3",
+        "--max-running",
+        "1"
       ],
       "provenance": {
         "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
@@ -2193,7 +2198,10 @@
       "ram_reserve_mib": 2048,
       "conversation_cache_mib": 2048,
       "effort": "high",
-      "args_extra": [],
+      "args_extra": [
+        "--max-running",
+        "1"
+      ],
       "provenance": {
         "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
         "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
@@ -2588,6 +2596,116 @@
         "free_vram_mib": 2748,
         "ram_note": "20.81 GiB pinned RAM complement + 6.19 GiB pinned INT8 KV + 9,875 VRAM slots (18.73 GiB) + 490 LoRA hooks + 956 MiB on-demand GPU ViT",
         "perf": "46.6 tok/s post-image sampled coding (67.2% DFlash2 acc, 98.5% VRAM hit) / 47.2 tok/s greedy math (80.5% acc) / 27.8 tok/s GPU vision, 22s load, 2026-12-01"
+      }
+    },
+    {
+      "id": 45,
+      "engine": "basalt",
+      "basalt_arch": "inkling2",
+      "family": "Inkling 2 Mini Cyber v2 Basalt",
+      "group_suffix": "All-GPU NVFP4 + Q8_0 + DSpark (8) + Vision",
+      "name": "Inkling 2 Mini Cyber v2 NVFP4 256K",
+      "short_name": "Cyber v2 256K",
+      "alias": "strata-port-inkling-cyber-v2-256k",
+      "recommended": false,
+      "badge": "CYBER V2",
+      "repo": "Saiko016/Inkling-2-Mini-Cyber-Basalt-v2",
+      "model": "inkling-cyber-v2.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 262144,
+      "kv": "fp8",
+      "spec": 8,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 700,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 2048,
+      "effort": "low",
+      "args_extra": [
+        "--prompt-cache",
+        "1",
+        "--max-running",
+        "2"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/Saiko016/Inkling-2-Mini-Cyber-Basalt-v2",
+        "base_model": "thinkingmachines/Inkling-2-Mini",
+        "built_from": "nokeepai/Inkling-2-Mini-Unbound v3 (decensor + Prime) + sergiogmn/Inkling-2-Mini-Cyber LoRA (scale 1.0)",
+        "sha256": "4437752581b9594c3a20167492e53100ad496f76f4fd79a1bc6258d5ecb3cabd"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 attn .basalt (embedded DSpark + Vision)",
+        "by": "Saiko016"
+      },
+      "sampling": {
+        "temperature": 0.6,
+        "top_p": 1.0,
+        "top_k": null,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-02",
+        "vram_gib": 18.8,
+        "free_vram_mib": 12800,
+        "ram_note": "12.84 GiB NVFP4 experts (3,072/3,072 all-GPU) + 1.14 GiB Q8_0 dense + 0.43 GiB DSpark + 524K KV across 2 slots (262K/slot full)",
+        "perf": "431.7+ tok/s C++20 coding / 441.8+ tok/s high-effort math (1.16s/512 tok) / 268-300 tok/s GPU vision / 22.09K tok/s 9.86K prefill (446ms, 565.9 tok/s decode), 10.6s load (basalt v0.6.2+ + 10 PRs + --max-running 2), 2026-12-02"
+      }
+    },
+    {
+      "id": 46,
+      "engine": "basalt",
+      "basalt_arch": "inkling2",
+      "family": "Inkling 2 Mini Cyber v2 Basalt",
+      "group_suffix": "All-GPU NVFP4 + Q8_0 + DSpark (8) + Vision",
+      "name": "Inkling 2 Mini Cyber v2 NVFP4 1M",
+      "short_name": "Cyber v2 1M",
+      "alias": "strata-port-inkling-cyber-v2-1m",
+      "recommended": false,
+      "badge": "1M CTX",
+      "repo": "Saiko016/Inkling-2-Mini-Cyber-Basalt-v2",
+      "model": "inkling-cyber-v2.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 1048576,
+      "kv": "nvfp4",
+      "spec": 8,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 700,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 2048,
+      "effort": "low",
+      "args_extra": [
+        "--prompt-cache",
+        "1",
+        "--max-running",
+        "2"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/Saiko016/Inkling-2-Mini-Cyber-Basalt-v2",
+        "base_model": "thinkingmachines/Inkling-2-Mini",
+        "built_from": "nokeepai/Inkling-2-Mini-Unbound v3 (decensor + Prime) + sergiogmn/Inkling-2-Mini-Cyber LoRA (scale 1.0)",
+        "sha256": "4437752581b9594c3a20167492e53100ad496f76f4fd79a1bc6258d5ecb3cabd"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 attn .basalt (embedded DSpark + Vision)",
+        "by": "Saiko016"
+      },
+      "sampling": {
+        "temperature": 0.6,
+        "top_p": 1.0,
+        "top_k": null,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-02",
+        "vram_gib": 18.9,
+        "free_vram_mib": 12805,
+        "ram_note": "3,072/3,072 NVFP4 experts on GPU (100% cache hit; elastic VMM 1M NVFP4 KV across 2 slots + zero-demote take_room fix)",
+        "perf": "442.5 tok/s C++20 coding (+13.4%) / 446.8 tok/s high-effort math (+9.0%) / 283.6-300.4 tok/s GPU vision / 21.38-21.66K tok/s cold 9.86K prefill (+43%, 581.7 tok/s decode), 11.7s load (5x faster vs 64-slot), 2026-12-02"
       }
     }
   ]

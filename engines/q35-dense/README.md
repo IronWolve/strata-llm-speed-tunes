@@ -32,7 +32,8 @@
    - `k_topk64_stage1/2` shrinks sampled MTP-4 logit D2H from `4.97 MB` (`5 × 248,320 × 4 B`) to **`2.56 KB`** (`1,940×` smaller) while preserving exact CPU RNG + residual rejection.
    - `{4K, 32K, 256K}` `n_chunk` graph buckets prevent launching `20,480` empty CTAs/layer at short contexts.
    - BPE draft shortlist (`--draft-vocab 98304`) cuts MTP draft head reads by `60.4%` (`2.54 -> 1.00 GB`) with near-zero acceptance loss on English/code.
-4. **Surgical Multi-Turn & Prefill Transfers (`TF2`, `TF3`):**
+4. **Surgical Multi-Turn, Prefill & Phase 4 Sibling-Projection Fusions (`TF2`, `TF3`, `TensorFold PR #4664`):**
+   - **`PR #4664` Fused Sibling Same-Input Projections ([`src/fused_sibling_projections.cuh`](src/fused_sibling_projections.cuh)):** `RegTcSegs` (`k_reg_tc_q6k_multi`, `k_reg_tc_q8_0_multi`, `T=2..8`) and `Q8RowSegs` (`k_q8_rows_multi`, `T=1..8`) fuse GDN `L.qkv + L.zg` (`2 → 1` launch) and Attention `L.wq + L.wk + L.wv` (`3 → 1` launch) sharing `xq` in L2 with `0` extra VRAM and bit-exact greedy parity (`STRATA_Q36_NO_FUSE_PROJ=1` killswitch).
    - **`TF2` (`5×–12×` faster follow-up attn):** Routes `9..64`-token `KV_Q4` follow-ups (`p0 >= 4096`) into split-K `k_attn_part4_gqa6_rows` across all 170 SMs instead of `12–64` CTAs.
    - **`TF3` (`3.9×` faster MTP prompt pass):** Sets `kv_only = true` when `draft == false`, returning immediately after `k_attn_prep*` to skip 100% of dead MTP attention/FFN/PCIe work during prompt absorption.
 5. **Clean-Room `RustingStrata` Ports (`P1`, `P3–P7`, [`src/rope_precompute_128t.cu`](src/rope_precompute_128t.cu)):**

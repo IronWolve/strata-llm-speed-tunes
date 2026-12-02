@@ -1,8 +1,9 @@
-# Basalt (`DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
+# Basalt `v0.6.2+` (`DeepSeek-V4.1-Flash` & `Inkling-2-Mini Cyber v2`) — Coding-Agent Porting Brief
 
 ```text
-Optimize Basalt (DeepSeek-V4.1-Flash-1017 242.1 GiB UD-IQ1_M .basalt, 40x384 MoE + 2L IOCP Engram
-+ embedded DSpark + dynamic BF16 ViT) on Windows 11 + RTX 5090 (32 GiB) + 9950X3D (64 GiB DDR5):
+Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2") on Windows 11 + RTX 5090 (32 GiB)
++ 9950X3D (64 GiB DDR5) for both DeepSeek-V4.1-Flash-1017 (242.1 GiB UD-IQ1_M .basalt) and
+Inkling-2-Mini Cyber v2 (16.48 GiB NVFP4 .basalt, 256K FP8 & 1M Hybrid FP8/NVFP4 KV):
 
 1. CRITICAL Windows 11 MemAvailable & Standby reclaim fix (B1, +60-82% decode, 0 Turn-2 aborts):
    - In src/platform/memory.cpp, add win_reclaimable_file_cache() calling
@@ -13,17 +14,26 @@ Optimize Basalt (DeepSeek-V4.1-Flash-1017 242.1 GiB UD-IQ1_M .basalt, 40x384 MoE
      clean pages in a sparse 242 GiB MapViewOfFile view return to Standby without touching
      VirtualLock or CUDA Host-VMM pinned expert tiers.
    - Register ExpertTier::file_ with ram_guard_reclaim_view() in src/core/expert_tier.cpp.
-2. Continuation-consensus Suffix-3 drafting (TF5):
+2. CRITICAL v0.6.2 InklingModel::take_room free-VRAM fast path (+51.0% solo 1M prefill):
+   - In src/models/inkling2/model.cpp InklingModel::take_room(), check cudaMemGetInfo(&room0, ...)
+     first and return early when room0 >= keep + bytes so wide prompt chunks do NOT unconditionally
+     demote 1,136 MiB (266 experts) from VRAM when 14+ GiB VRAM is free.
+3. Continuation-consensus Suffix-3 drafting (TF5):
    - In src/spec/suffix_drafter.cpp propose(), rank candidates by match-length band
      (>=32, >=16, >=8, <8) + next-token consensus votes across WAYS slots, and return 0
      (defer to DSpark) when best_len < 5 && band_cands >= 3 && best_votes * 2 < band_cands.
-3. Required Windows + sm_120a PRs & commits on v0.6.0:
-   - Win32 overlapped pread + thread_local event (#711), SetThreadGroupAffinity L3-ordered
-     pinning (#584), NVML MemV2 excluding WDDM reserved VRAM (#822 + c-36557d30), WDDM pin quota
-     (#797), closed-loop ExpertTier + admit_margin=2 (#937), --suffix-draft 3 (#971), zero-copy
-     MMQ prefill (#970), SetConsoleCtrlHandler (#c-3bade338), ckd_finish() in ~Runtime(), and
-     open_file_utf8 + GGUF 64-bit wraparound safety guards (c-ce7c648a).
-4. Guardrails:
+4. Required Windows + sm_120a PRs on Basalt v0.6.2 (68f775b3):
+   - Win32 overlapped pread + TLS event (#711), SetThreadGroupAffinity L3-ordered pinning (#584),
+     NVML MemV2 excluding WDDM reserved VRAM (#822), all-VRAM kResidentRow=0.14 prior with safe
+     off_card_expert_share()=1.0 default (#929), register-cached prompt router kXregTok=4 (#970),
+     ExpertTier RAM-guard view + WDDM stream flushes (#1040), raw image SHA-256 vision cache
+     before PIL normalize + compress_level=1 (#1082), MSVC AVX-512 NVFP4 __mmask64 (#1125),
+     single-pass mhc_plain (#1146), and inkling2 SWA visit_row_bytes(true) NVFP4 KV fix (#1175).
+5. Guardrails:
    - Compile with -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120-real (verify LOCAL:0).
+   - NEVER leave v0.6.2 default batch_slots=64 (inkling2) or batch_slots=8 (deepseek41) uncapped
+     on 32 GiB GPUs: pass --max-running 2 for Inkling Cyber v2 (-46 s startup, -1.33 GiB VRAM)
+     and --max-running 1 for DS41 (+1,415 MiB VRAM, +40.1% coding decode 20.7 -> 29.0 tok/s).
+   - NEVER default off_card_expert_share() to 0.0 (must stay 1.0 so spilled MoE keeps cost model).
    - Keep --draft-experts <= 32 on 32 GiB VRAM; skip batch ExpertTier promote (c-d5001e12, -4%).
 ```

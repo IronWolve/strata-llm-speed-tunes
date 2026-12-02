@@ -48,6 +48,12 @@ Under programmatic launch, downstream CTAs begin executing **while the upstream 
   - Pre-rotate query heads once (`k_fwht_rows`), then score all `RT = 4` verify rows (`24` Q heads) per `(chunk, kvh)` CTA from a single `24 KiB` shared KV decode buffer (`REG:71, LOCAL:0`), cutting GDDR7 KV traffic by `3×–4×` at long context.
 - **16-CTA & 4-CTA DSMEM Thread-Block Clusters (`__cluster_dims__`):**
   - Used for Inkling 16-CTA BF16 router + loop controllers (`6.81 µs` cold DRAM at `M=8`, `1.91×` faster) and QFN 4-CTA DSMEM Gated-DeltaNet (`gdn_step_norm_cluster_kernel`, scaling 36 GDN layers `48 -> 192` CTAs across 170 SMs, cutting verify window latency `24–35%`).
+- **1-Warp `__match_any_sync` MoE Binning & Multi-Warp `__shfl_up_sync` Route Scans (`TensorFold #5912`, Works on ALL `sm_70+` GPUs!):**
+  - Replacing 14-to-41-barrier Hillis-Steele shared-memory scans + `atomicAdd` with 1-warp `__match_any_sync` + 5-step `__shfl_up_sync` (`0` barriers, `0` atomics for `M<=16` in `inkling` [`k_ink_moe_bin_warp.cuh`](../engines/inkling/src/k_ink_moe_bin_warp.cuh)) and 16-warp `__shfl_up_sync` (`41 → 9` barriers/layer in `hy4` [`warp_scan_moe_route.hip.h`](../engines/hy4-flash/src/warp_scan_moe_route.hip.h)) delivered **`+6.7–8.3%`** on Inkling `#1` (`711.1 tok/s` math, `13.81K` prefill) and a **`75.3 tok/s`** peak on Hy4 `#28`.
+- **Fused Sibling Same-Input Projections (`TensorFold PR #4664`, Works on ALL CUDA/HIP GPUs!):**
+  - Launch sibling projections sharing the same input `xq` (`qkv+z`, `q+k+v`, `q_a+kv_a`, `sh_gate+sh_up`) in one multi-segment CTA grid (`Q8RowSegs` / `RegTcSegs`, [`fused_sibling_projections.cuh`](../engines/q35-dense/src/fused_sibling_projections.cuh)) to keep `xq` hot in L2 across all SMs (`0` extra VRAM, bit-exact).
+- **Full-Rate GeForce Blackwell FP8 MMA (`TensorFold PR #5988`):**
+  - On GeForce Blackwell (`sm_120a`), `mma.sync.aligned.kind::mxf8f6f4.block_scale.scale_vec::1X.m16n8k32...ue8m0` with unit `0x7F7F7F7Fu` scales runs at **`1.983×`** the rate of plain half-rate `e4m3.e4m3` or BF16-upcast MMA (`419` vs `209.5 TFLOPS`). Active in `basalt`, `qfn`, and `inkling` `M>16` MoE.
 
 ---
 

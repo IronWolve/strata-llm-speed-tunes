@@ -17,6 +17,9 @@ for single RTX 5090 (32 GiB GDDR7, sm_120a, Windows 11 WDDM, CUDA 13.5) at 256K 
    - Route 9..64-token follow-up KV_Q4 turns at p0 >= 4096 into split-K k_attn_part4_gqa6_rows
      across all 170 SMs (killswitch STRATA_Q36_NO_PROMPT_SPLITK=1).
    - Add {4K, 32K, 256K} n_chunk verify graph buckets.
+   - Fuse same-input sibling projections into a single kernel launch (TensorFold PR #4664):
+     apply_pair(qkv, zg) on GDN layers and apply_triple(wq, wk, wv) on GQA layers via Q8RowSegs /
+     k_q8_rows_multi (416 launches/step saved on 64 layers; killswitch STRATA_Q36_NO_FUSE_PROJ=1).
 3. Sampled MTP-4 efficiency:
    - Replace full-vocab 4.97 MB FP32 logit D2H with 2-stage GPU k_topk64_stage1/2 (2.56 KB D2H)
      preserving exact CPU RNG + residual rejection.

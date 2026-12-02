@@ -11,6 +11,7 @@
 
 | Workload | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- |
+| Sampled math (`#28`, Phase 4 16-warp `k_moe_route`) | **`75.3 tok/s`** *(new peak!)* | `71.5%` `DFly2` acc (`256/358`), `233 ms` TTFT, `0` SSD spill (`41 → 9` barriers/layer) |
 | Multi-turn coding (`#28`, `128K`) | **`65.1–74.4 tok/s`** | `184–289 ms` Turn-2 TTFT (`ConvCache`), `71.0%` VRAM hit, `0` SSD experts |
 | Stochastic thinking (`temp=0.9`, `#28`) | **`61.9–64.5 tok/s`** | Exact probabilistic `DFly2` Tree-8 + `Splash` 128K Suffix Automaton |
 | `no_think` (`#28`) | **`54.6 tok/s`** | `219 ms` TTFT, `68/68` pinned `512 MiB` DDR5 slabs (`35.8 GB`) |
@@ -32,6 +33,7 @@
    - Zero-sync `hipEventQuery` closed-loop makespan controller (`V34`).
 3. **Blackwell `sm_120a` Kernels & PDL Coherency (`TF1`, `V04`, `V05`):**
    - **CUDA Graph PDL Rewriter ([`src/hy4_pdl.hip.h`](src/hy4_pdl.hip.h)):** Rewrites captured graph edges (`nblk >= 2`) to `cudaGraphDependencyTypeProgrammatic` + `HY4_ACT_RESTRICT` (empty on CUDA) to stop `nvcc`/`ptxas` from hoisting non-coherent `LDG.E.CONSTANT` loads above `griddepcontrol.wait` (`+4–6.8%` decode).
+   - **Phase 4 — 16-Warp `__shfl_up_sync` MoE Route Scan ([`src/warp_scan_moe_route.hip.h`](src/warp_scan_moe_route.hip.h)):** Replaced both 9-step Hillis-Steele shared-mem scans in `k_moe_route` with 16-warp shuffle scans (`41 → 9` barriers/layer, bit-exact, `LOCAL:0`), hitting a new **`75.3 tok/s`** peak on `#28`.
    - **Zero-Smem L1-Direct `M=2..8` MoE (`V04`):** Split `S1.x` static `24.6 KB` smem fallback into separate `*_s1` kernels (`SHARED: 25,888 B -> 1,056 B`, `REG: 254/255 -> 128/80`, `2×–3×` occupancy).
    - **Eliminated `M=5..8` GEMV Cliff:** Raised `lin_gemv_max_m()` from `4 -> 8` (`-18%` to `-24%` verify latency).
    - **Intra-Expert `cp.async.bulk.prefetch.L2.global`:** Prefetches `down_proj` rows into `96 MiB` L2 during `gate + up`.

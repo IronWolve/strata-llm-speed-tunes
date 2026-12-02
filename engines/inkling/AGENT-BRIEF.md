@@ -10,18 +10,22 @@ Optimize the CUDA sm_120a backend for Inkling-2-Mini (24 layers, 3x looped core 
    - Use double-buffered cp.async FP8/K8V8/K8V4 tiled GQA-3 tree-verify (M=1..8, 42 global splits,
      0 spills, ~1.55 TB/s) and BM=64/BN=64 GQA-3 FlashAttention prefill across FP16/FP8/K8V8/K8V4.
    - Reserve global KV once upfront to min(max_ctx, prompt_len + reserve) before cold prefill.
-2. MoE, dense FP8 & stream priority:
+2. MoE, dense FP8, warp binning & WDDM flush:
    - Add mma.m16n8k16 SF4/MX8 MoE decode with warp-level expert dedup and parallel 9-warp down-proj.
+   - Replace multi-warp atomic/radix MoE token binning with 1-warp __match_any_sync grouping
+     (k_ink_moe_bin_warp, 0 __syncthreads, 0 global atomics; TensorFold cbbdae648/#5912).
    - Upgrade sm_120a MoE prefill tile schedule to TR={16 (M<=192), 32 (193..512), 64 (513..1023),
      128 (M>=1024 persistent K256 SF4 via k_quant_act_fp4_row + k_moe_sf4_tc_tr128_q, killswitch
      STRATA_INK_SM120_PFQ=0, bypassed in exact mode)}.
    - Create main runtime stream at cudaDeviceGetStreamPriorityRange greatest priority
-     (killswitch STRATA_INK_STREAM_PRIO=0).
+     (killswitch STRATA_INK_STREAM_PRIO=0) and call same-thread cudaStreamQuery(main_stream)
+     immediately after cudaGraphLaunch to flush the Windows WDDM command queue.
    - Pack all 177 dense projections into 8-way row-scaled FP8; use 16-CTA cluster BF16 router +
      loop controllers emitting out_f16; fuse logit_softcap into unembed; swap bank pointers.
-3. 5-Layer SWA-2048 DFlash 2 drafter & multi-turn cache:
+3. 5-Layer SWA-2048 DFlash 2 drafter, consensus suffix & multi-turn cache:
    - Support 5L SWA-2048 block-8 drafter (40.3 MiB flat KV) with dynamic 49K shortlist,
-     prefix-causal {2,4,8} width scheduler, and 1-launch GPU full-vocab rejection (top_k=0).
+     prefix-causal {2,4,8} width scheduler, TF5 continuation-consensus SuffixDrafter, and
+     1-launch GPU full-vocab rejection (top_k=0).
    - Live-partition early exit on short-context draft attention (read d_apos on-device so CUDA
      graph shape stays invariant; skip out-of-range chunks in k_df2_attn_part_tc & merge).
    - Do NOT invalidate sample_lookahead_ready_ on incremental shortlist appends (only on reset==true).

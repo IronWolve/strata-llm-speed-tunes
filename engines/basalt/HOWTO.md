@@ -5,7 +5,7 @@
 ```powershell
 cmake -S <BASALT_REPO> -B build-basalt -G Ninja `
   -DCMAKE_BUILD_TYPE=Release `
-  -DBASALT_MODELS=deepseek41 `
+  -DBASALT_MODELS="deepseek41;inkling2" `
   -DBASALT_NATIVE_HOST_AVX2=ON `
   -DCMAKE_CUDA_ARCHITECTURES=120-real
 cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel 12
@@ -13,12 +13,14 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 
 ---
 
-## 2. Optimal Launch Command (RTX 5090 32 GiB + 9950X3D 64 GiB DDR5 + NVMe)
+## 2. Optimal Launch Commands (RTX 5090 32 GiB + 9950X3D 64 GiB DDR5 + NVMe)
 
+### A. DeepSeek-V4.1-Flash (`#37–#39`, ALWAYS cap `--max-running 1` on 32 GiB!)
 ```powershell
 basalt.exe serve <MODELS_DIR>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt `
   --host 127.0.0.1 --port 18185 `
   --gpu 0 `
+  --max-running 1 `
   --max-context 131072 `
   --kv fp8 `
   --ple-io direct `
@@ -34,6 +36,21 @@ basalt.exe serve <MODELS_DIR>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt `
   --route-prior 0.1 `
   --route-tail-skip 3
 ```
+
+### B. Inkling-2-Mini Cyber v2 `.basalt` (`#45` `256K` / `#46` `1M`, ALWAYS cap `--max-running 2`!)
+```powershell
+# 1M All-VRAM (#46: 446.8 tok/s math, 21.7K prefill, 11.7s load vs 58.9s uncapped)
+basalt.exe serve <MODELS_DIR>/Inkling-2-Mini-Cyber-v2.basalt `
+  --host 127.0.0.1 --port 18185 `
+  --gpu 0 `
+  --max-running 2 `
+  --max-context 1048576 `
+  --kv nvfp4 `
+  --vision dynamic `
+  --spec 8 `
+  --suffix-draft 3
+```
+*(Use `--max-context 262144 --kv fp8` for `#45` 256K `FP8`.)*
 
 - **Fast sweet spot (`#38`, `30–40 tok/s`):** `--route-prior 0.1 --route-tail-skip 3`
 - **Lighter skip (`#37`, `24–31 tok/s`):** `--route-prior 0.1 --route-tail-skip 5`

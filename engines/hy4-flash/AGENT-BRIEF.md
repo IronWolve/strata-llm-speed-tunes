@@ -15,6 +15,9 @@ Optimize Hy4-Flash (119B-A6.6B SQ-64, 56 MoE x 384 experts, 128K Q8 MLA + Engram
    - Raise lin_gemv_max_m() from 4 -> 8 to eliminate M=5..8 verify GEMM cliff (-18-24%).
    - Fix short-context MLA graph recaptures (fix max_keys=2048 below 2K; bucket score_grid).
    - Add intra-expert cp.async.bulk.prefetch.L2.global for down_proj rows during gate+up.
+   - Replace the 9-round Hillis-Steele shared-memory prefix scan in k_moe_route with a 16-warp
+     __shfl_up_sync scan (41 -> 9 __syncthreads per layer across 56 MoE layers; TensorFold PR #5909).
+   - Enable TF5 continuation-consensus ranking + ambiguous short-match yield gate in SuffixDrafter.
 2. 4-tier memory & zero-event hybrid coordination:
    - Use single-CTA k_hyb_pack_direct with __threadfence_system() + 64-bit mapped seq doorbell.
    - Gate off CPU software prefetch whenever n_pcie > 0 (prevents DDR5 bus contention).

@@ -11,7 +11,7 @@ Every optimization documented in this repository passed empirical gating on a si
    ```powershell
    cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
    ```
-   Verified clean across all 5 engines (`inkling`: 543 kernels, `maya`: 3,396 kernels, `basalt`: 2,744 kernels, `qfn`/`q35`, `hy4`: all `LOCAL:0`).
+   Verified clean across all 5 engines (`10,770` total compiled CUDA kernels: `inkling`: 544, `strata` `qfn`+`q35`: 3,191, `hy4`: 518, `maya`: 3,396, `basalt`: 3,121 — all **`LOCAL:0`**).
 2. **Numerical & Lossless Distribution Parity:**
    - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
    - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
@@ -71,7 +71,11 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **Skip `117.7 KB` dynamic smem `moe_gate_up_kernel` (`#1337`):** Exceeds Blackwell `sm_120a` hardware max dynamic shared memory per CTA (`99 KB` = `101,376 B`).
 - **Never replace `DFlash2` with `DSpine` on RTX 5090:** `-14%` to `-19%` regression (TensorFold `#2592`).
 
-### Hy4-Flash & Basalt
+### Hy4-Flash & Basalt (Incl. Phase 4 Guardrails)
+- **NEVER call `cudaStreamQuery(F->cs)` from Maya's concurrent `fast_service` thread on CUDA WDDM:** Cross-thread `CUcontext` mutex contention dropped `#36` coding **`41.92 → 25.96 tok/s` (`-38.1%`)** and warmup **`-60.8%`**. Flush WDDM streams **only from the same producer thread**!
+- **NEVER default `DraftPolicy` `off_card_expert_share()` to `0.0` (`Basalt PR #929`):** Always default to `1.0` (`kShape`) so CPU/SSD-spilled models never get the flat all-VRAM Tensor Core prior (`kResidentRow = 0.14`).
+- **NEVER leave Basalt `v0.6.2` default `batch_slots=64` (`inkling2`) or `batch_slots=8` (`deepseek41`) uncapped on a single-user 32 GiB GPU:** Costs `46 s` extra load time (`58.9 → 11.7 s`) on `#46` and `-28.6%` coding (`29.0 → 20.7 tok/s`) on `#38`; always cap with `--max-running 2` (`#45–#46`) and `--max-running 1` (`#37–#39`).
+- **Keep `InklingModel::take_room` free-VRAM fast path (`basalt`):** Without checking `room0 >= keep + bytes`, wide prompt chunks evict `266` experts even with `14.2 GiB` free (`-33.8%` prefill regression).
 - **Never transcode `hy4` `DFly2` shortlist `lm_head` to `FMT_Q8ROW`:** Routes to scalar `linear_h_ref`, whereas `HY4_INT8_MMA=2` already runs native `m16n8k32` INT8 Tensor Cores on `S_K`.
 - **Skip Basalt batch `ExpertTier` promote (`c-d5001e12`):** Upstream PR `#1051` measured `-4%` decode regression.
 - **Never raise Basalt `--draft-experts` above `32` on 32 GiB VRAM:** Starves main-model VRAM expert residency.
