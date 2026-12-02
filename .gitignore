@@ -1,0 +1,34 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Build outputs / binaries / logs (keep this repo source-and-docs only)
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.lib
+*.obj
+*.o
+*.log
+*.bin
+*.gguf
+*.strata
+*.basalt
+*.safetensors
+build/
+build-*/
+tmp/
+logs/
+cache/

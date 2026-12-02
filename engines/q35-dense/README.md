@@ -1,0 +1,51 @@
+# Q35 / Q36 Dense Engine (`Qwen3.8-27B` & `DaisyRose-27B`, 256K All-VRAM)
+
+**Target Models:** 64-layer dense `Qwen3.8-27B` (`Q6_K` `21.47 GiB`, `UD-Q6_K_XL` `22.64 GiB`) & `DaisyRose-27B` (`Q6_K`) — 48 GDN linear-attention + 16 full-attention (`24Q / 4KV`, `HD=256`) + embedded `blk.64` MTP-4 head  
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
+**Binary:** `strata.exe --engine q35`  
+**Spill Status:** `LOCAL:0` (`0` register spills, CUDA 13.5 `120a-real`)
+
+---
+
+## Headline Results (Single RTX 5090, 32 GiB, `262,144` Context `FP4` KV)
+
+| Profile | Placement | Measured Speed | Key Telemetry |
+| :--- | :--- | :--- | :--- |
+| **`Qwen3.8-27B` `Q6_K`** (`#20`) | `64/64` + `blk.64` all-VRAM, `token_embd` pinned RAM | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding · **`119.2 tok/s`** @ 256K · **`76.9 tok/s`** @ 82.2K | `HEAD_Q8` (`+9.4%` coding, `2.07 GiB` free VRAM), GPU Top-64 (`2.56 KB` D2H) |
+| **`Qwen3.8-27B` `UD-Q6_K_XL`** (`#21`) | `64/64` all-GPU (`<1.3G` desktop) or NVML auto-DMA | **`110.9+ tok/s`** all-GPU | `HEAD_Q8` saves `~730 MiB` VRAM + NVML WDDM floor prevents `8 tok/s` paging cliff |
+| **`UD-Q6_K_XL` + Vision** (`#22`) | Auto `1,450 MiB` free VRAM + elastic `mmproj-F16` | **`67.1+ tok/s`** text · **`56.2 tok/s`** GPU vision | Zero WDDM eviction during on-demand ViT (`980 MiB`) |
+| **`UD-Q6_K_XL` 2G-Reserve DMA** (`#23`) | **`59/64` VRAM + 5L (`1.66 GiB`) `2x` async PCIe 5.0 DMA** | **`99.4 tok/s`** sampled coding (**`+49%`**) · **`88.3 tok/s`** greedy | `HEAD_Q8` unlocked `59/64` with full `2x` double-buffered DMA + `--mtp 4` |
+
+<img src="../../charts/q35-qfn-scaling.png" alt="Q35 Dense Qwen3.8-27B Progression and Offload Modes" width="820" />
+
+---
+
+## Key Source Optimizations
+
+1. **Fitting 27B `Q6_K` + `256K` KV 100% Inside 32 GiB GDDR7 (`q36_engine.cu`):**
+   - Pinned host `token_embd.weight` (`1.04 GiB` in `cudaHostAllocMapped`; reads only `12–30 KiB`/window over PCIe 5.0).
+   - Runtime `BF16 -> Q8_0` `lm_head` quantization (`STRATA_Q36_HEAD_Q8=1`): saves `~734 MiB`–`1.20 GiB` VRAM and cuts `output.weight` + MTP draft head traffic (`+9.4%` on `#20`, unlocks `59/64` `2x` DMA at `99.4 tok/s` on `#23`).
+   - Sized split-K `pacc` strictly to `24 * (mtp_d + 1)` (`-1.38 GiB`), trimmed prefill scratch (`64M -> 16M`), and released host mmap (`m.file.reset()`) after upload (`26.9 -> 3.1 GiB` RAM).
+2. **Multi-Row GQA-6 FP4 Verify Attention (`V13`, [`src/k_attn_part4_gqa6_rows.cu`](src/k_attn_part4_gqa6_rows.cu)):**
+   - Pre-rotates queries once (`k_fwht_rows`), then scores up to `RT = 4` MTP verify rows (`24` query heads) per `(chunk, kvh)` CTA from a single reused `24 KiB` shared buffer (`REG:71, STACK:0, LOCAL:0`), cutting GDDR7 FP4 K/V reads **`3×–4×`** on long-context verify windows (`76.9 tok/s` @ `82.2K`).
+3. **2-Stage GPU Top-64 Sampled MTP-4 (`V14`) + Position-Bucketed Graphs (`V15`):**
+   - `k_topk64_stage1/2` shrinks sampled MTP-4 logit D2H from `4.97 MB` (`5 × 248,320 × 4 B`) to **`2.56 KB`** (`1,940×` smaller) while preserving exact CPU RNG + residual rejection.
+   - `{4K, 32K, 256K}` `n_chunk` graph buckets prevent launching `20,480` empty CTAs/layer at short contexts.
+   - BPE draft shortlist (`--draft-vocab 98304`) cuts MTP draft head reads by `60.4%` (`2.54 -> 1.00 GB`) with near-zero acceptance loss on English/code.
+4. **Surgical Multi-Turn & Prefill Transfers (`TF2`, `TF3`):**
+   - **`TF2` (`5×–12×` faster follow-up attn):** Routes `9..64`-token `KV_Q4` follow-ups (`p0 >= 4096`) into split-K `k_attn_part4_gqa6_rows` across all 170 SMs instead of `12–64` CTAs.
+   - **`TF3` (`3.9×` faster MTP prompt pass):** Sets `kv_only = true` when `draft == false`, returning immediately after `k_attn_prep*` to skip 100% of dead MTP attention/FFN/PCIe work during prompt absorption.
+5. **Clean-Room `RustingStrata` Ports (`P1`, `P3–P7`, [`src/rope_precompute_128t.cu`](src/rope_precompute_128t.cu)):**
+   - **`P1` Precomputed `f64` `inv_freq` + `k_q36_rope_cs` + 128-Thread `k_attn_prep`:** Eliminates `100%` of `powf` and `99.8%` (`475/476`) of slow-path IEEE `sincosf` across all 17 attention+MTP layers (works on all CUDA/HIP GPUs!).
+   - **`P3`–`P7`:** `<tool_call>` penalty exemption + DRY + DoS-safe GBNF, `SuffixDrafter` `match >= 8` context-burst bypass (`+25–55%` on code edits), standalone `--draft-model <gguf>` + 3-tap `EAGLE3` head support, `short_oob > 4` CJK full-vocab fallback, single-launch `k_gdn_copy_all` (replaces 48 `cudaMemcpyAsync` calls), and `--prefix-cache-dir` `STRSESS` disk warm-start.
+6. **NVML Physical Free VRAM Guard + Interleaved Double-Buffered PCIe 5.0 DMA:**
+   - Queries `nvmlDeviceGetMemoryInfo` by PCI bus ID (`800–1,450 MiB` physical WDDM floor) and evenly interleaves overflow layers (`((l+1)*K)/64 > (l*K)/64`) via double-buffered `cudaMemcpyAsync` inside the CUDA Graph (`2.35×–2.68×` faster than UVA).
+
+---
+
+## Do Not Re-Try (Bisected Guardrails)
+
+- **SMEM-tiled `k_gemv_bf16_multi` (`sx[NC][1024]`):** `-4.4%` (`169.6 -> 162.2 tok/s`).
+- **1-buffer DMA staging (`STRATA_Q36_STAGE_BUFS=1`) + `--mtp 6`:** Regressed to `68.0 tok/s` vs `99.4 tok/s` (`59/64` `2x` DMA + `--mtp 4`).
+- **Side-stream L2 weight prefetch:** `-3.5%` decode regression.
+- **IEEE `e2m1x2` unpack on `KV_Q4`:** Wrong format (`q36` `KV_Q4` is Hadamard-rotated signed `INT4 [-8..+7]`).

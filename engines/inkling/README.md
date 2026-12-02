@@ -1,0 +1,56 @@
+# Inkling-2-Mini (`sm_120a` Strata Port)
+
+**Target Model:** `Inkling-2-Mini` (`SQ-20`, 26.4B total / 5.4B active, 24 physical layers × 3-pass looped core = `48` attention/MoE visits, `128×8` MoE, `20` SWA-1024 + `4` Global attention layers, native `1M` context, 23-layer BF16 Vision Encoder)  
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
+**Reference Cross-Pollinations:** `satellitedown/ingine` / `atlas-ingine` (`187148e`), `Niko1221.Strata` (`8c758f80d`), `inkling-2-mini-abliterated-ingine` (`226aa2e`)  
+**Spill Status:** `543` compiled CUDA kernels, **`LOCAL:0`** (`0` register spills)
+
+---
+
+## Headline Results (Single RTX 5090, 32 GiB All-VRAM)
+
+| Metric | Stock Strata | Tuned (`sm_120a`) | Gain |
+| :--- | ---: | ---: | ---: |
+| Short decode (`54` prompt, `5×512` out, `T=1.0`) | `215.0 tok/s` | **`644.9 tok/s`** (`697.2` peak) | **`3.00×`** |
+| Deep decode (`256,012` prompt, `5×512` out, `T=1.0`) | `51.0 tok/s` | **`420.3 tok/s`** (`475.9` peak) | **`8.25×`** |
+| High-effort math (`effort=high`, `DFlash 2` `100%` lookahead reuse) | — | **`666.7 tok/s`** | `100%` lookahead |
+| Cold `11.5K` / `4K` prefill (`TR=128` persistent K256 SF4) | `10.1K / 20.5K tok/s` | **`12.75K / 24.3K tok/s`** | **`+26.2%` / `+18.5%`** |
+| Cold `256K` prefill wall time | `123.89 s` (`2,066 tok/s`) | **`53.43 s` (`4,791 tok/s`)** | **`2.34×`** |
+| Multi-turn `220K` coding replay (`5` turns) | `123.7 tok/s` (`0%` hit) | **`248.5 tok/s` (`99.98%` hit)** | **`2.01×`** |
+| All-VRAM context ceiling on 32 GiB | `256K` (tight/spilled) | **`512K` (`fp8`) / `1M` (`Hybrid k8v4`)** | **`2×–4×`** |
+
+<img src="../../charts/progression.png" alt="Inkling Step-by-Step Decode Progression on RTX 5090" width="820" />
+
+<img src="../../charts/drafters.png" alt="Inkling Drafter Comparison" width="820" />
+
+---
+
+## Key Source Optimizations
+
+1. **5-Layer Pure `SWA-2048` `DFlash 2` Drafter (`40.3 MiB` flat KV, `72.4%` acc):**
+   - Zero global KV growth across `256K`, `512K`, and `1M`.
+   - **Live-partition early exit (`V09`, [`src/dflash2_live_partitions.cuh`](src/dflash2_live_partitions.cuh)):** Skips out-of-range attention chunks (`10.16 MiB` of `-INF`/`0.0f` partials avoided at short anchors) while keeping CUDA Graph topology 100% invariant via on-device `d_apos`.
+   - **Preserved lookahead across shortlist appends (`V10`):** Keeps the completed next-round 5-layer lookahead backbone alive when appending new context tokens to the draft shortlist (`100%` `reused-lookahead`).
+   - **Skip expired prefill taps (`V21`):** Skips `DFlash 2` tap projections on cold-prefill chunks outside the final + checkpoint `2,048` windows.
+2. **SM120a Verify & Prefill Attention + MoE:**
+   - Double-buffered `cp.async` GQA-3 tree-verify (`42` global splits, `0` spills, **`1,546–1,574 GB/s`** at 256K).
+   - SM120a `BM=64, BN=64` FlashAttention prefill (`118–126 TFLOPS`, removes `114 MiB` legacy workspace).
+   - Native `mma.m16n8k16` SF4/MX8 MoE decode with warp-level expert deduplication + parallel 9-warp down-proj (`1,720–1,800 GB/s`), plus M-aware prefill schedule `TR={16, 32, 64, 128}` (`k_moe_sf4_tc_tr128_q` persistent 1-CTA/SM K256 for `M >= 1024`, `+26.2%` on 11.5K cold prefill).
+   - 16-CTA DSMEM cluster BF16 router + loop controllers emitting `out_f16` directly, 8-way fused FP8 dense projections (`KL = 0.0047`), fused `logit_softcap` unembed, and zero-copy pointer bank swaps.
+   - Highest-priority CUDA runtime stream (`cudaStreamCreateWithPriority(..., greatest)`).
+3. **KV Quantization & 512K / 1M All-VRAM Fit ([`src/kv_mse_scale_and_roundtrip.cuh`](src/kv_mse_scale_and_roundtrip.cuh)):**
+   - **Multi-clip L2-MSE scale search + `#6960` tree-staged quantization roundtrip:** Searches optimal clipping scales on `K8V8` and `K8V4` (`K8V8` beats `FP8` on `rms_logit`) and roundtrips provisional `tree_k`/`tree_v` through the active KV codec so speculative verification matches committed cache reads bit-for-bit.
+   - **Hybrid `SWA-K8V8 + Global-K8V4` (`KL = 0.0175`, `24/24` top-1):** Keeps 40 tiny SWA-1024 rings in 8-bit (`+10 MiB`) while compressing 8 Global caches to 4-bit V (`2.8×` lower KL than pure `k8v4`, `-2.0 GiB` at 1M).
+   - **`--kv-last-loop` (`-50%` KV):** Shares looped-core KV across passes while preserving all 48 `ShortConv4` states (strictly opt-in for `512K` and `1M` all-VRAM; `+0.177` nats KL).
+   - **Unused weight trim (`+582 MiB`)**, Win32 post-load Working-Set trim (`12–33 MiB` idle WorkingSet, `RustingStrata P7`), single upfront `reserve_kv`, dual `prompt_ckpt` / `turn_ckpt` (`99.98%` 220K hit rate), and `SuffixDrafter` `match >= 8` context-burst bypass (`488.0 tok/s` burst, `P4`).
+   - **Lazy-loaded 23-layer CUDA BF16 Vision Encoder:** `0` idle VRAM on text; `15.1 ms` at `640×480` + 16-entry FNV-1a `ImageEmbedCache`.
+
+<img src="../../charts/context-scaling.png" alt="Inkling Context Scaling 256K / 512K / 1M" width="780" />
+
+---
+
+## Do Not Re-Try (Bisected Guardrails)
+
+- **`LoopCD`:** Fixed-3-pass Inkling checkpoints lack per-pass readout supervision; `LoopCD` breaks drafter taps, slows decode `18–22%`, and drops accuracy.
+- **`STRATA_SPEC_COUPLED=1`** (`-15%` to `-22%`) and **`STRATA_ADAPT_MID=0`** (`-3.6%`).
+- **Reverted Phase 9 regressions:** `CONV_U=6` on `wo_ud`, target dense PDL, `Keys=64` SWA verify tile, SWA `L2::evict_first`, and BF16 prefill loop controllers.

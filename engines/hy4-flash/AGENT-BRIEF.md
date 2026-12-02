@@ -1,0 +1,35 @@
+# Hy4-Flash — Coding-Agent Porting Brief
+
+```text
+Optimize Hy4-Flash (119B-A6.6B SQ-64, 56 MoE x 384 experts, 128K Q8 MLA + Engram + DFly2 Tree-8
++ Splash Suffix Automaton) for single RTX 5090 (sm_120a, 32 GiB) + Ryzen 9 9950X3D (64 GiB DDR5):
+
+1. CUDA Graph PDL + Blackwell sm_120a kernels:
+   - Add hy4_pdl.hip.h graph rewriter upgrading kernel->kernel edges (nblk >= 2) to
+     cudaGraphDependencyTypeProgrammatic with HY4_PDL_WAIT() (griddepcontrol.wait).
+   - CRITICAL (TF1): Define HY4_ACT_RESTRICT empty on CUDA and remove __ldg() on mutable
+     predecessor activations (e.g., h2 in skmoe.hip.h) so ptxas cannot hoist non-coherent
+     LDG.E.CONSTANT loads above griddepcontrol.wait; hoist static jobs[] loads before wait.
+   - Split S1.x 24.6 KB static __shared__ fallback out of k_moe_gu_dec<MT>/k_moe_dn_dec<MT>
+     into *_s1 kernels (drops static smem 25,888 B -> 1,056 B, 2x-3x SM occupancy).
+   - Raise lin_gemv_max_m() from 4 -> 8 to eliminate M=5..8 verify GEMM cliff (-18-24%).
+   - Fix short-context MLA graph recaptures (fix max_keys=2048 below 2K; bucket score_grid).
+   - Add intra-expert cp.async.bulk.prefetch.L2.global for down_proj rows during gate+up.
+2. 4-tier memory & zero-event hybrid coordination:
+   - Use single-CTA k_hyb_pack_direct with __threadfence_system() + 64-bit mapped seq doorbell.
+   - Gate off CPU software prefetch whenever n_pcie > 0 (prevents DDR5 bus contention).
+   - Split 512 MiB pinned DDR5 slabs strictly on whole-expert boundaries; support HY4_PIN_FLOOR_GIB=0.4
+     and HY4_RAM_BUDGET_GB=35.5 (68/68 pinned slabs, 0 SSD cold experts on 64 GB host).
+   - Convert Runner::ivg[12] to a 4,096-slot power-of-two ring (-753 MiB VRAM, bit-identical).
+   - Add zero-sync hipEventQuery closed-loop PCIe/CPU split + free 1.4 us D2D vcache promotion.
+3. Ryzen 9 9950X3D AVX-512 & Win32 I/O:
+   - Compile hy4_cpu_k512.cpp in an isolated /arch:AVX512 TU (VBMI vpermb + dual-pipe vpdpbusd).
+   - Pin physical cores sorted descending by L3 CacheSize (CCD0 96 MiB first, leaving CCD1/SMT free).
+   - Keep persistent 4096-aligned Engram page buffers and thread_local overlapped Win32 HANDLE +
+     RAII event (never double-CloseHandle on ColdStore::read_chunk).
+4. Multimodal Vision fixes (V25-V28):
+   - Call vcache_regrow_vram() immediately after venc.unload(); pass scalar rope_delta to DFly2
+     and Tree-8 when p0 >= vis->tab_n so post-image generation stays in CUDA graphs; route
+     VisionEncoder::gemm through cuBLAS FP16 Tensor Cores; fix Hy4OutputParser </think:opensource>.
+5. Verify cuobjdump LOCAL:0 across 100% of kernels and never transcode DFly2 lm_head to FMT_Q8ROW.
+```

@@ -1,0 +1,59 @@
+# Blackwell (`sm_120a`) CUDA: PDL, Zero-Spill Hygiene & Tensor Cores
+
+Cross-engine GPU engineering patterns verified with **CUDA 13.5 (`V13.5.37`)** on **NVIDIA RTX 5090 (`sm_120a`, 170 SMs, `96 MiB` L2, `128 KB` L1/SM, `99 KB` max dynamic smem/CTA, `1,792 GB/s` GDDR7)**.
+
+---
+
+## 1. Compilation Flags & Zero-Spill (`LOCAL:0`) Discipline
+
+- Target native Blackwell architecture directly so `ptxas` emits `sm_120a` block-scaled MMA, DSMEM cluster, and PDL instructions without PTX JIT overhead:
+  - `-DCMAKE_CUDA_ARCHITECTURES=120a-real` (or `120-real` where `a`-specific intrinsics aren't used).
+- Verify **0 local memory spills** after every kernel edit:
+  ```powershell
+  cuobjdump --dump-resource-usage <binary>.exe | Select-String "LOCAL:[1-9]"
+  ```
+- **Common hidden smem trap (fixed in Hy4 `V04`):** `nvcc` reserves static `__shared__` memory across the *entire* `__global__` kernel body even if an early `if (...) return;` skips the fallback branch. In `skmoe.hip.h`, moving an unused `24.6 KB` `S1.x` static shared array out of the `SQ-64` L1-direct kernel dropped static smem from `25,888 B -> 1,056 B` and register count from `254/255 -> 128/80`, doubling/tripling SM occupancy (`60.7 -> 64.8 tok/s`).
+- **Blackwell `99 KB` dynamic smem hard cap:** Do not port Hopper/datacenter kernels requesting `> 101,376 B` dynamic shared memory per CTA (e.g., `117.7 KB` MoE gate+up tiles fail to launch on `sm_120a`).
+
+---
+
+## 2. CUDA Graph Programmatic Dependent Launch (PDL) — And the Critical `__restrict__` Coherency Fix
+
+Back-to-back small kernels inside a CUDA Graph pay `1.5–3.0 µs` of inter-kernel tail drain (`× ~500` nodes/step = `0.8–1.2 ms/step`). On `sm_90+` / `sm_120a` with CUDA 13+, you can clone a captured `cudaGraph_t` and rewrite eligible `kernel -> kernel` edges to:
+- `from_port = cudaGraphKernelNodePortLaunchCompletion`
+- `type = cudaGraphDependencyTypeProgrammatic`
+
+while placing `asm volatile("griddepcontrol.wait;" ::: "memory")` inside downstream kernels *after* static preamble/weight-pointer math (see [`engines/hy4-flash/src/hy4_pdl.hip.h`](../engines/hy4-flash/src/hy4_pdl.hip.h)).
+
+### Critical Bugfix (`TF1`): Never Put `__restrict__` or `__ldg()` on Mutable Predecessor Activations
+Under programmatic launch, downstream CTAs begin executing **while the upstream kernel is still writing activation buffers**.
+- If a downstream kernel marks a mutable activation pointer `const T* __restrict__` or reads it via `__ldg()`, `nvcc`/`ptxas` lowers those loads to **non-coherent** `LDG.E.CONSTANT` (`.nc`), which can read stale L1/read-only cache lines or hoist loads *above* `griddepcontrol.wait` (`ACQBULK`)!
+- **Fix:**
+  1. Strip `__restrict__` from mutable activation pointers in PDL-registered kernels (e.g., `#define HY4_ACT_RESTRICT` empty on CUDA).
+  2. Replace `__ldg(&act[i])` with normal coherent global loads (`act[i]`).
+  3. Keep `__restrict__` / `__ldg` **strictly on immutable weight matrices and lookup tables**, and hoist immutable metadata/weight address calculations *before* `HY4_PDL_WAIT()` so they overlap with the predecessor's tail warps.
+- **Guard `min_up >= 2` CTAs:** Skip PDL edge conversion when the upstream kernel launches only 1 CTA, avoiding SM starvation where a large downstream grid crowds out the tiny upstream tail.
+- **Upload eagerly:** Call `cudaGraphUpload(exec, stream)` right after `cudaGraphInstantiate` so the first live decode step doesn't pay graph upload latency.
+
+---
+
+## 3. Blackwell Native Block-Scaled Tensor Cores & Tiling
+
+- **`mxf4nvf4.block_scale.m16n8k64` & `mxf8f6f4.block_scale.m16n8k32` (`inkling`):** Native Blackwell FP4/FP8 block-scaled MMAs outperform software-dequantized BF16 WGEMM by `2×–4×` TFLOPS.
+- **Dynamic M-aware prefill tile schedule (`inkling` `ink_moe_fp4_sm120`):**
+  - `TR=16` (`M <= 192`), `TR=32` (`M = 193..512`, bit-exact), `TR=64` (`M = 513..1023`, bit-exact), and persistent 1-CTA/SM K256 `TR=128` quantized-activation SF4 GEMM (`M >= 1024`) -> **`1.65×`** gate+up prefill speedup (`20.5K -> 24.3K tok/s` @ 4K).
+- **Eliminate GEMV-to-GEMM cliffs for speculative verify (`M = 5..8`):**
+  - Extending `k_gemv_s` (`RW=1, NW=4`, `<= 16 KB` smem) from `M <= 4` up to `M <= 8` in Hy4 prevented `DFly2` tree-verify steps from falling into `BM=64` GEMM tiles (`87.5%` wasted M-rows), cutting `M=5..7` latency by **`18–24%`**.
+- **Row-shared multi-token verify attention (`q35` `k_attn_part4_gqa6_rows`):**
+  - Pre-rotate query heads once (`k_fwht_rows`), then score all `RT = 4` verify rows (`24` Q heads) per `(chunk, kvh)` CTA from a single `24 KiB` shared KV decode buffer (`REG:71, LOCAL:0`), cutting GDDR7 KV traffic by `3×–4×` at long context.
+- **16-CTA & 4-CTA DSMEM Thread-Block Clusters (`__cluster_dims__`):**
+  - Used for Inkling 16-CTA BF16 router + loop controllers (`6.81 µs` cold DRAM at `M=8`, `1.91×` faster) and QFN 4-CTA DSMEM Gated-DeltaNet (`gdn_step_norm_cluster_kernel`, scaling 36 GDN layers `48 -> 192` CTAs across 170 SMs, cutting verify window latency `24–35%`).
+
+---
+
+## 4. Stream Priority, L2 Cache Hints & Prefetching
+
+- **Highest-priority compute stream (`inkling`):** Create the main decode/verify stream with `cudaDeviceGetStreamPriorityRange(&least, &greatest)` + `cudaStreamCreateWithPriority(&st, cudaStreamNonBlocking, greatest)` so latency-critical graphs preempt utility/copy streams under Windows WDDM.
+- **Intra-expert `cp.async.bulk.prefetch.L2.global` (`hy4`):** While warps compute MoE `gate + up`, issue PTX L2 bulk prefetches for that expert's `down_proj` rows into RTX 5090's `96 MiB` L2 cache ahead of `k_moe_dn_dec`.
+- **`L2::evict_first` selectively, never blindly:** Streaming single-use weights/KV with `createpolicy.fractional.L2::evict_first.b64` protects hot `10–45 MiB` activations/ShortConv state in the `96 MiB` L2, **but** check your compiler version gate (`__CUDACC_VER_MAJOR__` / `_MINOR__`) and always A/B test per kernel (on Inkling SWA rings and QFN `iq_kernels`, `evict_first` regressed and was reverted).
+- **Avoid `M=1` GEMV starvation on 170 SMs:** When running short follow-up turns (`9..64` tokens at `p0 >= 4096` on Q35 `KV_Q4`, `TF2`), switch from standard prefill (`12–64 CTAs` = `7–38%` SM occupancy) to split-K verify attention (up to `8,192 CTAs` across all 170 SMs) for **`5×–12×`** faster follow-up attention.

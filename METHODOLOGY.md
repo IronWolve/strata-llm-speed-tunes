@@ -1,0 +1,78 @@
+# Verification Methodology & "Do Not Re-Try" Guardrails
+
+Every optimization documented in this repository passed empirical gating on a single **NVIDIA RTX 5090 (`32,607 MiB` GDDR7, `sm_120a`) + AMD Ryzen 9 9950X3D (`64 GiB` DDR5) + NVMe** workstation running **Windows 11 + CUDA 13.5 (`V13.5.37`) + MSVC 2022**.
+
+---
+
+## 1. Four Mandatory Acceptance Gates
+
+1. **Zero Register Spills (`LOCAL:0`):**
+   Every compiled CUDA binary must report **zero** local-memory spills across 100% of kernels:
+   ```powershell
+   cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
+   ```
+   Verified clean across all 5 engines (`inkling`: 543 kernels, `maya`: 3,396 kernels, `basalt`: 2,744 kernels, `qfn`/`q35`, `hy4`: all `LOCAL:0`).
+2. **Numerical & Lossless Distribution Parity:**
+   - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
+   - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
+   - Seeded CPU-vs-GPU rejection sampling parity (`90/90` seeds on Inkling GPU full-vocab sampler; exact residual $(p-q)_+$ sampling on Hy4 Tree-8 and Q35 MTP-4).
+3. **Controlled End-to-End A/B Benchmarking:**
+   - Warm-up excluded; fixed prompt + sampling parameters (`T`, `top_p`, `top_k`) across short decode, long context (`60K–256K`), cold prefill, multi-turn prefix reuse, and multimodal vision turns.
+   - Any optimization behind a heuristic or approximation (e.g., `--kv-last-loop`, `--route-tail-skip`, `MAYA_GLM_DISK_SKIP_W`) is kept strictly opt-in alongside a `0`-skip exact profile.
+4. **Runtime Killswitches:**
+   - New kernel paths carry a runtime environment toggle (e.g., `HY4_PDL=0`, `STRATA_INK_SM120_PFQ=0`, `STRATA_Q36_NO_PROMPT_SPLITK=1`, `STRATA_Q36_NO_MTP_KV_ONLY=1`) for instant 1-command A/B bisection without recompiling.
+
+---
+
+## 2. Verified Hardware Rooflines (Already Saturated)
+
+Before spending time micro-optimizing kernels in these areas, verify you are not already at the physical hardware ceiling:
+
+| Path | Measured Speed | Physical Limit / Why It's Saturated |
+| :--- | :--- | :--- |
+| **Inkling `#1` short decode kernels** | `588–645 tok/s` | GDDR7 bandwidth saturated (`1,720–1,800 GB/s` on SF4/MX8 MoE, `1,546–1,574 GB/s` on 256K verify attn). Lower speed on `effort=high` (`451 tok/s`) comes from drafter acceptance on `<think>` tokens, not kernel latency. |
+| **Qwen3.8-27B `#20` short decode GEMVs** | `169.6 tok/s` | `22.8 GiB` / pass ÷ `1,792 GB/s` = `12.7 ms` floor (`~79 tok/s` × `2.1` MTP tokens/window). Gains come from reducing bytes read (`HEAD_Q8`, multi-row FP4 attn, GPU Top-64), not GEMV inner-loop tweaks. |
+| **AVX-512 MoE expert inner dot loops** (`hy4`, `maya`) | `18.9–22.0 exp/ms` (`0.115 ms/exp`) | `62–72 GB/s` on dual-channel DDR5 (`>10×` compute headroom over DRAM delivery). Wins come from residency hit rate, CCD0 pinning, DDR5/PCIe contention gating, and overlapping NVMe reads. |
+| **Signal-2 `#8` direct PCIe host path** | `270–300+ tok/s` | `--pcie-frac 1.0 --pcie-mode direct` already collapses per-layer host overhead to `0.17 ms/window` (`stage 0.00 ms`) with `99.0–99.7%` VRAM hit rate. |
+
+---
+
+## 3. Master "Do Not Re-Try" Guardrails (Empirically Bisected Regressions)
+
+Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB` DDR5) and either regressed measurably or hit a hardware limit:
+
+### Inkling-2-Mini (`inkling`)
+- **`LoopCD` on fixed-3-pass checkpoints:** Trained only on the final pass with pass-specific loop gates and per-pass KV/ShortConv states; skipping passes breaks drafter taps, `LoopCD-Logits` slows decode `18–22%`, and ablations lost `-1.67` pass@1.
+- **`STRATA_SPEC_COUPLED=1`:** Measured **`-15%` to `-22%`** regression on `#1`.
+- **`STRATA_ADAPT_MID=0`:** Measured **`-3.6%`** regression.
+- **Bisected Phase 9 regressions (reverted):** `CONV_U=6` on `wo_ud`, dense PDL across target FP8 projections, `Keys=64` SWA verify tile, SWA `L2::evict_first`, and BF16 prefill loop controllers.
+- **Never replace `InkDFlash2` (`SWA-2048`, `40.3 MiB` flat) with `DSpark` global-KV drafter:** Loses `+67%` at 256K and adds `560 MiB`–`2.2 GiB` KV bloat.
+- **Never use unscaled FP8 E4M3 global KV:** Per-token-per-head L2-MSE scaled `FP8` (`KL=0.0096`) / `K8V8` (`0.0112`) / Hybrid `K8V4` (`0.0175`) preserve accuracy without needing `84 MiB` BF16 SWA rings.
+
+### QFN (`Signal-2` / `ISTA` / `Swift`)
+- **SMEM `tq_lut_i8` staging in `iq_kernels.cu` mode 8:** Bank conflicts + occupancy drop (`268 → 147–158 tok/s`).
+- **`STRATA_VHEAD_BITPLANE=1`:** Steals `381 MiB` from VRAM expert cache (`235 → 147.8 tok/s`).
+- **`STRATA_PROMPT_ATTN_IMMA=1`:** Regressed decode (`263 → 232 tok/s`) and prefill.
+- **Single-launch QSA atomic self-merge (`STRATA_ATTN_SELFMERGE=1`):** 1 CTA looping 12 heads serially (`219.3` med) loses to 24-CTA parallel `attn_merge_v2_kernel` + PDL (`226.8–258.3`) on 170-SM RTX 5090.
+- **`--spec 8` on ISTA `IQ3_S` (`#24`):** **`-7.2%`** slower than `--spec 6` (stick to `K=6` on `IQ3_S` MoEs).
+- **Noise/slower micro-flags on Signal-2:** `STRATA_ROUTER_FAST=1` (`7,293 → 6,192 tok/s` 8K prefill), `STRATA_DF2_HEAD=native` (`11–14 → 20–24 ms`), `STRATA_L2_PF=1`, `STRATA_DF_PDL=1`, `STRATA_GDN_SPLIT=1`.
+
+### Q35 / Q36 Dense (`Qwen3.8-27B` / `DaisyRose-27B`)
+- **SMEM-tiled `sx[NC][1024]` in `k_gemv_bf16_multi`:** Extra `__syncthreads()` + register pressure at 1024 threads/block regressed `169.6 → 162.2 tok/s` (`-4.4%`).
+- **1-buffer DMA staging (`STRATA_Q36_STAGE_BUFS=1`) + `--mtp 6` on offload (`#23`):** Regressed to `68.0 tok/s` (loses double-buffered DMA overlap + `44%` acceptance). Use `STRATA_Q36_HEAD_Q8=1` + `59/64` **`2x` double-buffered DMA** + `--mtp 4` (`99.4 tok/s`).
+- **Side-stream L2 weight prefetch on 27B dense:** `-3.5%` decode regression (TensorFold `#2014`).
+- **Never apply IEEE `e2m1x2` PTX unpack to `q36` `KV_Q4`:** `q36` `KV_Q4` uses Hadamard-rotated uniform signed `INT4 [-8..+7]`, not IEEE `E2M1`.
+
+### Project Maya (`GLM-5.3-Flash 321B` on 32 GiB VRAM + 64 GiB DDR5)
+- **Never copy 256 GB dual-Xeon `recipe.env` defaults onto a 1-socket 32 GB + 64 GB box:**
+  - `MAYA_GLM_RAM_RESIDENT=1` assumes all `94.7 GB` fits in RAM (unsafe on 64 GB DDR5).
+  - `MAYA_GLM_DFLASH_GPU_STAGE=1` (`-162 MiB` VRAM = `-34` VRAM expert slots), `MAYA_GLM_PROMOTE_MIN=2`, and `MAYA_GLM_WIN_LANES=1` (`-635` pinned DDR5 slots + 24-thread SMT contention) ran `34.8 tok/s` vs **`41.4 tok/s` (`+19.0%`)** with `DFLASH_GPU_STAGE=0 + PROMOTE_MIN=1 + WIN_LANES=0 + WIN_ALLCPU_MAX_T=16 + WIN_CPU_MERGE=1`.
+- **Never set `MAYA_GLM_DECODE_CHUNK=4096`:** `-12%` to `-14%` prefill regression on Blackwell L2 (keep `256`).
+- **Skip `117.7 KB` dynamic smem `moe_gate_up_kernel` (`#1337`):** Exceeds Blackwell `sm_120a` hardware max dynamic shared memory per CTA (`99 KB` = `101,376 B`).
+- **Never replace `DFlash2` with `DSpine` on RTX 5090:** `-14%` to `-19%` regression (TensorFold `#2592`).
+
+### Hy4-Flash & Basalt
+- **Never transcode `hy4` `DFly2` shortlist `lm_head` to `FMT_Q8ROW`:** Routes to scalar `linear_h_ref`, whereas `HY4_INT8_MMA=2` already runs native `m16n8k32` INT8 Tensor Cores on `S_K`.
+- **Skip Basalt batch `ExpertTier` promote (`c-d5001e12`):** Upstream PR `#1051` measured `-4%` decode regression.
+- **Never raise Basalt `--draft-experts` above `32` on 32 GiB VRAM:** Starves main-model VRAM expert residency.
+- **Never cherry-pick `tandem.cpp` PR `#5`:** Regresses real NVMe 16K TTFT by `30–40%`.

@@ -1,0 +1,61 @@
+# Hybrid VRAM / DDR5 / NVMe Tiering & Windows 11 WDDM Hardening
+
+Running `63 GB`–`242 GiB` MoE models at `30–74 tok/s` on a single **32 GiB RTX 5090 + 64 GiB DDR5 + NVMe** workstation under **Windows 11 WDDM** requires solving four systems bottlenecks that rarely show up on Linux datacenter servers:
+1. GPU↔CPU synchronization overhead under WDDM CUDA Graphs
+2. DDR5 memory-controller contention between PCIe Gen5 DMA and AVX-512 cores
+3. Windows 11 memory & VRAM accounting bugs (`ullAvailPhys` vs `MmSystemCacheWs`, `cudaMemGetInfo` vs NVML `MemV2`)
+4. NVMe & Windows Defender I/O stalls
+
+---
+
+## 1. Zero-Event Mapped GPU→CPU Doorbell (`hy4`)
+
+**Problem:** Standard hybrid engines copy routed expert IDs to host via `cudaMemcpyAsync(D2H)` on a second stream and poll `cudaEventQuery`. Under Windows WDDM CUDA Graph replay, the Copy Engine can race ahead/behind SM compute (stale routing IDs -> gibberish) or burn `15–25 µs/layer` (`~1.2 ms/step`) in WDDM driver calls.
+
+**Solution (`k_hyb_pack_direct`):**
+1. A single-CTA kernel on the main compute stream partitions routed `(expert, token)` slots into `VRAM-hit` vs `cold (PCIe + CPU)` lists directly in shared memory/registers.
+2. Fuses the `FP32 -> FP16` activation cast for cold experts inside the same CTA.
+3. Writes the cold list straight into `cudaHostAllocMapped` pinned host memory, executes **`__threadfence_system()`**, and atomically increments a **64-bit monotonic mapped `seq` doorbell** polled by CPU workers with `_mm_pause()`.
+
+**Result:** Sub-microsecond GPU→CPU wakeup, `0` Copy-Engine races, `0` `cudaEventQuery` calls on the hot path, and full CUDA Graph compatibility.
+
+---
+
+## 2. Calibrated PCIe Gen5 + CPU Split & DDR5 Contention Gate
+
+- **Simultaneous Dual-Engine Cold Execution:** Instead of sending all cold misses to CPU *or* all over PCIe, run **PCIe Gen5 x16 H2D DMA** (`32.7–55.0 GB/s`) and **9950X3D AVX-512** (`18.9–22.0 exp/ms`) **in parallel**, splitting misses via a calibrated cost ratio (`L / (L + kR)` or zero-sync `cudaEventQuery(fetch_ev_)` closed-loop controller adjusting `bus_share ±= 0.005`).
+- **Small-Burst All-GPU Threshold (`allgpu_max`):** When a layer only has a few cold misses (`<= 14` at `T=1`, `<= 6` at `T>=2`), stream 100% over PCIe Gen5 to avoid any CPU synchronization barrier.
+- **DDR5 Memory-Controller Contention Gate (CRITICAL):** Dual-channel DDR5 (`~85–90 GB/s`) feeds *both* PCIe Gen5 H2D DMA and AVX-512 loads. Issuing software `_mm_prefetch` for next-layer CPU experts *while* `st2` H2D DMA is actively saturating DDR5 stalls both buses. **Gate off CPU software prefetch whenever `n_pcie > 0`.**
+- **Expert-Boundary Pinned Slab Splitting:** Split `512 MiB` pinned DDR5 slabs strictly on whole-expert byte boundaries (`off == 0` or `e_end`). Zero split experts = zero CPU bounce buffers (`100%` direct zero-copy DMA and AVX-512 reads).
+- **Free `1.4 µs` D2D Opportunistic Promotion (`hy4`):** When a cold expert is *already* in the GPU DMA staging ring for this step, promote it into a victim `vcache` slot via device-to-device copy (`1,792 GB/s`, `1.4 µs`) instead of re-fetching `3.3 MB` over PCIe (`100 µs`).
+
+---
+
+## 3. Windows 11 WDDM Memory & VRAM Fixes (Must-Have on Windows)
+
+### Fix A — `MemAvailable` Missing `MmSystemCacheWs` (`basalt` `B1`, `+60–82%` decode & `0` aborts)
+- **Root Cause:** Unlike Linux `/proc/meminfo` `MemAvailable`, Windows `MEMORYSTATUSEX::ullAvailPhys` counts `Zero + Free + Standby` pages and **excludes** active System File Cache working-set pages (`MmSystemCacheWs`, `~6–8 GiB` of clean `.basalt` SSD pages cached by Windows). Worse, `VirtualUnlock` stops at the first non-resident PTE in a sparse `242 GiB` `MapViewOfFile` view and fails to release scattered faulted pages.
+- **Fix (see [`engines/basalt/src/win_mem_available_and_reclaim.cpp`](../engines/basalt/src/win_mem_available_and_reclaim.cpp)):**
+  1. Query `NtQuerySystemInformation(21 /*SystemFileCacheInformation*/)` via `ntdll.dll` and add `max(0, current_size - 512 MiB)` to `os_available_memory()`.
+  2. Trim unlocked mapped view pages back to the Standby List via `SetProcessWorkingSetSizeEx(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1, 0)` (leaves `VirtualLock` and CUDA Host-VMM pinned expert tiers untouched).
+- **Impact:** Unlocked `+8.4 GiB` (`75 -> 103` experts/layer) of DDR5 tier capacity and eliminated false `30 s` `RAM low` stalls and Turn-2 `RAM critical` aborts.
+
+### Fix B — NVML `MemV2` Physical Free VRAM Accounting (`q35`, `basalt`)
+- **Root Cause:** Under Windows 11 WDDM, `cudaMemGetInfo` reports a virtualized per-process budget without subtracting desktop D3D VRAM (`dwm.exe`, browsers) or ~550 MiB of WDDM driver-reserved memory. Exceeding physical free VRAM silently triggers WDDM system-RAM demotion (`110 tok/s -> 8 tok/s`!).
+- **Fix:** Query `nvmlDeviceGetMemoryInfo_v2` (matching by PCI bus ID) to obtain true physical free VRAM, enforce an `800–1,450 MiB` WDDM safety floor, and auto-interleave overflow layers into double-buffered async PCIe 5.0 DMA (`--dense-ram-mode dma`, `2.35×–2.68×` faster than UVA).
+
+### Fix C — Overlapped Win32 I/O & Persistent Page Buffers (`hy4`, `maya`, `basalt`)
+- Replace per-read `CreateFileW` + `CloseHandle` and `VirtualAlloc(64 MiB)` + `VirtualFree` storms with a **`thread_local` cached overlapped `HANDLE`** (`FILE_FLAG_OVERLAPPED | FILE_FLAG_RANDOM_ACCESS`) + **`thread_local` RAII `OVERLAPPED` event** (never double-`CloseHandle`!) + persistent 4096-aligned page buffers (`61 µs -> 3–5 µs`).
+- Overlap NVMe chunk reads (`workers`) concurrently with AVX-512 CPU expert compute (`cpu_pool`) -> `max(disk, CPU)` instead of `disk + CPU`.
+
+### Fix D — `Second-Sight` Prompt Cache + Pinned `16 MiB` Restore (`maya` `TF4`)
+- Replace MSVC's 4-KiB `std::ifstream::read` + pageable staging buffer with 4 MiB buffered `FILE*` (`_fseeki64`/`fread`) into a `16 MiB` `cudaHostAlloc` pinned buffer (`3×–5×` faster NVMe restore).
+- Record lightweight block hashes in RAM on the *first* sight of a prefix (`0 B` SSD writes, `0 ms` stall); only write multi-hundred-MB `.bin` states to NVMe once a prefix is seen a **second time** (`MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT=1`).
+
+### Fix E — SSE `TCP_NODELAY` & Windows Defender Exclusions
+- **SSE Nagle Fix (`V11`):** Set `disable_nagle_algorithm = True` (`TCP_NODELAY`) on Python `StreamRequestHandler` HTTP servers so high-speed (`170–645 tok/s`) per-token SSE chunks don't hit 40 ms Nagle + Windows delayed-ACK stalls.
+- **Windows Defender (`WdFilter.sys`):** Exclude model/pack/cache directories and engine executables so real-time AV scanning never intercepts 4 KiB overlapped IOCP Engram/expert reads:
+  ```powershell
+  Add-MpPreference -ExclusionPath "<MODELS_DIR>", "<WORK_DIR>", "<CACHE_DIR>"
+  Add-MpPreference -ExclusionProcess "strata.exe", "strata-inkling.exe", "strata-hy4.exe", "strata-maya.exe", "strata-basalt.exe"
+  ```

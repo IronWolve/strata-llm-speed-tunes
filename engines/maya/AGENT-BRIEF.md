@@ -1,0 +1,31 @@
+# Project Maya (`GLM-5.3-Flash`) — Coding-Agent Porting Brief
+
+```text
+Optimize Project Maya (GLM-5.3-Flash 321B-A18B, 94.7 GB, 34L KDA + 11L NoPE-MLA, 42x288 MoE)
+for single RTX 5090 (32 GiB, sm_120a) + 1-socket Ryzen 9 9950X3D (64 GiB DDR5) + NVMe on Windows:
+
+1. Zen 5 AVX-512 & Windows CPU pool:
+   - Wire iqv_z512_rows (VBMI+BITALG+VNNI for IQ2_XXS/IQ2_S/IQ3_XXS/IQ4_XS) into both pick_rows
+     and pick_rows1 with 306-vector ggml startup parity check and MSVC __cpuidex/_xgetbv detection.
+   - Guard GCC inline-asm barriers in exl3_cpu.cpp with #if defined(__GNUC__) || defined(__clang__).
+   - Implement Windows GetLogicalProcessorInformationEx CCD0 (96 MiB L3) physical-core pinning
+     (MAYA_GLM_CPU_PIN=1), use std::memory_order_seq_cst on Workers::run gen_ store before
+     sleeping_ load, and overlap NVMe chunk reads with fast_cpu_experts on cpu_pool.
+2. DFlash 2 v2 fused verify window (1-socket 64 GB safe):
+   - Wire F->disk_skip_from, F->disk_skip_w, and layer-gated F->miss_w into glm_window.cu
+     gf::moe_route(...) calls (never hardcode 8, 0.0f, 0.0f).
+   - Keep kWinScratch = 32 (eliminates 45-layer clash redos) and gate batch_fetch/route_fused
+     host-table paths on F->ram_resident so 94.7 GB models run safely with RAM_RESIDENT=0.
+   - Enable fused DFlash2 kernels + 3-segment CUDA graphs, fused KDA/DSA window prep,
+     SPLIT_SHARED=1 (guarded by cudaStreamIsCapturing), MV_BF16_W1=1, and wait-free BatchSlot.
+   - Configure 1-socket 32GB+64GB defaults: DFLASH_GPU_STAGE=0, WIN_LANES=0, WIN_CPU_MERGE=1,
+     WIN_ALLCPU_MAX_T=16, PROMOTE_MIN=1 (--kv-streaming off for 1.05 GiB all-GPU INT8 MLA).
+3. Prompt cache & prefill (V02, TF4):
+   - Replace std::ifstream 4 KiB reads in slot_load_prefix with 4 MiB buffered FILE* into a
+     16 MiB cudaHostAlloc pinned staging buffer + MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT=1.
+   - Default MAYA_GLM_CKPT_EVERY=32768 and MAYA_GLM_PREFILL_MIN=96 (48 on Exact); accumulate
+     S->ct_disk_ms around host landing-slot spins.
+4. Guardrails:
+   - Verify cuobjdump LOCAL:0; NEVER port 117.7 KB dynamic smem moe_gate_up_kernel (sm_120a max
+     is 99 KB), MAYA_GLM_DECODE_CHUNK=4096, or MAYA_GLM_RAM_RESIDENT=1 on 64 GB RAM.
+```
