@@ -17,13 +17,13 @@
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
-  "engine_sha256": "bc2e04e34fe6e8c877e9a448c9cb4dfbc79a7894047509c1afba464d75e60243",
-  "strata_engine_sha256": "e84b06b667ba63ab93386114f0a1ce9113c8fee43a8d2060508f837ff257bdb1",
-  "hy4_engine_sha256": "2b70d7a05ea32a479f0c486daf18eb08183100274c150dd3ba4c575078df8665",
-  "maya_engine_sha256": "eefadfbd0a801cff3c7b4bf6e0a3b96cc5511085ce017b42562bd25313e43664",
-  "maya_vision_sha256": "86f04343f35164585cf2268b45f20ff0e806361efd85608f55871860891d4cfb",
-  "basalt_engine_sha256": "0d06609b2e1931d0ca3179c4984a85565b12cb884c4c16ee1e916732bcb62535",
-  "basalt_vision_sha256": "962b0f473e6395db0b16357b5de2d19330e97e780d45e77c686a9348f5482a46",
+  "engine_sha256": "c1e776a9dd0b157f53368de30ecccd0613027f668fc74c371400bb5d6c9a71f5",
+  "strata_engine_sha256": "c9ecc5047b86a9d3cd1e921fded32bda7edd67cf72173fbd0c9c6c8e0e186f8f",
+  "hy4_engine_sha256": "52d46bec1b8d81a6fcb1d07aae3803bfd23fcb9358660a342932a9d7c393773f",
+  "maya_engine_sha256": "9c25b6f16b5971f2af4610fb966d21127d1c5a0015ca3e2c5f8132ec04eb3186",
+  "maya_vision_sha256": "a00ee893df02558199fabf3711864616e92424f55032d5f3e3ccf0615f387e5d",
+  "basalt_engine_sha256": "fc14a67923f846d9d22c189cc805142af973f818750d3f3f4e2ca7676e048b6d",
+  "basalt_vision_sha256": "61868ebd446d1be22c002b5486e196219c854a137a0ce95db3f9a88f2951664e",
   "profiles": [
     {
       "id": 1,
@@ -68,10 +68,10 @@
       },
       "measured": {
         "date": "2026-12-02",
-        "vram_gib": 24.2,
-        "free_vram_mib": 7408,
-        "experts_note": "3072/3072 experts in VRAM; SWITCH {2,4,8} spec graph + 1-warp __match_any_sync MoE bin + TR=128 K256 SF4 prefill + high-prio stream + WDDM flush",
-        "perf": "711.1 tok/s high-effort math (68.9% acc, 74ms TTFT) / 470.0-477.9 tok/s effort=none SPSC C++20 (32ms TTFT) / 13.81K tok/s cold 11.5K prefill (+8.3% vs Phase 3) / 595.7 tok/s post-11.5K decode, 2026-12-02"
+        "vram_gib": 24.7,
+        "free_vram_mib": 7466,
+        "experts_note": "3072/3072 experts in VRAM; SWITCH {2,4,8} spec graph + 1-warp __match_any_sync MoE bin + TR=128 K256 SF4 prefill + hoisted non-pow2 SWA mod (normal L1/L2 on hot DFlash2 ring) + high-prio stream + Win11 EcoQoS opt-out",
+        "perf": "714.6 tok/s median / 716.1-717.1 peak high-effort math (5x canonical A/B, +7.2% vs P3, 68.9% acc) / 477.1 tok/s median effort=none SPSC C++20 (478.1 pk, floor 471.1 vs 447.7 P4) / 14,057.2 tok/s cold 11.5K prefill (+10.3% vs P3, 592.7-696.3 tok/s post-pf decode, 100% exact needle), 9s load, 2026-12-02"
       }
     },
     {
@@ -397,13 +397,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -461,13 +460,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -526,13 +524,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -591,13 +588,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -656,13 +652,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -722,13 +717,13 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_SPEC_COST": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_QFUSE_HC": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -837,13 +832,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -902,13 +896,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -967,13 +960,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -1032,13 +1024,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -1097,13 +1088,12 @@
         "STRATA_GDN_TC": "1",
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
-        "STRATA_FUSE_CONVAB": "1",
         "STRATA_DF2_GEMM_TC": "1",
         "STRATA_SH_STREAM": "1",
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
@@ -1162,11 +1152,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 30.1,
-        "free_vram_mib": 2073,
-        "ram_note": "3.1 GiB RAM (1.04 GiB token_embd pinned) + Q8_0 head (-734 MiB VRAM)",
-        "perf": "169.6 tok/s short, 146.5 tok/s sampled coding (+9.4% HEAD_Q8 + GPU Top-64), 76.9 tok/s @82K, 119.2 tok/s 256K, 2026-11-29 | 11-29: 102 tok/s median, 141 max (14 replies)"
+        "date": "2026-12-02",
+        "vram_gib": 29.9,
+        "free_vram_mib": 1574,
+        "ram_note": "1.04 GiB token_embd pinned + Q8_0 head (-734 MiB VRAM) + high-prio CUDA stream + Win11 EcoQoS opt-out + fused qkv+z / q+k+v",
+        "perf": "132.7-142.0 tok/s warmup / 112.5-122.1 tok/s greedy C++20 / 140.3 tok/s canonical sampled math (146.5 coding; Q18 +3.7% samp+pen, Q23 +7.0% cold PP), 22s load, 2026-12-02"
       },
       "engine": "q35"
     },
@@ -1349,7 +1339,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
@@ -1411,7 +1402,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
@@ -1467,7 +1459,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
@@ -1520,7 +1513,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
@@ -1566,9 +1560,9 @@
       ],
       "env": {
         "HY4_RAM_BUDGET_GB": "35.5",
-        "HY4_PIN_FLOOR_GIB": "0.4",
         "HY4_PF_CPU_FRAC": "0.15",
-        "HY4_PF_BUF_MB": "384"
+        "HY4_PF_BUF_MB": "384",
+        "STRATA_HY4_REPLY_REUSE": "1"
       },
       "effort": "high",
       "provenance": {
@@ -1589,10 +1583,10 @@
       },
       "measured": {
         "date": "2026-12-02",
-        "vram_gib": 30.7,
-        "free_vram_mib": 715,
-        "ram_note": "37.95 GB pinned DDR5 (15,617 RAM experts, 0 SSD) + 20.10 GB VRAM (5,375 static + 710 adaptive vcache) + SM120a PDL + 16-warp __shfl_up_sync k_moe_route",
-        "perf": "75.3 tok/s sampled math (71.5% DFly2 acc, 233 ms TTFT) / 65.1-74.4 tok/s multi-turn coding (73.8% acc, 184-289 ms TTFT) / 68.8 tok/s warmup, 2026-12-02"
+        "vram_gib": 30.6,
+        "free_vram_mib": 873,
+        "ram_note": "Up to 38.12 GB DDR5 (0-1 SSD cold experts; WDDM pin cap 21.96-37.95 GB) + 35-reg coalesced k_idx_score_dec/tree + high-prio CUDA stream + STRATA_HY4_REPLY_REUSE=1 + 16-warp k_moe_route",
+        "perf": "75.3 tok/s peak / 71.0 tok/s canonical sampled math (38.3 ms/iter -4.5% vs P4 40.1 ms/iter) / 59.1-59.8 tok/s greedy C++20 (35.7 ms/iter, all m2..m7 faster) / 2,377.7 tok/s cold 5.1K prefill (+23.2% H05 compact worklists) / 99.7% Turn-2 cache reuse (181ms TTFT), 16s load, 2026-12-02"
       }
     },
     {
@@ -1622,7 +1616,7 @@
       ],
       "env": {
         "HY4_RAM_BUDGET_GB": "35.3",
-        "HY4_PIN_FLOOR_GIB": "0.4"
+        "STRATA_HY4_REPLY_REUSE": "1"
       },
       "effort": "high",
       "provenance": {
@@ -1808,13 +1802,16 @@
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
         "MAYA_GLM_READ_CHUNKS": "8",
-        "MAYA_GLM_PROMPT_CACHE_DIR": "<CACHE_DIR>/maya-prompt",
-        "MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT": "1",
         "MAYA_GLM_MV_BF16_W1": "1",
         "MAYA_GLM_SPLIT_SHARED": "1",
         "MAYA_GLM_DISK_SKIP_W": "0.12",
         "MAYA_GLM_MISS_SKIP_FROM": "23",
-        "MAYA_GLM_MISS_SKIP_W": "0.14"
+        "MAYA_GLM_MISS_SKIP_W": "0.14",
+        "MAYA_GLM_PREFILL_ATTN": "mma64",
+        "MAYA_GLM_PRESTAGE_PROP": "1",
+        "MAYA_GLM_PREFILL_W16_CACHE": "1",
+        "MAYA_GLM_HC_FUSE": "1",
+        "MAYA_GLM_SLOT_KEEP": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
@@ -1872,10 +1869,13 @@
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
         "MAYA_GLM_READ_CHUNKS": "8",
-        "MAYA_GLM_PROMPT_CACHE_DIR": "<CACHE_DIR>/maya-prompt",
-        "MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT": "1",
         "MAYA_GLM_MV_BF16_W1": "1",
-        "MAYA_GLM_SPLIT_SHARED": "1"
+        "MAYA_GLM_SPLIT_SHARED": "1",
+        "MAYA_GLM_PREFILL_ATTN": "mma64",
+        "MAYA_GLM_PRESTAGE_PROP": "1",
+        "MAYA_GLM_PREFILL_W16_CACHE": "1",
+        "MAYA_GLM_HC_FUSE": "1",
+        "MAYA_GLM_SLOT_KEEP": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
@@ -1936,13 +1936,16 @@
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
         "MAYA_GLM_READ_CHUNKS": "8",
-        "MAYA_GLM_PROMPT_CACHE_DIR": "<CACHE_DIR>/maya-prompt",
-        "MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT": "1",
         "MAYA_GLM_MV_BF16_W1": "1",
         "MAYA_GLM_SPLIT_SHARED": "1",
         "MAYA_GLM_DISK_SKIP_W": "0.12",
         "MAYA_GLM_MISS_SKIP_FROM": "23",
-        "MAYA_GLM_MISS_SKIP_W": "0.14"
+        "MAYA_GLM_MISS_SKIP_W": "0.14",
+        "MAYA_GLM_PREFILL_ATTN": "mma64",
+        "MAYA_GLM_PRESTAGE_PROP": "1",
+        "MAYA_GLM_PREFILL_W16_CACHE": "1",
+        "MAYA_GLM_HC_FUSE": "1",
+        "MAYA_GLM_SLOT_KEEP": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
@@ -1998,7 +2001,6 @@
         "MAYA_GLM_WIN_ALLCPU": "1",
         "MAYA_GLM_WIN_ALLCPU_MAX_T": "16",
         "MAYA_GLM_WIN_STAGGER": "0",
-        "MAYA_EXL3_WIN_TOK": "1",
         "MAYA_GLM_WIN_KDA_FUSED": "1",
         "MAYA_GLM_KDA_WIN_SPLIT": "1",
         "MAYA_GLM_WIN_DSA_PREP_BATCH": "1",
@@ -2008,7 +2010,6 @@
         "MAYA_GLM_WIN_CPU_MERGE": "1",
         "MAYA_GLM_MV_EXACT_COLS": "1",
         "MAYA_GLM_MV_BF16_W1": "1",
-        "MAYA_GLM_WIN_FUSE_COMBINE": "1",
         "MAYA_GLM_WIN_ROUTE_FUSED": "1",
         "MAYA_GLM_WIN_ROUTE_GLOBAL": "1",
         "MAYA_GLM_WIN_EARLY_ROUTE": "1",
@@ -2019,7 +2020,6 @@
         "MAYA_GLM_PROMOTE_MIN": "1",
         "MAYA_GLM_WIN_PCIE_CAP": "2",
         "MAYA_GLM_WIN_PCIE_PROMO_ONLY": "1",
-        "MAYA_GLM_X3_OVERSUB": "2",
         "MAYA_GLM_RAM_HEADROOM_GB": "2",
         "MAYA_GLM_PREFILL_CPU_GATE": "0",
         "MAYA_GLM_CKPT_EVERY": "32768",
@@ -2027,11 +2027,13 @@
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
         "MAYA_GLM_READ_CHUNKS": "8",
-        "MAYA_GLM_PROMPT_CACHE_DIR": "<CACHE_DIR>/maya-prompt",
-        "MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT": "1",
         "MAYA_GLM_DISK_SKIP_W": "0.12",
         "MAYA_GLM_MISS_SKIP_FROM": "23",
-        "MAYA_GLM_MISS_SKIP_W": "0.14"
+        "MAYA_GLM_MISS_SKIP_W": "0.14",
+        "MAYA_GLM_PREFILL_ATTN": "mma64",
+        "MAYA_GLM_PRESTAGE_PROP": "1",
+        "MAYA_GLM_HC_FUSE": "1",
+        "MAYA_GLM_SLOT_KEEP": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
@@ -2052,9 +2054,9 @@
       "measured": {
         "date": "2026-12-02",
         "vram_gib": 30.1,
-        "free_vram_mib": 1191,
-        "ram_note": "34.0-40.7 GiB pinned DDR5 (5,044-6,144 slots, B1 MmSystemCacheWs) + 20.2 GiB VRAM (3,055-3,108 slots) + 717 MiB DFlash2 (3-seg CUDA graph + 16C WIN_CPU_MERGE)",
-        "perf": "41.9-42.6 tok/s C++20 coding (92.9-93.4% DFlash2 acc, 1.2s TTFT) / 42.2 tok/s temp=1.0 thinking (96.5% acc, 79.0% VRAM hit, +11% vs Phase 3), 2026-12-02"
+        "free_vram_mib": 1209,
+        "ram_note": "35.9-37.2 GiB pinned DDR5 (5,414-5,617 slots, #1366 DXGI pin cap) + 20.3 GiB VRAM (3,049-3,083 slots) + v3 prefill/decode (MV12_OPT + KDA_CONV_V4 + mma64 + PRESTAGE_PROP + W16_CACHE + HC_FUSE + BM64 + #1337 DSA) + #1474/#1475",
+        "perf": "44.7-48.9 tok/s med / 49.5 tok/s peak warmed C++20 coding (6.60x vs pre-V01, 90.4-92.5% DFlash2 acc; 40.5 cold single-shot) / 41.6-42.2 tok/s temp=1.0 thinking / 47.2 tok/s Short24 (+25.2% MAY07 clamp) / 1,939 tok/s cold 10.7K prefill (+6.1%, 49.8-52.6 tok/s post-pf decode, 0 stop leaks), 2026-12-02"
       }
     },
     {
@@ -2166,11 +2168,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 28.7,
-        "free_vram_mib": 3017,
-        "ram_note": "26.7-33.0 GiB pinned DDR5 (82-103/384 exp/L) + 17.0 GiB VRAM (54/384 exp/L) + 2.41 GiB DSpark + dynamic GPU ViT",
-        "perf": "29.1-33.2 tok/s C++20 coding / 39.9 tok/s temp=1.0 thinking (51.1 tok/s answer phase, 79.4% hit), 2026-12-01"
+        "date": "2026-12-02",
+        "vram_gib": 28.5,
+        "free_vram_mib": 3053,
+        "ram_note": "26.7-33.0 GiB pinned DDR5 + 17.0 GiB VRAM + 2.41 GiB DSpark + --max-running 1 + #1190 >8K chunk Engram + #1100 MMQ + #1148 32x smaller grammar bitmask + #1178 multi-turn cache fix",
+        "perf": "50.6 tok/s temp=1.0 thinking (+17.4% vs P5 43.1, +46% vs P4, +130% vs 22.0 pre-tune) / 28.9-31.1 tok/s C++20 coding (2.24s TTFT, 83.5% acc) / 492.5 tok/s (+6.1% B04) 5.2K & 632.4 tok/s cold 11.7K prefill (100% needle) / 99.7% Turn-2 cache hit (2.6s TTFT, 41.3 tok/s decode), 22s load, 2026-12-02"
       }
     },
     {
@@ -2275,7 +2277,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
@@ -2351,7 +2354,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
@@ -2419,7 +2423,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
@@ -2494,7 +2499,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
@@ -2515,11 +2521,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 30.1,
-        "free_vram_mib": 2138,
-        "ram_note": "20.27 GiB pinned RAM complement + 6.19 GiB pinned INT8 KV + 10,360 VRAM slots (19.66 GiB) + 490 LoRA hooks",
-        "perf": "44.4 tok/s sampled coding (55.5% DFlash2 acc, 98.9% VRAM hit) / 47.5 tok/s greedy math (77.9% acc, 96 eff. layers, LoopCD omega=0.15), 24s load, 2026-12-01"
+        "date": "2026-12-02",
+        "vram_gib": 30.4,
+        "free_vram_mib": 1074,
+        "ram_note": "20.71 GiB pinned RAM complement + 10,462 VRAM slots (19.86 GiB, +96 slots via #7142 STRATA_NATIVE_DENSE_ARENA=1) + 490 LoRA hooks (prefill C->D fixed) + #6813 1-event ring",
+        "perf": "48.6 tok/s sampled coding (+9.5% vs P4, 99.1% VRAM hit) / 51.7 tok/s greedy math (76.7% acc) / 1,151.2 tok/s cold 5.2K prefill (+18.8%, 100% needle), 2026-12-02"
       }
     },
     {
@@ -2570,7 +2576,8 @@
         "STRATA_RESIDENT_HEADROOM_GIB": "8",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1"
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
@@ -2647,10 +2654,10 @@
       },
       "measured": {
         "date": "2026-12-02",
-        "vram_gib": 18.8,
-        "free_vram_mib": 12800,
-        "ram_note": "12.84 GiB NVFP4 experts (3,072/3,072 all-GPU) + 1.14 GiB Q8_0 dense + 0.43 GiB DSpark + 524K KV across 2 slots (262K/slot full)",
-        "perf": "431.7+ tok/s C++20 coding / 441.8+ tok/s high-effort math (1.16s/512 tok) / 268-300 tok/s GPU vision / 22.09K tok/s 9.86K prefill (446ms, 565.9 tok/s decode), 10.6s load (basalt v0.6.2+ + 10 PRs + --max-running 2), 2026-12-02"
+        "vram_gib": 18.3,
+        "free_vram_mib": 13413,
+        "ram_note": "12.84 GiB NVFP4 experts (3,072/3,072 all-GPU) + Q8_0 dense + DSpark + 2 slots + equal-priority streams (no pf_st_ starvation) + #1178 multi-turn cache fix + #1100/#1148 + EcoQoS opt-out",
+        "perf": "468.5 tok/s high-effort math (+3.1% vs P5, +6.0% vs P4 via A02 32x sampler fix) / 415.7-433.8 tok/s coding / 21.72-22.14K tok/s cold 9.9K prefill (573.6-620.7 tok/s post-pf decode) / 256.1 tok/s Vision / 99.93% Turn-2 cache hit (7ms prefill), 8s load, 2026-12-02"
       }
     },
     {
@@ -2702,10 +2709,10 @@
       },
       "measured": {
         "date": "2026-12-02",
-        "vram_gib": 18.9,
-        "free_vram_mib": 12805,
-        "ram_note": "3,072/3,072 NVFP4 experts on GPU (100% cache hit; elastic VMM 1M NVFP4 KV across 2 slots + zero-demote take_room fix)",
-        "perf": "442.5 tok/s C++20 coding (+13.4%) / 446.8 tok/s high-effort math (+9.0%) / 283.6-300.4 tok/s GPU vision / 21.38-21.66K tok/s cold 9.86K prefill (+43%, 581.7 tok/s decode), 11.7s load (5x faster vs 64-slot), 2026-12-02"
+        "vram_gib": 18.5,
+        "free_vram_mib": 13227,
+        "ram_note": "3,072/3,072 NVFP4 experts on GPU (100% hit; elastic VMM 1M NVFP4 KV across 2 slots + take_room fix + equal-priority streams + #1178 multi-turn cache fix + EcoQoS opt-out)",
+        "perf": "442.5-445.0 tok/s C++20 coding / 438.0-446.8 tok/s math / 20.89-21.66K tok/s cold 9.9-13.3K prefill (506.2-581.7 tok/s post-prefill decode, 100% needle) / 99.93% Turn-2 cache hit (7ms), 9s load, 2026-12-02"
       }
     }
   ]

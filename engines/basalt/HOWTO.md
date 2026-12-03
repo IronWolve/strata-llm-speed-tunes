@@ -52,7 +52,7 @@ basalt.exe serve <MODELS_DIR>/Inkling-2-Mini-Cyber-v2.basalt `
 ```
 *(Use `--max-context 262144 --kv fp8` for `#45` 256K `FP8`.)*
 
-- **Fast sweet spot (`#38`, `30–40 tok/s`):** `--route-prior 0.1 --route-tail-skip 3`
+- **Fast sweet spot (`#38`, `29–33` code / `50.6 tok/s` thinking):** `--route-prior 0.1 --route-tail-skip 3`
 - **Lighter skip (`#37`, `24–31 tok/s`):** `--route-prior 0.1 --route-tail-skip 5`
 - **100% Exact Lossless (`#39`, `13–20 tok/s`):** omit `--route-prior` and `--route-tail-skip`
 - **Mandatory on Windows:** Add Defender exclusions for `<MODELS_DIR>`, `<CACHE_DIR>`, and `basalt.exe` so `MsMpEng.exe` never intercepts `--ple-io direct` IOCP Engram reads.

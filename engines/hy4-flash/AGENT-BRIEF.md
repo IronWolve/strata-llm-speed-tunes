@@ -21,8 +21,11 @@ Optimize Hy4-Flash (119B-A6.6B SQ-64, 56 MoE x 384 experts, 128K Q8 MLA + Engram
 2. 4-tier memory & zero-event hybrid coordination:
    - Use single-CTA k_hyb_pack_direct with __threadfence_system() + 64-bit mapped seq doorbell.
    - Gate off CPU software prefetch whenever n_pcie > 0 (prevents DDR5 bus contention).
-   - Split 512 MiB pinned DDR5 slabs strictly on whole-expert boundaries; support HY4_PIN_FLOOR_GIB=0.4
-     and HY4_RAM_BUDGET_GB=35.5 (68/68 pinned slabs, 0 SSD cold experts on 64 GB host).
+   - Split 512 MiB pinned DDR5 slabs strictly on whole-expert boundaries with HY4_RAM_BUDGET_GB=35.5
+     (68/68 pinned slabs, 0 SSD cold experts on 64 GB host); KEEP the default STRATA_HY4_WDDM_FLOOR_GB=1.074
+     on Windows 11 (lowering to 0.4 triggers WDDM eviction/DMA contention and -17.8% decode regression!).
+   - Dispatch compact k_moe_route worklists (wl16/32/64/128) on CUDA prefill (H05, +23.2% 5.1K prefill),
+     enable STRATA_HY4_REPLY_REUSE=1 (99.7% Turn-2 cache), and omit dead st2 k_l2_set_mark when n_cpu_pairs==0 (H06).
    - Convert Runner::ivg[12] to a 4,096-slot power-of-two ring (-753 MiB VRAM, bit-identical).
    - Add zero-sync hipEventQuery closed-loop PCIe/CPU split + free 1.4 us D2D vcache promotion.
 3. Ryzen 9 9950X3D AVX-512 & Win32 I/O:

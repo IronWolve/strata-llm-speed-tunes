@@ -3,24 +3,24 @@
 **Target Model:** `Inkling-2-Mini` (`SQ-20`, 26.4B total / 5.4B active, 24 physical layers × 3-pass looped core = `48` attention/MoE visits, `128×8` MoE, `20` SWA-1024 + `4` Global attention layers, native `1M` context, 23-layer BF16 Vision Encoder)  
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
 **Reference Cross-Pollinations:** `satellitedown/ingine` / `atlas-ingine` (`187148e`), `Niko1221.Strata` (`8c758f80d`), `inkling-2-mini-abliterated-ingine` (`226aa2e`)  
-**Spill Status:** `544` compiled CUDA kernels, **`LOCAL:0`** (`0` register spills)
+**Spill Status:** `546` compiled CUDA kernels, **`LOCAL:0`** (`0` register spills)
 
 ---
 
 ## Headline Results (Single RTX 5090, 32 GiB All-VRAM)
 
-| Metric | Stock Strata | Tuned (`sm_120a`, Phase 4) | Gain |
+| Metric | Stock Strata | Tuned (`sm_120a`, Phase 5 + Audit) | Gain |
 | :--- | ---: | ---: | ---: |
-| High-effort math (`effort=high`, `DFlash 2` + 1-warp MoE bin) | — | **`711.1 tok/s`** (`74 ms` TTFT) | **`+6.7%` vs P3** |
+| High-effort math (`effort=high`, `DFlash 2` + 1-warp MoE bin) | `666.7` (P3) | **`714.6 tok/s`** med (**`716.1–717.1`** pk, `68.9%` acc) | **`+7.2%` vs P3** |
 | Short decode (`54` prompt, `5×512` out, `T=1.0`) | `215.0 tok/s` | **`644.9 tok/s`** (`697.2` peak) | **`3.00×`** |
 | Deep decode (`256,012` prompt, `5×512` out, `T=1.0`) | `51.0 tok/s` | **`420.3 tok/s`** (`475.9` peak) | **`8.25×`** |
-| Cold `11.5K` / `4K` prefill (`TR=128` + 1-warp MoE bin) | `10.1K / 20.5K tok/s` | **`13.81K / 24.3K tok/s`** | **`+36.7%` / `+18.5%`** |
-| Effort-none C++20 SPSC coding (`#1`) | `447.1` (P3) | **`470.0–477.9 tok/s`** (`32 ms` TTFT) | **`+6.9%` vs P3** |
+| Cold `11.5K` / `4K` prefill (`TR=128` + 1-warp MoE bin + `I09`) | `10.1K / 20.5K tok/s` | **`14.06K / 24.3K tok/s`** (`+10.3%` vs P3 `12.75K`) | **`+39.2%` / `+18.5%`** |
+| Effort-none C++20 SPSC coding (`#1`) | `447.1` (P3) | **`477.1 tok/s`** med (**`478.1`** pk, floor `471.1`) | **`+6.7%` vs P3** |
 | Cold `256K` prefill wall time | `123.89 s` (`2,066 tok/s`) | **`53.43 s` (`4,791 tok/s`)** | **`2.34×`** |
 | Multi-turn `220K` coding replay (`5` turns) | `123.7 tok/s` (`0%` hit) | **`248.5 tok/s` (`99.98%` hit)** | **`2.01×`** |
 | All-VRAM context ceiling on 32 GiB | `256K` (tight/spilled) | **`512K` (`fp8`) / `1M` (`Hybrid k8v4`)** | **`2×–4×`** |
 
-*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#45–#46`: **`22.09K tok/s`** cold prefill and **`446.8 tok/s`** @ `1M` all-VRAM!)*
+*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#45–#46`: **`468.5 tok/s`** math, **`22.14K tok/s`** cold prefill, and **`445–447 tok/s`** @ `1M` all-VRAM!)*
 
 <img src="../../charts/progression.png" alt="Inkling Step-by-Step Decode Progression on RTX 5090" width="820" />
 
@@ -39,7 +39,7 @@
    - Double-buffered `cp.async` GQA-3 tree-verify (`42` global splits, `0` spills, **`1,546–1,574 GB/s`** at 256K).
    - SM120a `BM=64, BN=64` FlashAttention prefill (`118–126 TFLOPS`, removes `114 MiB` legacy workspace).
    - Native `mma.m16n8k16` SF4/MX8 MoE decode with warp-level expert deduplication + parallel 9-warp down-proj (`1,720–1,800 GB/s`), plus M-aware prefill schedule `TR={16, 32, 64, 128}` (`k_moe_sf4_tc_tr128_q` persistent 1-CTA/SM K256 for `M >= 1024`, `+26.2%` on 11.5K cold prefill).
-   - **Phase 4 — 1-Warp `__match_any_sync` MoE Binning ([`src/k_ink_moe_bin_warp.cuh`](src/k_ink_moe_bin_warp.cuh)) + Post-Graph WDDM Flush (`PR #1040`):** Replaces 14-barrier Hillis-Steele scans + atomics with a barrier-free 32-thread warp scan (`0` barriers, `0` atomics for `M<=16`) + 4-warp scan for `M>16` + immediate same-thread `cudaStreamQuery` WDDM kick (`+6.7%` math → `711.1 tok/s`, `+6.9%` coding → `477.9`, `+8.3%` prefill → `13.81K`).
+   - **Phase 4–5 & Audit — 1-Warp `__match_any_sync` MoE Binning ([`src/k_ink_moe_bin_warp.cuh`](src/k_ink_moe_bin_warp.cuh)) + `SWITCH {2,4,8}` Graphs + `I03/I05/I09`:** Replaced 14-barrier Hillis-Steele scans + atomics with a barrier-free 32-thread warp scan (`0` barriers, `0` atomics for `M<=16`) + 4-warp scan for `M>16` + immediate same-thread `cudaStreamQuery` WDDM kick (`PR #1040`), `SWITCH {2,4,8}` spec graphs, hoisted non-pow2 SWA mod, Win11 EcoQoS opt-out, zero-sync 1-block GPU `k_df2_fill_pos` (`I03`), batched `M>8` `DFlash 2` prefill taps (`I09`), and active-row ring checkpoints (`ST10`) — pushing `#1` to **`714.6 tok/s` med (`716.1–717.1` pk) math**, **`477.1 tok/s` SPSC** (floor `471.1`), and **`14,057 tok/s` cold 11.5K prefill**!
    - 16-CTA DSMEM cluster BF16 router + loop controllers emitting `out_f16` directly, 8-way fused FP8 dense projections (`KL = 0.0047`), fused `logit_softcap` unembed, and zero-copy pointer bank swaps.
    - Highest-priority CUDA runtime stream (`cudaStreamCreateWithPriority(..., greatest)`).
 3. **KV Quantization & 512K / 1M All-VRAM Fit ([`src/kv_mse_scale_and_roundtrip.cuh`](src/kv_mse_scale_and_roundtrip.cuh)):**
@@ -58,3 +58,5 @@
 - **`LoopCD`:** Fixed-3-pass Inkling checkpoints lack per-pass readout supervision; `LoopCD` breaks drafter taps, slows decode `18–22%`, and drops accuracy.
 - **`STRATA_SPEC_COUPLED=1`** (`-15%` to `-22%`) and **`STRATA_ADAPT_MID=0`** (`-3.6%`).
 - **Reverted Phase 9 regressions:** `CONV_U=6` on `wo_ud`, target dense PDL, `Keys=64` SWA verify tile, SWA `L2::evict_first`, and BF16 prefill loop controllers.
+- **NEVER apply `Evict::first` (`L1::no_allocate.L2::256B.L2::cache_hint`) to hot SWA / drafter KV rings (`InkDFlash2` `SWA-2048`, `DSpark`, verify `cp.async`):** Phase 5 A/B measured `-6.7%` to `-10.0%` short-context regression (`470 → 423 tok/s`) and `-2.6%` math (`711 → 692`). Reserve `Evict::first` strictly for cold global sweeps exceeding L2 (`> 96 MiB`).
+- **Never prune MoE experts (`128 → 96`) on drafter-paired checkpoints or run coding agents at `temp=0`:** Pruning breaks `DFlash 2` alignment (`-13.3%`, `729.6 → 632.5 tok/s`), and greedy `temp=0` loops on coding agents.

@@ -25,22 +25,23 @@ cmake --build build-qfn --target strata --parallel 12
   STRATA_GDN_TC=1
   STRATA_GDN_CONVL2=2
   STRATA_GDN_CHUNKED=1
-  STRATA_FUSE_CONVAB=1
   STRATA_PF_FUSED_TQ=1
   STRATA_DF2_GEMM_TC=1
   STRATA_SH_STREAM=1
   STRATA_DMA_BATCH=1
   STRATA_QFUSE=1
-  STRATA_QFUSE_HC=1
+  STRATA_NATIVE_DENSE_ARENA=1
   STRATA_EXCHANGE_ROTATE=1
   STRATA_RAM_ADAPT=1
   STRATA_RESIDENT_HEADROOM_GIB=4
   STRATA_PREFILL_RAM_RESERVE_MIB=2048
   STRATA_ROUTE_TAIL_SKIP=0
   ```
+  *(Note: `STRATA_FUSE_CONVAB` is inert on CUDA, and `STRATA_QFUSE_HC=1` applies only to MTP profiles, not DFlash2.)*
 
 ### ISTA / Swift / Looped Flash-Next (`IQ3_S`, 78–85 GiB, 256K)
 - Use **`--spec 6`** (not `8`, which regressed `-7.2%` on `IQ3_S`).
-- Set **`STRATA_DF2_GEMM_TC=1`** explicitly (defaults off when unset in `dflash2.cu`).
+- Set **`STRATA_DF2_GEMM_TC=1`** and **`STRATA_NATIVE_DENSE_ARENA=1`** (`#7142`: `+96–127` VRAM expert slots, `99.1%` VRAM hit, `+18.8%` 5.2K prefill on Looped `T=4`).
+- **Do NOT add `STRATA_GDN_TC=1` / `STRATA_GDN_CONVL2=2` / `STRATA_DMA_BATCH=1` to Looped `IQ3_S` (`#40–#44`)** — live A/B regressed decode/prefill on `#40`.
 - Pass **`--prefill auto:4096`** (requires `V07` floor fix in `generate.cpp`) and **`--conversation-spill-dir <CACHE_DIR>/qfn-spill`** (`8 GiB` budget) so large packs don't disable SSD conversation spill.
 - For multimodal turns, invoke `strata-vision.exe` as an on-demand subprocess so text-only turns keep full MoE VRAM residency.

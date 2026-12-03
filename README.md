@@ -29,7 +29,7 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 | **CPU** | AMD Ryzen 9 9950X3D — 16C / 32T Zen 5 (**CCD0: 8C + `96 MiB` 3D V-Cache**, **CCD1: 8C + `32 MiB` L3**, native 512-bit AVX-512F/BW/VL/VBMI/BITALG/VNNI) |
 | **RAM / Storage** | `64 GiB` DDR5 (`63.68 GiB` usable; up to `35.8–40.7 GiB` pinned expert slabs) + NVMe SSD |
 | **Toolchain** | Windows 11 + **CUDA 13.5 (`V13.5.37`)** (`-arch=sm_120a`) + MSVC 2022 (`14.44`, `/arch:AVX2` host + isolated `/arch:AVX512` expert TUs) |
-| **Spill Gate** | **`0` spilling kernels (`LOCAL:0`)** verified via `cuobjdump --dump-resource-usage` across all **`10,770`** compiled CUDA kernels (5 engines) |
+| **Spill Gate** | **`0` spilling kernels (`LOCAL:0`)** verified via `cuobjdump --dump-resource-usage` across all **`10,804`** compiled CUDA kernels (5 engines) |
 
 ---
 
@@ -37,29 +37,30 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 
 | Engine Folder | Target Models & Quantization | Context / KV | Speculative Path | Measured RTX 5090 + 9950X3D Results (`2026-12-02`) |
 | :--- | :--- | :--- | :--- | :--- |
-| **[`engines/inkling/`](engines/inkling/)** | **Inkling-2-Mini** 26.4B-A5.4B (`SQ-20` SF4/MX8, 3× looped core = 48 visits) + BF16 ViT | **256K** (`FP8`/`K8V8`), **512K** (`--kv-last-loop`), **1M** (`Hybrid K8V4` all-VRAM) | 5L `SWA-2048` `DFlash 2` (`40.3 MiB` flat KV, `72.4%` acc) / `DSpark` | **`711.1 tok/s`** high-effort math (`+6.7%`, 1-warp MoE bin) · **`644.9 tok/s`** short (**`3.00×`**) · **`420.3 tok/s`** @ 256K (**`8.25×`**) · **`13.81K / 24.3K tok/s`** prefill · **`99.98%`** 220K KV reuse |
-| **[`engines/qfn/`](engines/qfn/)** | **Signal-2 Gyro-S** (`TQ1_0`), **ISTA** (`IQ3_S`), **Swift** (`IQ3_S`), **Looped Flash-Next** `T=2/3/4 LoopCD` | **256K** streamed (`INT8`/`K8V4`/`Q4_0`/`FP16`, 32K–64K GPU win) | TC `DFlash 2` (`K=6..8`) / `MTP-4` | **`270–300+ tok/s`** Signal-2 (`8.1K tok/s` 261K prefill) · **`143.4 tok/s`** ISTA `IQ3_S` · **`58.5–66.2 tok/s`** Looped `T=2` · **`44.4–47.5 tok/s`** Looped `T=4` (96 eff. layers) |
-| **[`engines/q35-dense/`](engines/q35-dense/)** | **Qwen3.8-27B** & **DaisyRose-27B** (`Q6_K` / `UD-Q6_K_XL`, 64L Dense) + elastic ViT | **256K** all-VRAM `FP4` (`nvfp4`) | Sampled `MTP-4` (`98K` shortlist + 2.56 KB GPU Top-64) | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding (`HEAD_Q8` + fused `qkv+z`/`q+k+v`) · **`119.2 tok/s`** @ 256K · **`99.4 tok/s`** 59/64 NVML auto-DMA |
-| **[`engines/hy4-flash/`](engines/hy4-flash/)** | **Hy4-Flash** 119B-A6.6B (`SQ-64` 63.1 GB, 384 experts, 4-tier hybrid) + SigLIP2 ViT | **128K** elastic `Q8` MLA (`0.24→1.94 GB`, `-753 MiB` `ivg` ring) | `DFly2` Tree-8 + `Splash` 128K Suffix Automaton | **`75.3 tok/s`** sampled math *(new peak, 16-warp route scan)* · **`65.1–74.4 tok/s`** coding (`184 ms` Turn-2 TTFT, `0` SSD spill) · **`52.9 tok/s`** GPU vision |
-| **[`engines/maya/`](engines/maya/)** | **GLM-5.3-Flash Maya-S24** 321B-A18B (`94.7 GB`, 3-tier VRAM + DDR5 + NVMe) + `VLEND` ViT | **128K** all-GPU `INT8` NoPE-MLA (`1.05 GiB`) + 34L KDA | `DFlash 2` (`v2` 3-seg graphs + 16C `WIN_CPU_MERGE`) / 1-tok KDA graphs | **`42.2 tok/s`** `T=1.0` thinking (**`96.5%` acc**, `+11%`!) · **`41.9–42.6 tok/s`** C++20 coding (`1.2 s` TTFT) · **`12.9–13.3 tok/s`** 100% exact · `0.115 ms/exp` Zen 5 AVX-512 |
-| **[`engines/basalt/`](engines/basalt/)** | **DeepSeek-V4.1-Flash** (`242.1 GiB` `UD-IQ1_M`) & **Inkling Cyber v2** (`16.5 GiB` `NVFP4`, `#45–#46`) | **128K** `FP8/E2M1` (`920 B/tok`) · **256K / 1M** Hybrid `FP8`/`NVFP4` VMM | Embedded `DSpark` (`B=8`) + consensus `Suffix-3` | **Inkling Cyber `1M`:** **`446.8 tok/s`** math · **`442.5 tok/s`** code · **`22.1K tok/s`** prefill (`+51%` `take_room` fix, `581.7 tok/s` post-pf) · **DS41 242G:** **`39.9 tok/s`** think (**`51.1`** ans) · **`29.0–33.2`** code (`+40%` `--max-running 1`) |
+| **[`engines/inkling/`](engines/inkling/)** | **Inkling-2-Mini** 26.4B-A5.4B (`SQ-20` SF4/MX8, 3× looped core = 48 visits) + BF16 ViT | **256K** (`FP8`/`K8V8`), **512K** (`--kv-last-loop`), **1M** (`Hybrid K8V4` all-VRAM) | 5L `SWA-2048` `DFlash 2` (`40.3 MiB` flat KV, `72.4%` acc) / `DSpark` | **`714.6 tok/s`** med (**`716.1–717.1`** pk) high-effort math (`+7.2%` vs P3) · **`477.1 tok/s`** SPSC coding · **`644.9 tok/s`** short (**`3.00×`**) · **`420.3 tok/s`** @ 256K (**`8.25×`**) · **`14.06K / 24.3K tok/s`** prefill (`+10.3%`) · **`99.98%`** 220K KV reuse |
+| **[`engines/qfn/`](engines/qfn/)** | **Signal-2 Gyro-S** (`TQ1_0`), **ISTA** (`IQ3_S`), **Swift** (`IQ3_S`), **Looped Flash-Next** `T=2/3/4 LoopCD` | **256K** streamed (`INT8`/`K8V4`/`Q4_0`/`FP16`, 32K–64K GPU win) | TC `DFlash 2` (`K=6..8`) / `MTP-4` | **`270–300+ tok/s`** Signal-2 (`8.1K tok/s` 261K prefill) · **`143.4 tok/s`** ISTA `IQ3_S` · **`58.5–66.2 tok/s`** Looped `T=2` · **`48.6`** code / **`51.7 tok/s`** math Looped `T=4` (96 eff. L, `99.1%` VRAM hit, `1,151` 5.2K pf via `#7142` arena) |
+| **[`engines/q35-dense/`](engines/q35-dense/)** | **Qwen3.8-27B** & **DaisyRose-27B** (`Q6_K` / `UD-Q6_K_XL`, 64L Dense) + elastic ViT | **256K** all-VRAM `FP4` (`nvfp4`) | Sampled `MTP-4` (`98K` shortlist + 2.56 KB GPU Top-64) | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding · **`140.3 tok/s`** canonical math (`Q18` `+3.7%` samp+pen, `Q23` `+7.0%` PP) · **`119.2 tok/s`** @ 256K · **`99.4 tok/s`** 59/64 NVML auto-DMA |
+| **[`engines/hy4-flash/`](engines/hy4-flash/)** | **Hy4-Flash** 119B-A6.6B (`SQ-64` 63.1 GB, 384 experts, 4-tier hybrid) + SigLIP2 ViT | **128K** elastic `Q8` MLA (`0.24→1.94 GB`, `-753 MiB` `ivg` ring) | `DFly2` Tree-8 + `Splash` 128K Suffix Automaton | **`75.3 tok/s`** pk / **`71.0 tok/s`** (`38.3 ms/it`, `-4.5%`/step) math · **`59.1–74.4 tok/s`** coding (`35.7 ms/it`, `181 ms` Turn-2 `99.7%` reuse, `0` SSD) · **`2,378 tok/s`** 5.1K pf (`+23.2%` `H05`) · **`52.9 tok/s`** GPU vision |
+| **[`engines/maya/`](engines/maya/)** | **GLM-5.3-Flash Maya-S24** 321B-A18B (`94.7 GB`, 3-tier VRAM + DDR5 + NVMe) + `VLEND` ViT | **128K** all-GPU `INT8` NoPE-MLA (`1.05 GiB`) + 34L KDA | `DFlash 2` (`v3` 3-seg graphs + 16C `WIN_CPU_MERGE` + `MAY07`) / 1-tok KDA graphs | **`44.7–48.9`** med / **`49.5 tok/s`** pk warmed coding (**`6.60×`** vs pre-V01) · **`41.6–42.2 tok/s`** `T=1.0` think (`96.5%` acc) · **`47.2 tok/s`** Short24 (`+25.2%` `MAY07`) · **`1,939 tok/s`** 10.7K pf (`+6.1%`) · **`12.9–13.3 tok/s`** exact |
+| **[`engines/basalt/`](engines/basalt/)** | **DeepSeek-V4.1-Flash** (`242.1 GiB` `UD-IQ1_M`) & **Inkling Cyber v2** (`16.5 GiB` `NVFP4`, `#45–#46`) | **128K** `FP8/E2M1` (`920 B/tok`) · **256K / 1M** Hybrid `FP8`/`NVFP4` VMM | Embedded `DSpark` (`B=8`) + consensus `Suffix-3` | **Inkling Cyber (`#45/#46`):** **`468.5 tok/s`** math (`+6.0%` `A02` 32× sampler) · **`442.5–445.0`** 1M code · **`21.7–22.1K tok/s`** pf (`+51%`, `9–11.7 s` load) · **DS41 242G (`#38`):** **`50.6 tok/s`** `T=1.0` think (**`+130%`** vs pre-tune!) · **`28.9–33.2`** code (`2.24 s` TTFT, `+6.1%` `B04` pf) |
 
 <img src="charts/all-engines-overview.png" alt="All 6 Tuned Engines Throughput and Memory Tier Placement on RTX 5090 + 9950X3D" width="860" />
 
 <img src="charts/before-after-speedups.png" alt="Before vs After Optimization Speedup Receipts Across All 5 CUDA Engines" width="860" />
 
-<img src="charts/phase4-gains.png" alt="Phase 4 Cross-Engine Optimization Gains and Basalt v0.6.2+ Receipts" width="860" />
+<img src="charts/phase4-gains.png" alt="Phase 4 to Phase 5 and Post-Audit Cross-Engine Optimization Gains" width="860" />
 
 ```text
 Engine / Model                       Before -> After (tok/s)      Gain
-Inkling-2-Mini 26B (High-Eff Math)   666.7  -> 711.1 (P4 1-warp)  +6.7% (13.81K pf +8.3%)
+Inkling-2-Mini 26B (High-Eff Math)   666.7  -> 714.6 med (717 pk) +7.2% (14.06K pf +10.3%)
 Inkling-2-Mini 26B (Short / 256K)    215/51 -> 644.9 / 420.3      3.00x / 8.25x
-Inkling Cyber v2 1M (.basalt #46)    14.3K  -> 21.7K pf (447 dec) +51.0% pf / 5x load
+Inkling Cyber v2 (#45 / #46 1M)      442/14K-> 468.5 / 21.7–22.1K +6.0% (A02) / +51% pf / 5x load
 Signal-2 Gyro-S TQ1_0 (256K)           —    -> 270.4 / 292.2 Q4   99.0% VRAM hit
-Qwen3.8-27B Dense (256K Code / DMA)  52/26  -> 146.5 / 99.4       2.82x / 3.78x
-Hy4-Flash 119B (SQ-64, 0 SSD)        54.0   ->  75.3 (new peak)   +39% (0 skips, 41->9 barr)
-GLM-5.3 Maya 321B (#36 DFlash2)       7.5   ->  42.6 / 42.2 thk   5.68x (+11% thk, 96.5% acc)
-DeepSeek-V4.1 242G (#38 Fast)        20.7   ->  29.0 code / 39.9  +40% (mr=1) / 51.1 ans
+Looped Flash-Next T=4 96L (#43)      44.4   ->  48.6 code / 51.7  +9.5% (#7142 arena, 99.1% hit)
+Qwen3.8-27B Dense (256K Code / DMA)  52/26  -> 146.5 / 99.4       2.82x / 3.78x (140.3 math, Q18/Q23)
+Hy4-Flash 119B (SQ-64, 0 SSD)        54.0   ->  75.3 pk / 71.0    +39% (35.7/38.3ms/it, H05 +23% pf)
+GLM-5.3 Maya 321B (#36 DFlash2)       7.5   ->  44.7 med / 49.5pk 6.60x (+16% pk vs P4, 47.2 MAY07)
+DeepSeek-V4.1 242G (#38 Fast)        22.0   ->  50.6 thk / 28.9+  +130% thk (+46% vs P4, 2.24s TTFT)
 ```
 
 ---

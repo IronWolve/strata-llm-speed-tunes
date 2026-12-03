@@ -23,7 +23,8 @@ cuobjdump --dump-resource-usage build-hy4/strata-hy4.exe | Select-String "LOCAL:
 | :--- | :---: | :--- |
 | `--max-ctx 131072 --spec-k 6 --spec-early 0.07` | `128K` / `DFly2` Tree-8 | Elastic `Q8` MLA + `DFly2` Tree-8 + `Splash` 128K Suffix Automaton |
 | `HY4_RAM_BUDGET_GB` | `35.5` | Guarantees `68/68` pinned `512 MiB` DDR5 slabs (`36.0 GB`, `0` SSD cold experts on 64 GB host) |
-| `HY4_PIN_FLOOR_GIB` | `0.4` | Replaces conservative `4.0 GiB` floor that previously left `3.5 GiB` unpinned |
+| `STRATA_HY4_WDDM_FLOOR_GB` | **`1.074` (default)** | **Do NOT lower to `0.4` on Windows 11 RTX 5090** — `0.4` triggers WDDM thrash (`-17.8%` coding, `-11.3%` math). *(Legacy `HY4_PIN_FLOOR_GIB` is dead/ignored.)* |
+| `STRATA_HY4_REPLY_REUSE` | `1` | Reuses previous turn's verified KV suffix (`99.7%` Turn-2 cache hit, `181 ms` TTFT) |
 | `HY4_PDL` | `1` | Enables Blackwell CUDA Graph PDL rewriter (`hy4_pdl.hip.h`) |
 | `HY4_CPU_VCACHE_PIN` | `1` | Pins worker pool to 9950X3D CCD0 (`96 MiB` V-Cache) physical cores first |
 | `HY4_INT8_MMA` | `2` | Native `m16n8k32` INT8 Tensor Core `DFly2` shortlist `lm_head` |

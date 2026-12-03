@@ -19,7 +19,7 @@
 | **ISTA GSQ-RCO (`IQ3_S`, 77.9G)** | Streamed `INT8` (32K) | TC `DFlash 2` (`K=6`) | **`143.4 tok/s`** greedy · **`141.6 tok/s`** sampled coding (`77%` acc, `auto:4096` prefill, `8 GiB` SSD spill) |
 | **Looped Flash-Next `T=2`** (64 eff. L) | Streamed `INT8` (32K) | TC `DFlash 2` (`K=6`) | **`58.5–64.0 tok/s`** sampled coding (`67.6–71.4%` acc, `97.9%` VRAM hit) · **`66.2 tok/s`** greedy math |
 | **Looped Flash-Next `T=3 LoopCD`** (80 eff. L) | Streamed `INT8` (32K) | TC `DFlash 2` (`K=6`) | **`52.7 tok/s`** sampled coding (`66.6%` acc, `LoopCD omega=0.15`) |
-| **Looped Flash-Next `T=4 LoopCD`** (96 eff. L) | Streamed `INT8` (32K) | TC `DFlash 2` (`K=6`) | **`44.4 tok/s`** sampled coding (`98.9%` VRAM hit) · **`47.5 tok/s`** greedy math · **`46.6 tok/s`** post-image / `27.8 tok/s` GPU Vision |
+| **Looped Flash-Next `T=4 LoopCD`** (96 eff. L) | Streamed `INT8` (32K) | TC `DFlash 2` (`K=6`) | **`48.6 tok/s`** sampled coding (`+9.5%` vs P4, `99.1%` VRAM hit) · **`51.7 tok/s`** greedy math (`76.7%` acc) · **`1,151.2 tok/s`** 5.2K prefill (`+18.8%`) · **`46.6 tok/s`** post-image / `27.8 tok/s` GPU Vision |
 
 <img src="../../charts/q35-qfn-scaling.png" alt="QFN MoE and Looped Flash-Next Depth Scaling" width="820" />
 
@@ -42,6 +42,7 @@
    - **`V07` & `V08` ([`src/qfn_hotpath_fixes.cpp`](src/qfn_hotpath_fixes.cpp)):** Stopped clamping explicit `--prefill auto:4096` up to `8192` across 4 sites (`1,737 -> 1,274` borrowed slots), wired `--conversation-spill-dir`, made `STRATA_VERIFY_TIMEOUT_S` `static const` (eliminated `48–96×` CRT `getenv` locks/window), and enabled opt-in `STRATA_DF2_GEMM_TC=1` on ISTA/Looped profiles.
    - **Bounded-Probe `SuffixDrafter` + Unanimous `n=3` ([`src/suffix_drafter_unanimous_n3.cpp`](src/suffix_drafter_unanimous_n3.cpp)):** Clean-room port from `RustingStrata P4` (`O(1)` 64-probe eviction on 256K–1M prompts + low-false-positive unanimous trigram drafts).
    - **Windows Platform Hardening ([`src/win_memory_nvml_dxgi_smb.cpp`](src/win_memory_nvml_dxgi_smb.cpp)):** DXGI non-local pin budget, NVML physical free VRAM, `DRIVE_REMOTE`/UNC SMB readahead guard (`P8`), and post-load Working-Set trim (`P7`).
+   - **Phase 5 & Audit — `#7142` Native Dense Arena + `#6813` 1-Event Ring + `Q02` Looped Safety:** `STRATA_NATIVE_DENSE_ARENA=1` frees `+96–127` VRAM expert slots (`99.1–99.3%` VRAM hit on `#43`, **`48.6` coding / `51.7` math / `1,151.2 tok/s` 5.2K prefill `+18.8%`**); raised `loop_adapter` `kCublasMinTok = 17` (`> DraftPolicy::kMaxT=16`) with GPU event stream handoff (`Q02`), fixed Windows `DirectFile::wait` IOCP overrun (`ST13`), PLE `gather_batch` TDR hang (`C01`), and built CUDA 13.5 `strata-vision.exe`.
    - **Looped Flash-Next (`T=2/3/4 LoopCD omega=0.15`) + Control Vectors (`cvec`):** See [`techniques/looped-transformers-loopcd-and-cvec.md`](../../techniques/looped-transformers-loopcd-and-cvec.md).
 
 ---
@@ -52,4 +53,5 @@
 - **`STRATA_VHEAD_BITPLANE=1`:** Steals `381 MiB` VRAM (`235 -> 147.8 tok/s`).
 - **`STRATA_ATTN_SELFMERGE=1`:** 1-CTA serial merge (`219.3`) loses to 24-CTA `attn_merge_v2_kernel` + PDL (`226.8–258.3`).
 - **`--spec 8` on ISTA `IQ3_S`:** `-7.2%` slower than `--spec 6`.
+- **NEVER blindly enable `STRATA_GDN_TC=1` / `STRATA_GDN_CONVL2=2` / `STRATA_DMA_BATCH=1` on Looped `IQ3_S` (`#40–#44`):** Live 3-way A/B regressed Looped `#40` decode/prefill; keep those flags restricted to Signal-2 `TQ1_0`, and remove inert `STRATA_FUSE_CONVAB=1` on CUDA.
 - **`STRATA_ROUTER_FAST=1`**, **`STRATA_PROMPT_ATTN_IMMA=1`**, **`STRATA_DF2_HEAD=native`**, **`STRATA_DF_PDL=1`**, **`STRATA_L2_PF=1`**.

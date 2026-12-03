@@ -34,11 +34,14 @@ MAYA_GLM_SPLIT_SHARED=1
 MAYA_GLM_MV_BF16_W1=1
 MAYA_GLM_MV_EXACT_COLS=1
 MAYA_GLM_CKPT_EVERY=32768
-MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT=1
-MAYA_GLM_PROMPT_CACHE_DIR=<CACHE_DIR>/maya-prompt
+MAYA_GLM_PREFILL_ATTN=mma64
+MAYA_GLM_PRESTAGE_PROP=1
+MAYA_GLM_HC_FUSE=1
+MAYA_GLM_SLOT_KEEP=1                # Keeps all 4 conversation slots alive across restarts
 ```
+*(Note: `MAYA_GLM_PROMPT_CACHE_DIR` / `SECOND_SIGHT` only apply to `GlmDsa` 744B and are inert on `Glm5Next` `Maya-S24`.)*
 
-### `#36` `DFlash 2` `v2` Fused Graphs (`41.4–42.6 tok/s` C++20 coding)
+### `#36` `DFlash 2` `v3` Fused Graphs (`44.7–48.9` med / `49.5 tok/s` peak C++20 coding)
 ```text
 MAYA_GLM_DFLASH_FUSED=1
 MAYA_GLM_DFLASH_GRAPH=1

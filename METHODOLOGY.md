@@ -11,7 +11,7 @@ Every optimization documented in this repository passed empirical gating on a si
    ```powershell
    cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
    ```
-   Verified clean across all 5 engines (`10,770` total compiled CUDA kernels: `inkling`: 544, `strata` `qfn`+`q35`: 3,191, `hy4`: 518, `maya`: 3,396, `basalt`: 3,121 — all **`LOCAL:0`**).
+   Verified clean across all 5 engines (`10,804` total compiled CUDA kernels: `inkling`: 546, `strata` `qfn`+`q35`: 3,191, `hy4`: 520, `maya`: 3,426, `basalt`: 3,121 — all **`LOCAL:0`**).
 2. **Numerical & Lossless Distribution Parity:**
    - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
    - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
@@ -46,6 +46,8 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **`STRATA_SPEC_COUPLED=1`:** Measured **`-15%` to `-22%`** regression on `#1`.
 - **`STRATA_ADAPT_MID=0`:** Measured **`-3.6%`** regression.
 - **Bisected Phase 9 regressions (reverted):** `CONV_U=6` on `wo_ud`, dense PDL across target FP8 projections, `Keys=64` SWA verify tile, SWA `L2::evict_first`, and BF16 prefill loop controllers.
+- **NEVER apply `.L1::no_allocate.L2::256B.L2::cache_hint(Evict::first)` to hot SWA / drafter KV rings (`InkDFlash2` `SWA-2048`, `DSpark`, verify `cp.async`):** Phase 5 A/B measured **`-6.7%` to `-10.0%`** short-context regression (`470 -> 423 tok/s`) and **`-2.6%`** math (`711 -> 692`). Reserve `Evict::first` strictly for cold global sweeps exceeding L2 (`> 96 MiB`).
+- **Never prune MoE experts (`128 -> 96`) on drafter-paired checkpoints or run coding agents greedy (`temp=0`):** Expert pruning breaks `DFlash 2` alignment (`-13.3%`, `729.6 -> 632.5 tok/s`); greedy `temp=0` loops on Inkling coding agents (drops SWE-bench `75 -> 45–56`).
 - **Never replace `InkDFlash2` (`SWA-2048`, `40.3 MiB` flat) with `DSpark` global-KV drafter:** Loses `+67%` at 256K and adds `560 MiB`–`2.2 GiB` KV bloat.
 - **Never use unscaled FP8 E4M3 global KV:** Per-token-per-head L2-MSE scaled `FP8` (`KL=0.0096`) / `K8V8` (`0.0112`) / Hybrid `K8V4` (`0.0175`) preserve accuracy without needing `84 MiB` BF16 SWA rings.
 
@@ -55,6 +57,7 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **`STRATA_PROMPT_ATTN_IMMA=1`:** Regressed decode (`263 → 232 tok/s`) and prefill.
 - **Single-launch QSA atomic self-merge (`STRATA_ATTN_SELFMERGE=1`):** 1 CTA looping 12 heads serially (`219.3` med) loses to 24-CTA parallel `attn_merge_v2_kernel` + PDL (`226.8–258.3`) on 170-SM RTX 5090.
 - **`--spec 8` on ISTA `IQ3_S` (`#24`):** **`-7.2%`** slower than `--spec 6` (stick to `K=6` on `IQ3_S` MoEs).
+- **NEVER blindly enable `STRATA_GDN_TC=1` / `STRATA_GDN_CONVL2=2` / `STRATA_DMA_BATCH=1` on Looped `IQ3_S` (`#40–#44`):** Live 3-way A/B regressed Looped `#40` decode and prefill; restrict those flags to Signal-2 `TQ1_0` (`#8–#19`), and drop inert `STRATA_FUSE_CONVAB=1` on CUDA.
 - **Noise/slower micro-flags on Signal-2:** `STRATA_ROUTER_FAST=1` (`7,293 → 6,192 tok/s` 8K prefill), `STRATA_DF2_HEAD=native` (`11–14 → 20–24 ms`), `STRATA_L2_PF=1`, `STRATA_DF_PDL=1`, `STRATA_GDN_SPLIT=1`.
 
 ### Q35 / Q36 Dense (`Qwen3.8-27B` / `DaisyRose-27B`)
@@ -64,6 +67,7 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **Never apply IEEE `e2m1x2` PTX unpack to `q36` `KV_Q4`:** `q36` `KV_Q4` uses Hadamard-rotated uniform signed `INT4 [-8..+7]`, not IEEE `E2M1`.
 
 ### Project Maya (`GLM-5.3-Flash 321B` on 32 GiB VRAM + 64 GiB DDR5)
+- **NEVER add a redundant consumer `__threadfence()` inside `exl3.cu:pair_last` on CUDA (`M07`):** On NVIDIA `sm_120a`, the producer already issues `__threadfence()` before `atomicAdd` and consumer reads use `*(volatile const float*)` (bypassing L1 coherently). Removing the `#if defined(MAYA_USE_HIP)` guard added a redundant `MEMBAR.GL` per `(gate, up)` pair and regressed `#36` **`-5.2%` to `-13.5%`** across every workload (`43.9 → 41.6` greedy, `51.7 → 47.1` sampled, `35.5 → 30.7` post-pf decode); reverting restored **`44.7` med / `49.5` peak tok/s**.
 - **Never copy 256 GB dual-Xeon `recipe.env` defaults onto a 1-socket 32 GB + 64 GB box:**
   - `MAYA_GLM_RAM_RESIDENT=1` assumes all `94.7 GB` fits in RAM (unsafe on 64 GB DDR5).
   - `MAYA_GLM_DFLASH_GPU_STAGE=1` (`-162 MiB` VRAM = `-34` VRAM expert slots), `MAYA_GLM_PROMOTE_MIN=2`, and `MAYA_GLM_WIN_LANES=1` (`-635` pinned DDR5 slots + 24-thread SMT contention) ran `34.8 tok/s` vs **`41.4 tok/s` (`+19.0%`)** with `DFLASH_GPU_STAGE=0 + PROMOTE_MIN=1 + WIN_LANES=0 + WIN_ALLCPU_MAX_T=16 + WIN_CPU_MERGE=1`.
@@ -71,7 +75,9 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **Skip `117.7 KB` dynamic smem `moe_gate_up_kernel` (`#1337`):** Exceeds Blackwell `sm_120a` hardware max dynamic shared memory per CTA (`99 KB` = `101,376 B`).
 - **Never replace `DFlash2` with `DSpine` on RTX 5090:** `-14%` to `-19%` regression (TensorFold `#2592`).
 
-### Hy4-Flash & Basalt (Incl. Phase 4 Guardrails)
+### Hy4-Flash & Basalt (Incl. Phase 4–5 & Audit Guardrails)
+- **NEVER lower `STRATA_HY4_WDDM_FLOOR_GB` from its `1.074 GB` (`1.00 GiB`) default to `0.4` on Windows 11 RTX 5090 (`#28`):** Dropping free VRAM below `1 GiB` triggers WDDM eviction/DMA contention (`miss_dma 4.18 → 5.81 ms`, `gpu_spin 11.01 → 14.33 ms`), regressing `#28` coding **`59.1 → 48.6 tok/s` (`-17.8%`)** and math **`71.0 → 63.0 tok/s` (`-11.3%`)**. Keep the `1.074 GB` default (and note legacy `HY4_PIN_FLOOR_GIB` is a dead/ignored env var).
+- **NEVER elevate only Basalt's primary compute stream to `hi_pr` when concurrent SM side streams (`pf_st_`, `ra_st_`, `fl_st_`) run at default priority (`inkling2`):** Preempted/starved side streams by **`-5%` to `-8.7%`** on `#45`. Only elevate the primary stream when no concurrent normal-priority SM compute side streams exist (safe on `inkling`, `q35`, `hy4`).
 - **NEVER call `cudaStreamQuery(F->cs)` from Maya's concurrent `fast_service` thread on CUDA WDDM:** Cross-thread `CUcontext` mutex contention dropped `#36` coding **`41.92 → 25.96 tok/s` (`-38.1%`)** and warmup **`-60.8%`**. Flush WDDM streams **only from the same producer thread**!
 - **NEVER default `DraftPolicy` `off_card_expert_share()` to `0.0` (`Basalt PR #929`):** Always default to `1.0` (`kShape`) so CPU/SSD-spilled models never get the flat all-VRAM Tensor Core prior (`kResidentRow = 0.14`).
 - **NEVER leave Basalt `v0.6.2` default `batch_slots=64` (`inkling2`) or `batch_slots=8` (`deepseek41`) uncapped on a single-user 32 GiB GPU:** Costs `46 s` extra load time (`58.9 → 11.7 s`) on `#46` and `-28.6%` coding (`29.0 → 20.7 tok/s`) on `#38`; always cap with `--max-running 2` (`#45–#46`) and `--max-running 1` (`#37–#39`).
