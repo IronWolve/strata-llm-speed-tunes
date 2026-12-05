@@ -1,6 +1,8 @@
 # Verification Methodology & "Do Not Re-Try" Guardrails
 
-Every optimization documented in this repository passed empirical gating on a single **NVIDIA RTX 5090 (`32,607 MiB` GDDR7, `sm_120a`) + AMD Ryzen 9 9950X3D (`64 GiB` DDR5) + NVMe** workstation running **Windows 11 + CUDA 13.5 (`V13.5.37`) + MSVC 2022**.
+The six CUDA engine profiles passed empirical gating on a single **NVIDIA RTX 5090 (`32,607 MiB` GDDR7, `sm_120a`) + AMD Ryzen 9 9950X3D (`64 GiB` DDR5) + NVMe** workstation running **Windows 11 + CUDA 13.5 (`V13.5.37`) + MSVC 2022**.
+
+A separate [Radeon 8060S Vulkan profile](profiles/amd-vulkan-suffix/README.md) records its hardware, counterexamples, per-request data and scope of verification.
 
 ---
 
