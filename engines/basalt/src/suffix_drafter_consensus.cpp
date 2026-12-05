@@ -1,5 +1,6 @@
 // Extracted function: Continuation-Consensus Band Ranking & Ambiguous Short-Match Yield Gate (TF5)
 // Source path: basalt-repo/src/spec/suffix_drafter.cpp (against jesdga95/basalt v0.6.0 + TensorFold #2638)
+// This adaptation retains only the highest-band candidates during collection.
 // Effect: Ranks suffix matches by match-length band (>=32, >=16, >=8, <8) + next-token consensus
 //         votes across WAYS slots, and yields to neural DSpark (`return 0`) when a short match
 //         (len < 5) has < 50% agreement across >= 3 occurrences -> 86-94% coding draft acceptance.
@@ -13,7 +14,7 @@ int SuffixDrafter::propose(int max_k, int32_t* out) {
         n >= (size_t) LONG_ORDER ? find_slot(long_, long_key_at(cur), false) : nullptr,
         find_slot(table_, key_at(cur), false),
     };
-    struct Cand { size_t end; int len; int band; int32_t next; };
+    struct Cand { size_t end; int len; int32_t next; };
     Cand cands[2 * WAYS];
     int nc = 0, top_band = -1;
     auto band_of = [](int len) { return len >= 32 ? 3 : len >= 16 ? 2 : len >= 8 ? 1 : 0; };
@@ -31,20 +32,22 @@ int SuffixDrafter::propose(int max_k, int32_t* out) {
             while (len < max_match_ && len <= (int) p && hist_[p - len] == hist_[cur - len]) ++len;
             if (len < min_match_) continue;
             const int b = band_of(len);
-            if (b > top_band) top_band = b;
-            cands[nc++] = {p, len, b, hist_[p + 1]};
+            if (b < top_band) continue;
+            if (b > top_band) {
+                top_band = b;
+                nc = 0; // Only occurrences in the highest band vote.
+            }
+            cands[nc++] = {p, len, hist_[p + 1]};
         }
     }
     if (nc == 0) return 0;
 
     size_t best_end = 0;
-    int best_len = 0, best_votes = 0, band_cands = 0;
+    int best_len = 0, best_votes = 0;
     for (int i = 0; i < nc; ++i) {
-        if (cands[i].band != top_band) continue;
-        ++band_cands;
         int votes = 0;
         for (int j = 0; j < nc; ++j)
-            if (cands[j].band == top_band && cands[j].next == cands[i].next) ++votes;
+            if (cands[j].next == cands[i].next) ++votes;
         if (votes > best_votes || (votes == best_votes && cands[i].len > best_len)) {
             best_votes = votes;
             best_len = cands[i].len;
@@ -53,7 +56,7 @@ int SuffixDrafter::propose(int max_k, int32_t* out) {
     }
     // Ambiguous short-match gate (TensorFold #2638): defer to DSpark when >=3 short matches
     // disagree >50% on the next token.
-    if (best_len < 5 && band_cands >= 3 && best_votes * 2 < band_cands) return 0;
+    if (best_len < 5 && nc >= 3 && best_votes * 2 < nc) return 0;
 
     last_match_ = best_len;
     int k = 0;
