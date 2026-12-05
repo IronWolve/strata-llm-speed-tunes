@@ -1,9 +1,11 @@
-# Basalt `v0.6.2+` (`DeepSeek-V4.1-Flash` & `Inkling-2-Mini Cyber v2`) — Coding-Agent Porting Brief
+# Basalt `v0.6.2+` (`Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
 
 ```text
-Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2") on Windows 11 + RTX 5090 (32 GiB)
-+ 9950X3D (64 GiB DDR5) for both DeepSeek-V4.1-Flash-1017 (242.1 GiB UD-IQ1_M .basalt) and
-Inkling-2-Mini Cyber v2 (16.48 GiB NVFP4 .basalt, 256K FP8 & 1M Hybrid FP8/NVFP4 KV):
+Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2;qwen35") on Windows 11 + RTX 5090 (32 GiB)
++ 9950X3D (64 GiB DDR5) across Qwen3.8-27B QUASAR NVFP4 (16.0 GiB + 256K INT8 KV + DFlash2),
+Inkling-2-Mini Unbound v3.1 DF2 (16.57 GiB NVFP4 + data/draft-vocab/inkling2-dflash2.txt + spec=12),
+Inkling-2-Mini Cyber v2 (16.48 GiB NVFP4, 256K FP8 & 1M Hybrid FP8/NVFP4 KV), and
+DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
 
 1. CRITICAL Windows 11 MemAvailable & Standby reclaim fix (B1, +60-82% decode, 0 Turn-2 aborts):
    - In src/platform/memory.cpp, add win_reclaimable_file_cache() calling
@@ -29,7 +31,9 @@ Inkling-2-Mini Cyber v2 (16.48 GiB NVFP4 .basalt, 256K FP8 & 1M Hybrid FP8/NVFP4
      ExpertTier RAM-guard view + WDDM stream flushes (#1040), raw image SHA-256 vision cache
      before PIL normalize + compress_level=1 (#1082), MSVC AVX-512 NVFP4 __mmask64 (#1125),
      single-pass mhc_plain (#1146), and inkling2 SWA visit_row_bytes(true) NVFP4 KV fix (#1175).
-5. Dec 5 Wave 1-3 Upgrades (a25df6c):
+5. Dec 5 Wave 1-3 + qwen35 / Unbound v3.1 Upgrades (de5ea33):
+   - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35" (verify LOCAL:0) and copy
+     data/draft-vocab/inkling2-dflash2.txt alongside runtime binary for #7 Unbound v3.1 DF2 (spec=12).
    - Fix Windows --pool-affinity auto no-op via SetThreadGroupAffinity (27dc0beb, cpu.cpp), unconditional
      nvml_free on paged WDDM drivers (#1469), 20x cuMemSetAccess retry (pin-vmmretry), DS41 kv_valid_/slot-0
      restore (51303567), inkling2 routed_ids_ spill-slot bug (a72a49ec) & grid.y=65535 1M split (3a47ccc3),

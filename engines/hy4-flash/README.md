@@ -1,11 +1,11 @@
 # Hy4-Flash (`119B SQ-64` & `220B Uncensored IQ2_XXS`, Hybrid `sm_120a` + Zen 5 AVX-512)
 
 **Target Models:**
-- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#16–#17`, `maya-hy4f.exe` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
+- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#17–#18`, `maya-hy4f.exe` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
 - **`Hy4-Flash 119B-A6.6B SQ-64`** (historical `strata-hy4.exe` receipt series — `63.1 GB` `S2_K..S6_K` `.strata` pack, `56` MoE layers × `384` experts, 128K elastic `Q8` MLA + `DFly2` Tree-8 + `Splash` Suffix Automaton + SigLIP2 ViT)
 
-**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Dec 4–5 Wave 1–3 (`5cd8f99` / build `a25df6c`)  
-**Binaries:** `maya-hy4f.exe` (`#16–#17`) & `strata-hy4.exe`  
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Dec 4–5 Wave 1–3 (`de5ea33`, 36 profiles)  
+**Binaries:** `maya-hy4f.exe` (`#17–#18`) & `strata-hy4.exe`  
 **Spill Status:** **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
 
 ---
@@ -14,8 +14,8 @@
 
 | Workload | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- |
-| **Uncensored 220B `IQ2_XXS` (`#16`, `maya-hy4f.exe`)** | **`88.4 tok/s`** peak thinking · **`64.8 tok/s`** coding · **`63.3 tok/s`** math (`50.7` cold smoke `83.3%` acc) | `9,995/21,504` experts in VRAM (`86.7%` hit) + `15`-thread AVX-512 CPU lane (`0.356 ms/req`, Win32 `50 ms` spin fix) + Dec 5 IEEE math fix + 12-bit DSA top-k + single-read `hc_mixes` |
-| **Uncensored 220B Vision (`#17`, `maya-hy4f.exe`)** | **`61.6 tok/s`** text math · **`52.4 tok/s`** GPU Vision | `73–75%` MTP acc, `98.9 tok/s` img prefill, `3,234 MiB` free VRAM (`BF16` mmproj) |
+| **Uncensored 220B `IQ2_XXS` (`#17`, `maya-hy4f.exe`)** | **`88.4 tok/s`** peak thinking · **`64.8 tok/s`** coding · **`63.3 tok/s`** math (`50.7` cold smoke `83.3%` acc) | `9,995/21,504` experts in VRAM (`86.7%` hit) + `15`-thread AVX-512 CPU lane (`0.356 ms/req`, Win32 `50 ms` spin fix) + Dec 5 IEEE math fix + 12-bit DSA top-k + single-read `hc_mixes` |
+| **Uncensored 220B Vision (`#18`, `maya-hy4f.exe`)** | **`61.6 tok/s`** text math · **`52.4 tok/s`** GPU Vision | `73–75%` MTP acc, `98.9 tok/s` img prefill, `3,234 MiB` free VRAM (`BF16` mmproj) |
 | Sampled math (`SQ-64` 119B, 16-warp `k_moe_route` + 35-reg scorer) | **`75.3 tok/s`** peak · **`71.0 tok/s`** canonical (`38.3 ms/it`) | **`1.39×`** vs `54.0` baseline, `-4.5%` faster/step vs P4, `41 → 9` barriers/layer, `0` SSD spill |
 | Multi-turn / greedy coding (`SQ-64` 119B, `128K`) | **`59.1–74.4 tok/s`** (`35.7 ms/it`) | **`181 ms` Turn-2 TTFT (`99.7%` `STRATA_HY4_REPLY_REUSE=1`)**, `71.0%` VRAM hit, `0` SSD experts |
 | Cold `5.1K` prefill (`SQ-64`, `H05` compact worklists) | **`2,377.7 tok/s`** (`3.82 s` wall vs `5.44 s`) | **`+23.2%`** prefill speedup (dispatches compact `wl16/32/64/128` grids; `21.3×` fewer empty CTAs) |

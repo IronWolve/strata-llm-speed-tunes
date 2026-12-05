@@ -1,18 +1,20 @@
 {
   "_doc": [
     "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21+ / engine 0.1.67+).",
-    "Effort is selected per-request by the client (default on load: high for Qwen4/Inkling/GLM/DS41, medium for Gyro-S v3 QFN).",
-    "1-7: Inkling-2-Mini SQ-20 (run\\strata-inkling.exe) - 256K, 512K, 1M, options, Unbound v2.1.",
+    "Effort is selected per-request by the client (default on load: high for Qwen4/Inkling/GLM/DS41, medium for Gyro-S v3 / Qwen3.8-27B).",
+    "1-6: Inkling-2-Mini SQ-20 Abliterated (run\\strata-inkling.exe) - 256K, 512K, 1M, K8V8, BF16 dense, DSpark.",
+    "7: Inkling-2-Mini Unbound v3.1 DFlash2 256K Vision (run\\strata-basalt.exe) - Prime anti-overthinking (-30.7pp loops) + embedded DFlash2.",
     "8-9: Qwen3.8-Flash-Next Gyro-S v3 256K QFN (run\\strata.exe, engine=qfn) - DFlash2 Tuned text & GPU Vision.",
-    "10-13: Qwen3.8-27B Dense 256K (run\\strata.exe, engine=q35) - Turbo-Brilliance & Whitehat, MTP-4, all-GPU & RAM async DMA.",
-    "14-15: Flash-Next Swift Heretic IQ3_S-85G 256K text & vision (run\\strata.exe).",
-    "16-17: Hy4-Flash Uncensored IQ2_XXS 256K text & vision (run\\maya-hy4f.exe) - embedded Q3_K MTP.",
-    "18-21: GLM-5.3-Flash Abliterated Maya-M 128K (run\\strata-maya.exe, 321B-A18B MoE) - Turbo, Exact, Vision, DFlash2.",
-    "22-24: DeepSeek-V4.1-Flash-1017 Uncensored UD-IQ2_XXS 128K (run\\strata-basalt.exe) - DSpark + Suffix + Engram.",
-    "25-26: Inkling-2-Mini-Cyber-v2 NVFP4 Vision (run\\strata-basalt.exe) - 256K FP8 KV & 1M NVFP4 KV.",
-    "27-32: Qwen4-35B-A3B NVFP4 (run\\strata-q4-lite.exe) - All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 + rotated INT8 KV (256K/512K/1M, text & Vision).",
-    "33-34: Looped Qwen4-35B-A3B NVFP4 T=3 256K (run\\strata-q4-lite.exe) - sliderforthewin delta_rms_match (72 eff. L) + DFlash2, text & Vision.",
-    "35: Looped Qwen3.8-Flash-Next Gyro-S v3 T=2 256K (run\\strata.exe) - sliderforthewin adapter (64 eff. L) + xupremix Looped-T2 DFlash2-v3."
+    "10: Qwen3.8-27B QUASAR NVFP4 256K DFlash2 Vision (run\\strata-basalt.exe, arch=qwen35) - 16 GiB NVFP4 + 256K INT8 KV + DFlash2 + BF16 Vision.",
+    "11-14: Qwen3.8-27B Dense GGUF 256K (run\\strata.exe, engine=q35) - Turbo-Brilliance & Whitehat, MTP-4, all-GPU & RAM async DMA.",
+    "15-16: Flash-Next Swift Heretic IQ3_S-85G 256K text & vision (run\\strata.exe).",
+    "17-18: Hy4-Flash Uncensored IQ2_XXS 256K text & vision (run\\maya-hy4f.exe) - embedded Q3_K MTP.",
+    "19-22: GLM-5.3-Flash Abliterated Maya-M 128K (run\\strata-maya.exe, 321B-A18B MoE) - Turbo, Exact, Vision, DFlash2.",
+    "23-25: DeepSeek-V4.1-Flash-1017 Uncensored UD-IQ2_XXS 128K (run\\strata-basalt.exe) - DSpark + Suffix + Engram.",
+    "26-27: Inkling-2-Mini-Cyber-v2 NVFP4 Vision (run\\strata-basalt.exe) - 256K FP8 KV & 1M NVFP4 KV.",
+    "28-33: Qwen4-35B-A3B NVFP4 (run\\strata-q4-lite.exe) - All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 + rotated INT8 KV (256K/512K/1M, text & Vision).",
+    "34-35: Looped Qwen4-35B-A3B NVFP4 T=3 256K (run\\strata-q4-lite.exe) - sliderforthewin delta_rms_match (72 eff. L) + DFlash2, text & Vision.",
+    "36: Looped Qwen3.8-Flash-Next Gyro-S v3 T=2 256K (run\\strata.exe) - sliderforthewin adapter (64 eff. L) + xupremix Looped-T2 DFlash2-v3-uncal."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
@@ -22,7 +24,7 @@
   "hy4_engine_sha256": "075da917cca987ce7e0bb947dc41ca16fa77dfcb54fe37a21e9fb3536d9782ce",
   "maya_engine_sha256": "5c0300921ec92be922170ab941daf1c3b3fbb9f6a50fa00f0a30f75d06b3011c",
   "maya_vision_sha256": "54b552a2da0d2b01a6d32601a31b3439c8914494879adf63502fcf62c997257d",
-  "basalt_engine_sha256": "989ef595b992d278c0704e3dedc6681ca483b05518f2e2285cbe6cfe38571cf0",
+  "basalt_engine_sha256": "7240b00f7bc4fb0f9c92521edc3be60c2c6a19a8cf7e34fc6d1ff08ba5b4e64d",
   "basalt_vision_sha256": "7e8d5c748353f1ce7a638d5f5381ebb6822f596b6753ce26f23c210219c2ccea",
   "profiles": [
     {
@@ -260,6 +262,13 @@
         "min_p": 0,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 22.7,
+        "free_vram_mib": 8952,
+        "experts_note": "3072/3072 experts in VRAM; exact BF16 dense projections (dense_fp8=false) + 5L SWA-2048 DFlash2",
+        "perf": "415.4 tok/s greedy math (65.4% DFlash2 acc, 157/240; 8,952 MiB free), 12.5s load, 2026-12-05"
       }
     },
     {
@@ -313,48 +322,58 @@
     },
     {
       "id": 7,
-      "family": "Inkling 2 Mini Unbound v2.1",
-      "name": "Inkling 2 Mini Unbound v2.1 SQ-20 256K Vision",
-      "short_name": "256K DFlash2",
+      "family": "Inkling 2 Mini Unbound v3.1",
+      "name": "Inkling 2 Mini Unbound v3.1 DFlash2 256K Vision",
+      "short_name": "256K Unbound v3.1 DF2",
       "alias": "strata-port-inkling-unbound-256k",
-      "measured": {
-        "date": "2026-11-26",
-        "perf": "438 tok/s median, 465 max (9 replies, 11-26, earlier build)"
-      },
-      "recommended": false,
-      "repo": "nokeepai/Inkling-2-Mini-Unbound",
-      "model": "Inkling-2-Mini-Unbound-v2.1-SQ-20.strata",
-      "mmproj": "Inkling-2-Mini-Vision.strata",
+      "recommended": true,
+      "badge": "UNBOUND v3.1",
+      "engine": "basalt",
+      "basalt_arch": "inkling2",
+      "draft_mode": "dflash2",
+      "repo": "Chriserer/Inkling-2-Mini-Unbound-v3.1-DFlash2-Basalt",
+      "model": "Inkling-2-Mini-Unbound-v3.1-DFlash2.basalt",
       "vision": true,
+      "vision_mode": "dynamic",
       "ctx": 262144,
       "kv": "fp8",
-      "last_loop_kv": false,
-      "draft_mode": "dflash2",
-      "draft_repo": "incoai/Inkling-2-Mini-DFlash2",
-      "draft_file": "inkling-drafters\\incoai_dflash2\\model.safetensors",
+      "spec": 12,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 700,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
       "effort": "high",
-      "shared_prefix": true,
-      "dense_fp8": true,
-      "draft_fp8": true,
-      "scheduler": true,
-      "shortlist": true,
+      "group_suffix": "Unbound v3.1 (-30.7pp loops) + DFlash2 + dynamic Vision",
+      "args_extra": [
+        "--prompt-cache",
+        "2",
+        "--max-running",
+        "2"
+      ],
       "provenance": {
-        "hf_url": "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
+        "hf_url": "https://huggingface.co/Chriserer/Inkling-2-Mini-Unbound-v3.1-DFlash2-Basalt",
         "base_model": "thinkingmachines/Inkling-2-Mini",
-        "built_from": "SC117/Inkling-2-Mini-abliterated-Strata (SQ-20 layout; 120 Unbound BF16 tensors)",
-        "revision": "ef74b44edd2851b8e8d221a7313f36c419590430"
+        "built_from": "nokeepai/Inkling-2-Mini-Unbound v3.1 (Prime anti-overthinking) + incoai/Inkling-2-Mini-DFlash2",
+        "revision": "ac5f18abab41"
       },
       "quant": {
-        "type": "SQ-20 (SF4+MX8, native BF16 dense)",
-        "by": "nokeepai; local Strata repack"
+        "type": "NVFP4 ModelOpt + embedded DFlash2 (Basalt)",
+        "by": "Chriserer / nokeepai"
       },
       "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
+        "temperature": 0.6,
+        "top_p": 1.0,
         "top_k": 20,
         "min_p": 0,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 20.1,
+        "free_vram_mib": 11715,
+        "ram_note": "16.57 GiB NVFP4 + DFlash2 NVFP4 planes (-158.9 MiB) + 100% GPU expert hit rate + dynamic BF16 ViT",
+        "perf": "456.1 tok/s combined math (418.2 think 76.5% acc / 640.3 answer 95.1% acc; Unbound v3.1 -30.7pp loops), 11.7s load, 2026-12-05"
       }
     },
     {
@@ -496,10 +515,73 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
-      "engine": "qfn"
+      "engine": "qfn",
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 26.9,
+        "free_vram_mib": 4650,
+        "ram_note": "Mirror of #8 (322.1 tok/s warm math) + on-demand GPU strata-vision BF16 ViT",
+        "perf": "94.1 tok/s cold-cache smoke (79.1% DFlash2 acc, 182/230; warm ref: 322.1 tok/s on #8), 23s load, 2026-12-05"
+      }
     },
     {
       "id": 10,
+      "family": "Qwen3.8-27B Dense 256K",
+      "name": "Qwen3.8-27B QUASAR NVFP4 256K DFlash2 Vision",
+      "short_name": "256K QUASAR NVFP4 DF2",
+      "alias": "q35-quasar-nvfp4-basalt-256k",
+      "recommended": true,
+      "badge": "FAST 27B",
+      "engine": "basalt",
+      "basalt_arch": "qwen35",
+      "draft_mode": "dflash2",
+      "repo": "jesdga/Qwen3.8-27B-Basalt",
+      "model": "Qwen3.8-27B-QUASAR-NVFP4.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 262144,
+      "kv": "int8",
+      "spec": 8,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 512,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
+      "effort": "medium",
+      "group_suffix": "262-776 tok/s, 16 GiB NVFP4 + 256K INT8 KV + DFlash2 + Vision",
+      "args_extra": [
+        "--prompt-cache",
+        "1",
+        "--max-running",
+        "1"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/jesdga/Qwen3.8-27B-Basalt",
+        "base_model": "Qwen/Qwen3.8-27B",
+        "built_from": "QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4 + FP8 head + z-lab/Qwen3.8-27B-DFlash2 + BF16 Vision",
+        "revision": "10c9a90e0bf9"
+      },
+      "quant": {
+        "type": "QUASAR QAT NVFP4 (KLD 0.0259, 92.89% top-1, FP8 head)",
+        "by": "jesdga / QUASAR-QAT"
+      },
+      "sampling": {
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 20.7,
+        "free_vram_mib": 11177,
+        "ram_note": "16.00 GiB QUASAR NVFP4 weights + 8.92 GiB 256K INT8 KV pool (283K slots) + dynamic BF16 ViT",
+        "perf": "368.1 tok/s combined math (299.6 think 56.5% acc / 470.3 answer 91.1% acc; 2.5-3.3x vs GGUF Q6_K, KLD 0.0259), 10.2s load, 2026-12-05"
+      }
+    },
+    {
+      "id": 11,
       "family": "Qwen3.8-27B Dense 256K",
       "name": "Qwen3.8-27B Turbo-Brilliance-50X Q6_K 256K",
       "short_name": "256K Turbo-Brilliance Q6_K",
@@ -546,7 +628,7 @@
       "engine": "q35"
     },
     {
-      "id": 11,
+      "id": 12,
       "family": "Qwen3.8-27B Dense 256K",
       "name": "Qwen3.8-27B Whitehat UD-Q6_K_XL 256K",
       "short_name": "256K Whitehat UD-Q6_K_XL",
@@ -563,7 +645,8 @@
       "env": {
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
+        "STRATA_Q36_HEAD_Q8": "1",
+        "STRATA_Q36_CHUNK": "1024"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/QuaduxIT/Qwen3.8-27B-Whitehat-GGUF",
@@ -592,7 +675,7 @@
       "engine": "q35"
     },
     {
-      "id": 12,
+      "id": 13,
       "family": "Qwen3.8-27B Dense 256K + Vision",
       "name": "Qwen3.8-27B Whitehat UD-Q6_K_XL 256K Vision",
       "short_name": "256K Whitehat + Vision",
@@ -613,7 +696,8 @@
       "env": {
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
+        "STRATA_Q36_HEAD_Q8": "1",
+        "STRATA_Q36_CHUNK": "1024"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/QuaduxIT/Qwen3.8-27B-Whitehat-GGUF",
@@ -642,7 +726,7 @@
       "engine": "q35"
     },
     {
-      "id": 13,
+      "id": 14,
       "family": "Qwen3.8-27B Dense 256K (RAM Offload)",
       "name": "Qwen3.8-27B Whitehat 256K (2G RAM Offload, Async DMA)",
       "short_name": "256K Whitehat 59/64 DMA",
@@ -662,7 +746,8 @@
       "env": {
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
+        "STRATA_Q36_HEAD_Q8": "1",
+        "STRATA_Q36_CHUNK": "1024"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/QuaduxIT/Qwen3.8-27B-Whitehat-GGUF",
@@ -691,15 +776,18 @@
       "engine": "q35"
     },
     {
-      "id": 14,
+      "id": 15,
       "engine": "qfn",
       "family": "Swift Heretic IQ3_S-85G",
       "name": "Swift 1.5 Heretic V2 IQ3_S-85G 256K",
       "short_name": "85G text",
       "alias": "qfn-swift-heretic-85g-256k",
       "measured": {
-        "date": "2026-11-30",
-        "perf": "107 tok/s median, 138 max (31 replies, 11-29); 11-30 prefill auto: reads 134K at 4.75-5.0K tok/s (was 4.2K)"
+        "date": "2026-12-05",
+        "vram_gib": 29.5,
+        "free_vram_mib": 2024,
+        "ram_note": "IQ3_S-85G VRAM+RAM experts + Wave 3 QFN flags (GDN_TC, DMA_BATCH, DF_PLE, ROUTER_FAST)",
+        "perf": "107 tok/s median / 138 max (31 replies) / 4.75-5.0K tok/s 134K prefill | Dec 5 Wave 3 smoke: 73.5 tok/s cold (83.6% MTP acc), 25s load"
       },
       "repo": "ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
       "model": "IQ3_S-85G/Swift-1.5-Qwen3.8-Flash-Next-Heretic-V2-IQ3_S-85G.gguf-00001-of-00008.gguf",
@@ -727,7 +815,17 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
         "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_DMA_BATCH": "1",
+        "STRATA_QFUSE": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_ROUTER_FAST": "1",
+        "STRATA_PREFILL_STREAM_MIN": "64"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
@@ -748,7 +846,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 16,
       "engine": "qfn",
       "family": "Swift Heretic IQ3_S-85G",
       "name": "Swift 1.5 Heretic V2 IQ3_S-85G 256K Vision",
@@ -781,7 +879,17 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_RAM_ADAPT": "1",
         "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_DMA_BATCH": "1",
+        "STRATA_QFUSE": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_ROUTER_FAST": "1",
+        "STRATA_PREFILL_STREAM_MIN": "64"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
@@ -799,10 +907,14 @@
         "min_p": 0,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "perf": "Vision mirror of #15 (107 tok/s median / 138 max text + on-demand GPU BF16 ViT)"
       }
     },
     {
-      "id": 16,
+      "id": 17,
       "engine": "hy4",
       "family": "Hy4-flash Uncensored IQ2_XXS (220B)",
       "name": "Hy4-flash Uncensored IQ2_XXS 256K",
@@ -928,7 +1040,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "engine": "hy4",
       "family": "Hy4-flash Uncensored IQ2_XXS (220B)",
       "name": "Hy4-flash Uncensored IQ2_XXS 256K Vision",
@@ -1055,7 +1167,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "engine": "maya",
       "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
       "name": "GLM-5.3-Flash Abliterated Maya-M 128K Turbo",
@@ -1126,7 +1238,7 @@
       }
     },
     {
-      "id": 19,
+      "id": 20,
       "engine": "maya",
       "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
       "name": "GLM-5.3-Flash Abliterated Maya-M 128K (Exact Lossless)",
@@ -1184,10 +1296,14 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
-      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32"
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32",
+      "measured": {
+        "date": "2026-12-05",
+        "perf": "Exact lossless mode (0 skips, no DFlash2); ref ~13-18 tok/s exact vs 29.4 Turbo (#19) / 35.0 DF2 (#22)"
+      }
     },
     {
-      "id": 20,
+      "id": 21,
       "engine": "maya",
       "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
       "name": "GLM-5.3-Flash Abliterated Maya-M 128K Vision",
@@ -1251,10 +1367,14 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
-      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32"
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32",
+      "measured": {
+        "date": "2026-12-05",
+        "perf": "Vision mirror of #19 Turbo (~27-29 tok/s text + strata-maya-vision GPU VLEND/VRECLAIM, 0 idle VRAM)"
+      }
     },
     {
-      "id": 21,
+      "id": 22,
       "engine": "maya",
       "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
       "name": "GLM-5.3-Flash Abliterated Maya-M 128K (DFlash2)",
@@ -1332,11 +1452,11 @@
         "vram_gib": 29.3,
         "free_vram_mib": 2192,
         "ram_note": "6.86 GiB dense + 717 MiB DFlash2 + 18.67 GiB VRAM experts (2,310 slots) + 40.95 GiB pinned DDR5 (5,076 slots) + direct NVMe + 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)",
-        "perf": "35.0 tok/s math (97.0% DF2 acc) / 33.0 tok/s coding (90.3% DF2 acc), 31s load, 2026-12-04"
+        "perf": "35.0 tok/s math (97.0% DF2 acc) / 33.0 tok/s coding (90.3% DF2 acc) | Dec 5 live A/B: Anbeeld 33.0 vs peasantsmith 31.9 tok/s (#1545 coop-fix), 31s load"
       }
     },
     {
-      "id": 22,
+      "id": 23,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
       "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
@@ -1394,7 +1514,7 @@
       }
     },
     {
-      "id": 23,
+      "id": 24,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
       "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
@@ -1452,7 +1572,7 @@
       }
     },
     {
-      "id": 24,
+      "id": 25,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
       "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
@@ -1496,10 +1616,14 @@
         "min_p": 0,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "perf": "Exact lossless mode (0 route-tail-skip); ref ~18-20 tok/s exact vs 35.7 Fast (#24) / 25.2 Turbo (#23)"
       }
     },
     {
-      "id": 25,
+      "id": 26,
       "engine": "basalt",
       "basalt_arch": "inkling2",
       "family": "Inkling 2 Mini Cyber v2 Basalt",
@@ -1554,7 +1678,7 @@
       }
     },
     {
-      "id": 26,
+      "id": 27,
       "engine": "basalt",
       "basalt_arch": "inkling2",
       "family": "Inkling 2 Mini Cyber v2 Basalt",
@@ -1609,7 +1733,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 28,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -1691,7 +1815,7 @@
       ]
     },
     {
-      "id": 28,
+      "id": 29,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -1774,7 +1898,7 @@
       ]
     },
     {
-      "id": 29,
+      "id": 30,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -1856,7 +1980,7 @@
       ]
     },
     {
-      "id": 30,
+      "id": 31,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -1929,10 +2053,17 @@
       },
       "args_extra": [
         "--no-prefill-borrow"
-      ]
+      ],
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 26.8,
+        "free_vram_mib": 4768,
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM + rotated INT8 KV (128K VRAM + 384K DDR5 prefetch) + GPU BF16 ViT",
+        "perf": "754.5 tok/s greedy math (82.4% DFlash2 acc, 182/221; 4,768 MiB free) + GPU BF16 Vision, 14s load, 2026-12-05"
+      }
     },
     {
-      "id": 31,
+      "id": 32,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -2004,10 +2135,17 @@
       },
       "args_extra": [
         "--no-prefill-borrow"
-      ]
+      ],
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 29.0,
+        "free_vram_mib": 2536,
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM + rotated INT8 KV (128K VRAM + 896K DDR5 prefetch, BasinKV-safe)",
+        "perf": "755.2 tok/s greedy math (82.4% DFlash2 acc, 182/221; 1.90x vs old 397.1 tok/s Q4_0), 15s load, 2026-12-05"
+      }
     },
     {
-      "id": 32,
+      "id": 33,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4",
@@ -2079,18 +2217,18 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-03",
-        "vram_gib": 27.8,
-        "free_vram_mib": 3745,
-        "ram_note": "10,240/10,240 NVFP4 experts all-GPU + 1M rotated Q4_0 KV (256K VRAM + 768K DDR5) + Q8_0 DFlash2 + 951 MiB GPU BF16 ViT, 968 MiB working set",
-        "perf": "397.1 tok/s greedy math (79.3% DFlash2 acc) / 259.2 tok/s post-image GPU Vision, 10s load, 2026-12-03"
+        "date": "2026-12-05",
+        "vram_gib": 28.2,
+        "free_vram_mib": 3326,
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM + rotated INT8 KV (128K VRAM + 896K DDR5 prefetch) + GPU BF16 ViT",
+        "perf": "751.1 tok/s greedy math (82.4% DFlash2 acc, 182/221; 3,326 MiB free) + GPU BF16 Vision, 15s load, 2026-12-05"
       },
       "args_extra": [
         "--no-prefill-borrow"
       ]
     },
     {
-      "id": 33,
+      "id": 34,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4 Looped",
@@ -2175,7 +2313,7 @@
       }
     },
     {
-      "id": 34,
+      "id": 35,
       "engine": "qfn",
       "geometry": "q4_lite",
       "family": "Qwen4-35B-A3B NVFP4 Looped",
@@ -2251,10 +2389,17 @@
       ],
       "loop_adapter": "sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors",
       "loop_passes": 3,
-      "loop_cd_omega": 0.0
+      "loop_cd_omega": 0.0,
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 28.0,
+        "free_vram_mib": 3566,
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM + Looped T=3 (72 eff. L, delta_rms_match) + GPU BF16 ViT",
+        "perf": "435.6 tok/s greedy math (81.2% DFlash2 acc, 181/223; 3,566 MiB free) + GPU BF16 Vision, 13s load, 2026-12-05"
+      }
     },
     {
-      "id": 35,
+      "id": 36,
       "family": "Qwen3.8 Gyro-S v3 Looped",
       "name": "Qwen3.8 Gyro-S v3 Looped T=2 256K DFlash2-v3",
       "short_name": "LOOP T=2 DF2v3",
@@ -2293,12 +2438,16 @@
         "STRATA_NATIVE_DENSE_ARENA": "1",
         "STRATA_PREFILL_STREAM_MIN": "64",
         "STRATA_DF_PLE": "1",
-        "STRATA_ROUTER_FAST": "1"
+        "STRATA_ROUTER_FAST": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_DMA_BATCH": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
         "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Recurrent-depth T=2 (64 eff. L, core [16,32) + coda LoRA) + Gyro-S v3 TQ1_0 + xupremix Looped-T2 DFlash2-v3",
+        "relation": "Gyro-S v3 + sliderforthewin Looped-Qwen3.8-Flash-Next (T=2, 64 eff. L) + xupremix Looped-T2 DFlash2-v3-uncal (+2.45pp T=2 acc over universal)",
         "revision": "ca1b9e0c9a1552f43e3f6e6a02a0d9d501bb8a49",
         "built_from": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF + sliderforthewin/Looped-Qwen3.8-Flash-Next (T=2) + xupremix/Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal"
       },
@@ -2320,15 +2469,16 @@
       "loop_adapter": "sliderforthewin/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
       "loop_passes": 2,
       "loop_cd_omega": 0.0,
-      "draft_file": "xupremix/Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal/qwen3.8-flash-next-dflash2.looped-v3-universal.q4_0-selq4.pack",
+      "draft_file": "xupremix\\Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal\\qwen3.8-flash-next-dflash2.looped-v3-uncal.q4_0-selq4.pack",
       "measured": {
         "date": "2026-12-05",
-        "vram_gib": 27.6,
-        "free_vram_mib": 4228,
-        "ram_note": "19,310 VRAM slots + 18.58 GiB pinned RAM complement (100% decode hit rate, 0 file reads) + sliderforthewin Looped T=2 (64 eff. L, hooks=210, vheads=tiled) + xupremix Looped-T2 DFlash2-v3",
-        "perf": "146.8 tok/s greedy math (74.9% DFlash2 acc, 176/235; 220 tok in 1498 ms), 22s load, 2026-12-05"
+        "vram_gib": 26.9,
+        "free_vram_mib": 4607,
+        "ram_note": "100% GPU expert hit rate + Looped T=2 (64 eff. L) + xupremix DFlash2-v3-uncal + GDN_TC/DMA_BATCH",
+        "perf": "161.9 tok/s greedy math (81.2% DFlash2 acc, 181/223; +10.3% & +6.3pp vs v3-universal 146.8 tok/s), 24s load, 2026-12-05"
       }
     }
   ],
-  "strata_q4_lite_sha256": "be25964787f8a737047ce52d3372e22f38f9f5583e15158cd00cbf205a5ae3af"
+  "strata_q4_lite_sha256": "be25964787f8a737047ce52d3372e22f38f9f5583e15158cd00cbf205a5ae3af",
+  "q4_lite_engine_sha256": "be25964787f8a737047ce52d3372e22f38f9f5583e15158cd00cbf205a5ae3af"
 }

@@ -1,10 +1,10 @@
 # Project Maya (`GLM-5.3-Flash` `Maya-S24` & Abliterated `Maya-M`, 321B-A18B 3-Tier)
 
 **Target Models:**
-- **`GLM-5.3-Flash Abliterated Maya-M`** (`#18–#21`, `Q4_K` trunk + `IQ2_S` `42 × 288` routed experts + `45L × 3-dir` runtime refusal vector `STRATA_GLM_ABLATE`, `DFlash 2 Q4_K_M`, `mmproj-F16` Vision)
+- **`GLM-5.3-Flash Abliterated Maya-M`** (`#19–#22`, `Q4_K` trunk + `IQ2_S` `42 × 288` routed experts + `45L × 3-dir` runtime refusal vector `STRATA_GLM_ABLATE`, `Anbeeld` `DFlash 2 Q4_K_M`, `mmproj-F16` Vision)
 - **`GLM-5.3-Flash Maya-S24`** (`94.7 GB` `Q4_K` trunk + `IQ2_XXS_S`/`IQ3_XXS`, historical A/B tuning series `7.5 → 49.5 tok/s` peak)
 
-**Upstream Base:** `project-maya` `v1.1.86+` + `glm53-dflash-opt-v2/v3` + Dec 4–5 Wave 1–3 (`#1545` coop-launch deadlock fix, `c19311d5` Win11 pin-cap margin, `99285227` role-stop, `kindlingai-tessera 0fa6f99` 12-bit DSA top-k, `wavecut cf79f18` warp-ballot DFlash2, `5cd8f99` / build `a25df6c`)  
+**Upstream Base:** `project-maya` `v1.1.86+` + `glm53-dflash-opt-v2/v3` + Dec 4–5 Wave 1–3 (`#1545` coop-launch deadlock fix, `c19311d5` Win11 pin-cap margin, `99285227` role-stop, `kindlingai-tessera 0fa6f99` 12-bit DSA top-k, `wavecut cf79f18` warp-ballot DFlash2, `de5ea33`, 36 profiles)  
 **Binaries:** `strata-maya.exe` & `strata-maya-vision.exe`  
 **Spill Status:** **`LOCAL:0`** (`0` register spills)
 
@@ -15,10 +15,10 @@
 | Profile | Mode | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- | :--- |
 | **`Maya-S24` `DFlash 2` (`v3` + 16C `WIN_CPU_MERGE` + `MAY07`)** | Turbo + 3-seg `DFlash 2` | **`44.7–48.9 tok/s`** med / **`49.5 tok/s`** peak warmed C++20 coding (**`6.60×`** vs `7.5` pre-V01!) · **`41.6–42.2 tok/s`** `T=1.0` think (`96.5%` acc) · **`47.2 tok/s`** Short24 (`+25.2%`) · **`1,939 tok/s`** 10.7K prefill (`+6.1%`) | `1.2 s` TTFT, `0.151 ms/exp` 16C physical pool, `#1366` `+370` RAM slots, `MAYA_GLM_SLOT_KEEP=1` |
-| **`#21` Abliterated `Maya-M` `DFlash 2` (Dec 5 `a25df6c`)** | `IQ2_S` + 45L ablate + **`#1545` fix** | **`35.0 tok/s`** math (`97.0%` acc) · **`33.0 tok/s`** coding (`90.3%` acc) · **`33.54 tok/s`** Dec 5 smoke (`92.2%` acc) | `#1545` cooperative-launch deadlock fix + 12-bit DSA top-k + warp-ballot DFlash2 + `40.95 GiB` pinned DDR5 |
-| **`#18` Abliterated `Maya-M` Turbo** (`S24` hist.) | 1-Tok KDA+DSA-FFN Graphs | **`29.4` math / `27.2` code** (`Maya-M` `IQ2_S`) · **`39.8–40.4 tok/s`** (`S24` coding) | `MAYA_GLM_FETCH_EARLY=1`, `SPLIT_SHARED=1`, `MV_BF16_W1=1`, `0` verify clashes |
-| **`#19` Exact Lossless** (`S24` hist.) | `0` skipped experts (`100%` exact) | **`11.9–12.9 tok/s`** (`13.3` peak, `S24`) | `76%` pinned (`VRAM + DDR5 = 64.2–64.8 GB`), `0.115 ms/exp` Zen 5 AVX-512 |
-| **`#20` Multimodal Vision** (`S24` hist.) | `VLEND` / `VRECLAIM` GPU ViT | **`22.7 tok/s`** GPU vision (`38+` text `S24`) | `0` idle ViT VRAM (`--prefill 16384` shrinks borrowed expert tail) |
+| **`#22` Abliterated `Maya-M` `DFlash 2` (Dec 5 `de5ea33`)** | `IQ2_S` + 45L ablate + **`#1545` fix** + `Anbeeld` DF2 | **`35.0 tok/s`** math (`97.0%` acc) · **`33.0 tok/s`** coding (`90.3%` acc) · Dec 5 A/B: **`Anbeeld` `33.0` (`80.9%` acc)** > `peasantsmith` `31.9` (`80.5%` acc) | `#1545` cooperative-launch deadlock fix + 12-bit DSA top-k + warp-ballot DFlash2 + `40.95 GiB` pinned DDR5 (kept `Anbeeld`) |
+| **`#19` Abliterated `Maya-M` Turbo** (`S24` hist.) | 1-Tok KDA+DSA-FFN Graphs | **`29.4` math / `27.2` code** (`Maya-M` `IQ2_S`) · **`39.8–40.4 tok/s`** (`S24` coding) | `MAYA_GLM_FETCH_EARLY=1`, `SPLIT_SHARED=1`, `MV_BF16_W1=1`, `0` verify clashes |
+| **`#20` Exact Lossless** (`S24` hist.) | `0` skipped experts (`100%` exact) | **`11.9–12.9 tok/s`** (`13.3` peak, `S24`) | `76%` pinned (`VRAM + DDR5 = 64.2–64.8 GB`), `0.115 ms/exp` Zen 5 AVX-512 |
+| **`#21` Multimodal Vision** (`S24` hist.) | `VLEND` / `VRECLAIM` GPU ViT | **`22.7 tok/s`** GPU vision (`38+` text `S24`) | `0` idle ViT VRAM (`--prefill 16384` shrinks borrowed expert tail) |
 
 <img src="../../charts/maya-1socket-ab.png" alt="Maya #36 DFlash2 1-Socket 9950X3D and AVX-512 A/B Receipts" width="820" />
 

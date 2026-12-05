@@ -28,7 +28,7 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
    - **Hy4-Flash:** Inject `</think:opensource>` (`Hy4OutputParser.wrap_up` + honor top-level `req["enable_thinking"]`).
    - **Inkling-2-Mini:** Inject native `<|end_message|><|message_model|><|content_text|>`.
 3. **Live `POST /settings` Reasoning Effort (Incl. `"off"` Alias Fix, `RustingStrata 72e75bbee`):**
-   - Supports switching default `reasoning_effort` (`none`, `off` → normalized to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) live at runtime without restarting the engine or reloading weights. Previously `POST /settings {"reasoning_effort": "off"}` returned HTTP `400` and was silently dropped from shared settings; fixed and live-verified against `strata-basalt.exe` (`#25`) in `a25df6c`.
+   - Supports switching default `reasoning_effort` (`none`, `off` → normalized to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`) live at runtime without restarting the engine or reloading weights. Previously `POST /settings {"reasoning_effort": "off"}` returned HTTP `400` and was silently dropped from shared settings; fixed and live-verified against `strata-basalt.exe` (`#26`) in `de5ea33`.
 4. **Dec 5 Cross-Stack Tool-Calling, Parser & Encoding Hardening (`a25df6c`):**
    - **Stray `<tool_call>` Inner-Opener Rescan (`TensorFold 339665212` + `14476f515`):** On malformed close, rescan `body` for a nearer inner opener instead of swallowing subsequent valid tool calls across all 4 serve stacks (`strata`, `basalt`, `maya`, `hy4f`).
    - **Qwen4 & Inkling Parser Fixes (`strata #8215/#8073/#7636/#7671/#7747/#7748`, `project-maya 1f4b7ed0`):** `QWEN4_EFFORT_SWAPS` loop recovery, inline `</think><tool_call>` recovery, Qwen4 `StormDetector` & `answer_salad`, Inkling extra-`}` `raw_decode`, and `PR #7546` (`tool_choice: "none"` no longer wipes KV cache to `0%` reuse!).
@@ -48,7 +48,7 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
 
 ## 4. Observability: Go TUI Launcher & 7-View Live Monitor
 
-- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all 35 verified profiles (`#1–#35`, `5cd8f99`), live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
+- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all **36 verified live-measured profiles (`#1–#36`, `de5ea33`, `0` unmeasured)**, live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
 - **7-View Strata Monitor (`<0.1 s` launch, headless `-Once` / `-Json` supported):**
   1. `Overview` (hero `tok/s` sparkline, TTFT/TPOT, 4-tier expert residency bar, GPU/CPU/PCIe strip)
   2. `Engine` · 3. `Speculative` (`DFly2`/`DFlash2`/`MTP-4`/`Suffix` acceptance & tokens/step) · 4. `Memory` (VRAM trunk + `vcache` + pinned DDR5 + KV + SSD) · 5. `Requests` · 6. `Benchmark` · 7. `Hardware` (NVML clocks/power/temp + live **PCIe Gen5 x16 MB/s**).

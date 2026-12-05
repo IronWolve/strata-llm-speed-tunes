@@ -25,7 +25,7 @@ cuobjdump --dump-resource-usage run\strata-q4-lite.exe | Select-String "LOCAL:[1
 
 ## 2. Optimal Launch Flags & Env Vars (Single RTX 5090 32 GiB + 64 GiB DDR5)
 
-### A. Daily Driver 256K All-VRAM (`#27` — `730.7 tok/s` decode, `17,017 tok/s` W4A4 prefill)
+### A. Daily Driver 256K All-VRAM (`#28` — `730.7 tok/s` decode, `17,017 tok/s` W4A4 prefill)
 - **CLI:**
   - `--max-ctx 262144 --kv int8 --kv-resident 262144 --prefill 8192 --no-prefill-borrow`
   - `--vram-reserve-mib 2048 --resident-budget-gib 28 --conversation-cache-mib 8192`
@@ -58,15 +58,15 @@ cuobjdump --dump-resource-usage run\strata-q4-lite.exe | Select-String "LOCAL:[1
   ```
   *(Omit `STRATA_DF2_HEAD=native` so the 106K subset draft head activates automatically — cuts draft-head GEMV rows by 57.2% with bitwise-identical greedy output!)*
 
-### B. Extended `512K` & `1M` Context (`#29–#32` — `720.2 tok/s` @ 512K, BasinKV Rotated `INT8`)
-- Keep **`--kv int8`** and **`STRATA_KV_ROT=1`** (NEVER switch to `k8v4`/`q4_0` on Qwen4 — BasinKV proved 4-bit V collapses 18-turn coding `83.3% → 33.3%` and cuts DFlash2 speed by >2×!).
-- Set **`--kv-resident 131072`** (`128K` hot KV in VRAM + `384K`/`896K` streamed in 64 GiB DDR5 -> `99.32%` VRAM hit rate, `3,662 MiB` free VRAM on `#29`).
-- On Vision profiles (`#28`, `#30`, `#32`), use `--prefill 4096 --no-prefill-borrow --vram-reserve-mib 3072` to preserve clean headroom for the on-demand `951 MiB` GPU `BF16` ViT (`mmproj-BF16.gguf`).
+### B. Extended `512K` & `1M` Context (`#30–#33` — `720.2–754.5 tok/s` @ 512K, **`755.2 tok/s`** @ 1M, BasinKV Rotated `INT8`)
+- Keep **`--kv int8`** and **`STRATA_KV_ROT=1`** (NEVER switch to `k8v4`/`q4_0` on Qwen4 — BasinKV proved 4-bit V collapses 18-turn coding `83.3% → 33.3%` and cuts DFlash2 speed by ~2×!).
+- Set **`--kv-resident 131072`** (`128K` hot KV in VRAM + `384K`/`896K` streamed in 64 GiB DDR5 -> `99.32%` VRAM hit rate, `3,662 MiB` free on `#30`, `2,536 MiB` free on `#32` 1M at **`755.2 tok/s`** / `82.4%` acc!).
+- On Vision profiles (`#29`, `#31`, `#33`), use `--prefill 4096 --no-prefill-borrow --vram-reserve-mib 3072` to preserve clean headroom for the on-demand `951 MiB` GPU `BF16` ViT (`mmproj-BF16.gguf`) — verified live at **`754.5 tok/s`** (`#31` 512K+V) and **`751.1 tok/s`** (`#33` 1M+V).
 - Do **NOT** pass `--rope-scaling yarn` — Qwen4 is natively trained to `1,048,576` tokens.
 
-### C. Looped Qwen4 `T=3` (`#33–#34` — `419.4 tok/s`, `72` Effective Layers, `+18.3 pp` LCB v6)
+### C. Looped Qwen4 `T=3` (`#34–#35` — `419.4` / `435.6+V tok/s`, `72` Effective Layers, `+18.3 pp` LCB v6)
 - Uses the exact same NVFP4 base weights + FP8 PLE + Q8_0 DFlash2 drafter (`0` extra weight duplication!) plus:
   - `--loop-adapter <MODELS_DIR>/sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors`
   - `--loop-passes 3 --loop-cd-omega 0.0`
   - `--kv int8 --kv-resident 131072 --prefill 4096 --no-prefill-borrow`
-- Requires native `v4` `delta_rms_match` / sparse-mixer (`mixers=4/16`, `hooks=0`) support in `loop_adapter.cu` (`a25df6c`).
+- Requires native `v4` `delta_rms_match` / sparse-mixer (`mixers=4/16`, `hooks=0`) support in `loop_adapter.cu` (`de5ea33`).

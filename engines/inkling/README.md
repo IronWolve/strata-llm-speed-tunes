@@ -19,8 +19,9 @@
 | Cold `256K` prefill wall time | `123.89 s` (`2,066 tok/s`) | **`53.43 s` (`4,791 tok/s`)** | **`2.34×`** |
 | Multi-turn `220K` coding replay (`5` turns) | `123.7 tok/s` (`0%` hit) | **`248.5 tok/s` (`99.98%` hit)** | **`2.01×`** |
 | All-VRAM context ceiling on 32 GiB | `256K` (tight/spilled) | **`512K` (`fp8`) / `1M` (`Hybrid k8v4`)** | **`2×–4×`** |
+| Exact BF16 dense (`#5`, `dense_fp8=false`, Dec 5 `de5ea33`) | `215.0` stock | **`415.4 tok/s`** greedy math (`65.4%` acc `157/240`, `8,952 MiB` free, `12.5 s` load) | **`1.93×`** |
 
-*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#25–#26`: **`468.5 tok/s`** math, **`22.14K tok/s`** cold prefill, and **`445–447 tok/s`** @ `1M` all-VRAM!)*
+*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Unbound v3.1 DFlash2 `.basalt` `NVFP4`** `#7` — **`456.1` comb / `640.3 tok/s` ans (`95.1%` acc, `-30.7 pp` loop reduction `44.3% → 13.6%`, `11,715 MiB` free)** — and **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#26–#27`: **`468.5 tok/s`** math, **`22.14K tok/s`** cold prefill, and **`445–447 tok/s`** @ `1M` all-VRAM!)*
 
 <img src="../../charts/progression.png" alt="Inkling Step-by-Step Decode Progression on RTX 5090" width="820" />
 
