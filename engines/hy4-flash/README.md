@@ -1,9 +1,12 @@
-# Hy4-Flash (`119B-A6.6B`, 4-Tier Hybrid `sm_120a` + Zen 5 AVX-512)
+# Hy4-Flash (`119B SQ-64` & `220B Uncensored IQ2_XXS`, Hybrid `sm_120a` + Zen 5 AVX-512)
 
-**Target Model:** `Hy4-Flash 119B-A6.6B` (`63.1 GB` `SQ-64` `S2_K..S6_K` `.strata` pack, `56` MoE layers × `384` experts + `2` dense layers + Engram Q8 + 128K elastic Q8 MLA + SigLIP2 Vision)  
-**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + cross-pollinations from `hy4-flash-exlr8-gr8`, `TensorFold` (`TF1`), `project-maya` (persistent Engram/ColdStore Win32 I/O), and `basalt` PR `#937`  
-**Binary:** `strata-hy4.exe`  
-**Spill Status:** `520` compiled CUDA kernels, **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
+**Target Models:**
+- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#16–#17`, `maya-hy4f.exe` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
+- **`Hy4-Flash 119B-A6.6B SQ-64`** (historical `strata-hy4.exe` receipt series — `63.1 GB` `S2_K..S6_K` `.strata` pack, `56` MoE layers × `384` experts, 128K elastic `Q8` MLA + `DFly2` Tree-8 + `Splash` Suffix Automaton + SigLIP2 ViT)
+
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Dec 4–5 Wave 1–3 (`5cd8f99` / build `a25df6c`)  
+**Binaries:** `maya-hy4f.exe` (`#16–#17`) & `strata-hy4.exe`  
+**Spill Status:** **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
 
 ---
 
@@ -11,12 +14,12 @@
 
 | Workload | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- |
-| Sampled math (`#28`, 16-warp `k_moe_route` + 35-reg scorer) | **`75.3 tok/s`** peak · **`71.0 tok/s`** canonical (`38.3 ms/it`) | **`-4.5%` faster per step** vs P4 `40.1 ms/it`, `41 → 9` barriers/layer, `0` SSD spill |
-| Multi-turn / greedy coding (`#28`, `128K`) | **`59.1–74.4 tok/s`** (`35.7 ms/it`, all `m2..m7` faster) | **`181 ms` Turn-2 TTFT (`99.7%` `STRATA_HY4_REPLY_REUSE=1`)**, `71.0%` VRAM hit, `0` SSD experts |
-| Cold `5.1K` prefill (`#28`, `H05` compact worklists) | **`2,377.7 tok/s`** (`3.82 s` wall vs `5.44 s`) | **`+23.2%`** prefill speedup (dispatches compact `wl16/32/64/128` grids; `21.3×` fewer empty CTAs) |
-| Stochastic thinking (`temp=0.9`, `#28`) | **`61.9–64.5 tok/s`** | Exact probabilistic `DFly2` Tree-8 + `Splash` 128K Suffix Automaton |
-| `no_think` (`#28`) | **`54.6 tok/s`** | `219 ms` TTFT, `68/68` pinned `512 MiB` DDR5 slabs (`35.8 GB`) |
-| Multimodal GPU Vision (`#29`) | **`54.4–61.6 tok/s`** text · **`52.9 tok/s`** vision | Tensor-Core SigLIP2 ViT + `V25` post-image `vcache` regrowth + `V26` M-RoPE `pos.delta` fix (`62.7%` post-image `DFly2` acc) |
+| **Uncensored 220B `IQ2_XXS` (`#16`, `maya-hy4f.exe`)** | **`88.4 tok/s`** peak thinking · **`64.8 tok/s`** coding · **`63.3 tok/s`** math (`50.7` cold smoke `83.3%` acc) | `9,995/21,504` experts in VRAM (`86.7%` hit) + `15`-thread AVX-512 CPU lane (`0.356 ms/req`, Win32 `50 ms` spin fix) + Dec 5 IEEE math fix + 12-bit DSA top-k + single-read `hc_mixes` |
+| **Uncensored 220B Vision (`#17`, `maya-hy4f.exe`)** | **`61.6 tok/s`** text math · **`52.4 tok/s`** GPU Vision | `73–75%` MTP acc, `98.9 tok/s` img prefill, `3,234 MiB` free VRAM (`BF16` mmproj) |
+| Sampled math (`SQ-64` 119B, 16-warp `k_moe_route` + 35-reg scorer) | **`75.3 tok/s`** peak · **`71.0 tok/s`** canonical (`38.3 ms/it`) | **`1.39×`** vs `54.0` baseline, `-4.5%` faster/step vs P4, `41 → 9` barriers/layer, `0` SSD spill |
+| Multi-turn / greedy coding (`SQ-64` 119B, `128K`) | **`59.1–74.4 tok/s`** (`35.7 ms/it`) | **`181 ms` Turn-2 TTFT (`99.7%` `STRATA_HY4_REPLY_REUSE=1`)**, `71.0%` VRAM hit, `0` SSD experts |
+| Cold `5.1K` prefill (`SQ-64`, `H05` compact worklists) | **`2,377.7 tok/s`** (`3.82 s` wall vs `5.44 s`) | **`+23.2%`** prefill speedup (dispatches compact `wl16/32/64/128` grids; `21.3×` fewer empty CTAs) |
+| Multimodal GPU Vision (`SQ-64`) | **`54.4–61.6 tok/s`** text · **`52.9 tok/s`** vision | Tensor-Core SigLIP2 ViT + `V25` post-image `vcache` regrowth + `V26` M-RoPE `pos.delta` fix (`62.7%` `DFly2` acc) |
 
 <img src="../../charts/hybrid-tier-breakdown.png" alt="Hybrid MoE Exact vs Fast Decode and Live Cache Hit Rates" width="820" />
 
@@ -43,6 +46,11 @@
    - Asymmetric CCD0 (`96 MiB` V-Cache) physical-core pinning + isolated `/arch:AVX512` VBMI/dual-pipe VNNI SQ-64 GEMV (`hy4_cpu_k512.cpp`) + sleeper-guarded lock-free atomic worker pool.
    - Replaced per-call `VirtualAlloc(64 MiB)` and per-chunk `CreateFileW`/`CloseHandle` storms with persistent 4096-aligned `page_buf_[2]` + `thread_local` overlapped handle/event (fixing the double-`CloseHandle` bug `V03`).
    - Async `ConvCache::park()` cut park stalls **`705 ms -> 256 ms` (`2.8×`)**.
+5. **Dec 4–5 Wave 1–3 (`maya-hy4f.exe`, `a25df6c`):**
+   - **IEEE Precision Fix (`TensorFold 10702d2ac`):** Replaced global `--use_fast_math` on `hy4f.cu` (`98-maya-hy4f.cmake`) with `--ftz=false --prec-div=true --prec-sqrt=true` to eliminate RMSNorm/RoPE/MLA softmax precision drift.
+   - **Single-Pass 12-Bit Shared-Histogram DSA Top-K (`kindlingai-tessera 0fa6f99`):** Replaces uncoalesced 6-pass / 20-barrier `select_top_pools` in `dsa_topk.cuh`.
+   - **Single-Read `x` `k_hc_mix` (`FreeToken #967`):** Eliminates redundant `24×` input reads in `hy4f_kern.cuh`.
+   - **Win32 & Serve Hardening:** Shared CUDA runtime (`basalt d3a06b4c`), graceful `QUIT` reload (`bc3b273d`), stray `<tool_call>` inner-opener rescan (`TensorFold 339665212`), lone UTF-16 surrogates/CRLF (`7035440f`), and UTF-8 streams (`647054a8`).
 
 ---
 

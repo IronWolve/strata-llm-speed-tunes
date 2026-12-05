@@ -53,7 +53,14 @@ Under programmatic launch, downstream CTAs begin executing **while the upstream 
 - **Fused Sibling Same-Input Projections (`TensorFold PR #4664`, Works on ALL CUDA/HIP GPUs!):**
   - Launch sibling projections sharing the same input `xq` (`qkv+z`, `q+k+v`, `q_a+kv_a`, `sh_gate+sh_up`) in one multi-segment CTA grid (`Q8RowSegs` / `RegTcSegs`, [`fused_sibling_projections.cuh`](../engines/q35-dense/src/fused_sibling_projections.cuh)) to keep `xq` hot in L2 across all SMs (`0` extra VRAM, bit-exact).
 - **Full-Rate GeForce Blackwell FP8 MMA (`TensorFold PR #5988`):**
-  - On GeForce Blackwell (`sm_120a`), `mma.sync.aligned.kind::mxf8f6f4.block_scale.scale_vec::1X.m16n8k32...ue8m0` with unit `0x7F7F7F7Fu` scales runs at **`1.983×`** the rate of plain half-rate `e4m3.e4m3` or BF16-upcast MMA (`419` vs `209.5 TFLOPS`). Active in `basalt`, `qfn`, and `inkling` `M>16` MoE.
+  - On GeForce Blackwell (`sm_120a`), `mma.sync.aligned.kind::mxf8f6f4.block_scale.scale_vec::1X.m16n8k32...ue8m0` with unit `0x7F7F7F7Fu` scales runs at **`1.983×`** the rate of plain half-rate `e4m3.e4m3` or BF16-upcast MMA (`419` vs `209.5 TFLOPS`). Active in `basalt`, `qfn`, `q4-lite`, and `inkling` `M>16` MoE.
+- **Dec 5 Wave 3 Blackwell `sm_120a` Kernel Harvest (`a25df6c`):**
+  - **Native `STRATA_LFUSE=1` (`T=1..8`) + Sort-Once `PER=8` `redux.sync` Router (`wavecut b1501da`):** Kills 1/64-rate FP64 `exp((double))` on GeForce Blackwell (`strata-q4-lite`, `strata`, `strata-basalt`) and fuses 80 per-window shared-gate + planner launches.
+  - **HC-Down `RPW=1`/`RPW=2` (`#7817`) + Split `gr_finalize_lo_kernel` (`#7834`) + Block-Per-Row Prefill HC (`TensorFold 889b58843`):** `+3%` T=1, `-1.55 ms/step` T=8 Q8 HC, and `4×` fewer prefill branch-output reads (`strata-q4-lite`).
+  - **Single-Pass 12-Bit 4096-Bin Shared-Histogram DSA/QSA Top-K (`kindlingai-tessera 0fa6f99`):** Replaces uncoalesced 6-pass / 20-barrier `select_top_pools` across `strata-q4-lite`, `strata-maya`, and `maya-hy4f` (`-25–37%` prefill top-k), paired with **QSA `BC=32`** decode chunks (`Strata-DS b63b3720`, `-31%` @ 131K) and **`#1455` `2.09×` SM120a TC decode indexer** (`strata-basalt`).
+  - **Cooperative Launch Deadlock Safety (`project-maya PR #1545`):** Always wrap cross-CTA spin-barrier kernels (`hc3_rows_kernel`/`hc3_kernel`/`hc2_kernel`) in `cudaLaunchCooperativeKernel` with a barrier-free fallback so co-scheduled DFlash2 streams cannot wedge the GPU at 100%.
+  - **Tight Pigeonhole Compacted MoE Grid Bound (`TensorFold 64af2f691`) & IEEE Precision Guard (`TensorFold 10702d2ac`):** Clamps `ink_moe_fp4_sm120.cu` grid size strictly to active pigeonhole tiles (`strata-inkling`), and replaces global `--use_fast_math` on `maya-hy4f` with `--ftz=false --prec-div=true --prec-sqrt=true`.
+  - **`ik_llama.cpp #3102` MMQ Prefill (`opt_rows`, empty-CTA skip, parallel stream-K) & `FreeToken #967` Single-Read `hc_mixes` + PDL (`strata-basalt` / `maya-hy4f`):** Eliminates `24×` redundant `x` reads in HC mix kernels and accelerates GPU MoE prefill `15–30%`.
 
 ---
 

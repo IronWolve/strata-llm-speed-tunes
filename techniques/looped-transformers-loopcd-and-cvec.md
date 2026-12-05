@@ -9,25 +9,29 @@ Looped transformers reuse a shared physical core of layers across $T$ recurrent 
 | Model | Physical / Effective Layers | Trained Depth | `LoopCD` (`omega`) Verdict | Shared Loop KV (`--kv-last-loop`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **`Inkling-2-Mini`** (`#1–#7`) | `24` physical (`6` prelude + `3×12` core + `6` coda) = **`48` visits** | **Fixed 3 passes** (final-pass readout supervision only) | **DO NOT USE** — earlier passes lack readout supervision, skipping passes breaks `DFlash 2`/`DSpark` taps `[5, 23, 41, 48]`, `LoopCD-Logits` costs `18–22%` decode, and fixed-depth ablations lost `-1.67` pass@1. | **Opt-in for `512K–1M` only** (`-50%` KV memory; keeps all `48` `ShortConv4` states separate; `+0.177` nats KL tradeoff). |
-| **`Looped Flash-Next` (`T=2 / T=3 / T=4`)** (`#40–#44`) | Base `IQ3_S` MoE + `210–490` per-pass LoRA overlay hooks = **`64 / 80 / 96` effective layers** | **Multi-pass / Stage-1 trained** (`g_state_pass[0..2]`) | **SUPPORTED & EFFECTIVE (`LoopCD omega=0.15`)** on `T=3` and `T=4`! Improves reasoning depth while keeping `98.5–98.9%` VRAM hit rate and `44.4–52.7 tok/s` decode via TC `DFlash 2`. | Standard streamed `INT8` 32K GPU window (256K context). |
+| **`Looped Qwen4-35B-A3B NVFP4 T=3`** (`#33–#34`, **NEW Dec 5**) | `40` physical (`12L` prelude + `3×16L` core `L12..27` + `12L` coda) = **`72` eff. layers** (`0` LoRAs, `4/16` mixers, `delta_rms_match`) | **Open-Channel `v4` (`sliderforthewin`)** | **`omega=0.0` default** (`+18.3 pp` LiveCodeBench v6 via recurrent depth alone while keeping **`419.4 tok/s`** and `79.2%` DFlash2 acc!) | Rotated `INT8` (`128K` VRAM + `128K` DDR5, `99.33%` VRAM hit, `3,428 MiB` free). |
+| **`Looped QFN Gyro-S v3 T=2`** (`#35`, **NEW Dec 5**) | Base `Gyro-S v3 TQ1_0` + `210` LoRA hooks (fixed tiled vheads) = **`64` eff. layers** + **`xupremix` `DFlash2-v3-Universal`** | **Multi-pass (`sliderforthewin` `T=2`)** | **`omega=0.0`** (`146.8 tok/s` greedy math, `74.9%` acc, `100%` GPU+RAM hit — **`2.22×`** over Dec 1 `IQ3_S` `T=2`!) | Streamed `INT8` 32K GPU window (256K ctx). |
+| **`Looped Flash-Next IQ3_S`** (`T=2/3/4`, Hist.) | Base `IQ3_S` MoE + `210–490` per-pass LoRA overlay hooks = **`64 / 80 / 96` eff. layers** | **Multi-pass / Stage-1 trained** (`g_state_pass[0..2]`) | **SUPPORTED & EFFECTIVE (`LoopCD omega=0.15`)** on `T=3` and `T=4` (`48.6–52.7 tok/s`, `99.1%` VRAM hit). | Standard streamed `INT8` 32K GPU window (256K ctx). |
 
 ---
 
-## 2. `Looped Flash-Next` (`T=2 / T=3 / T=4`) Architecture & Measured Scaling (`qfn`)
+## 2. Dec 5 Native CUDA Looped Scaling (`#33–#35` & Historical `IQ3_S`)
 
-By combining a single resident `IQ3_S` MoE weight trunk with lightweight per-pass LoRA overlay hooks (`ckpt_final.safetensors`), a single 32 GiB GPU scales from `64` to `96` effective layers with minimal extra VRAM:
+Rather than running Python/vLLM/MLX prototypes (`jasontitus/loopedqwen`), `strata-q4-lite.exe` and `strata.exe` implement `v4` `delta_rms_match`, sparse cross-pass mixers, zero-LoRA pass transitions, and fixed tiled GDN value-head LoRAs (`alesha-pro/Strata PR #4`) **natively in CUDA `loop_adapter.cu`** (`LOCAL:0`, zero weight duplication):
 
-| Profile | Effective Depth | LoRA Hooks | `LoopCD` | Measured Speed (RTX 5090, 256K, TC `DFlash 2 K=6`) |
-| :--- | :---: | :---: | :---: | :--- |
-| **`#40` `T=2` Text** | `64` layers | `210` | Off | **`58.5–64.0 tok/s`** sampled coding (`67.6–71.4%` acc, `97.9%` VRAM hit) · **`66.2 tok/s`** greedy math (`79.6%` acc) |
-| **`#42` `T=3` LoopCD** | `80` layers | `350` | **`omega=0.15`** | **`52.7 tok/s`** sampled coding (`66.6%` acc) |
-| **`#43` `T=4` LoopCD** | `96` layers | `490` | **`omega=0.15`** | **`44.4 tok/s`** sampled coding (`55.5%` acc, **`98.9%` VRAM hit**) · **`47.5 tok/s`** greedy math (`77.9%` acc) |
-| **`#44` `T=4` LoopCD + Vision** | `96` layers + 27L ViT | `490` | **`omega=0.15`** | **`46.6 tok/s`** post-image sampled coding (`67.2%` acc, `98.5%` VRAM hit) · **`47.2 tok/s`** math · **`27.8 tok/s`** GPU Vision |
+| Profile | Effective Depth | Adapter / Drafter | `LoopCD` | Measured Speed (RTX 5090, 256K) |
+| :--- | :---: | :--- | :---: | :--- |
+| **`#33` Looped Qwen4 `T=3`** | **`72` layers** (`40L` base) | `sliderforthewin` `delta_rms_match` (`mixers=4/16`, `0` LoRA) + `Q8_0` `DFlash 2` | `omega=0.0` | **`419.4 tok/s`** greedy math (`79.2%` acc `183/231`, `3,428 MiB` free, **`+18.3 pp` LCB v6**) |
+| **`#35` Looped QFN Gyro-S v3 `T=2`** | **`64` layers** | `sliderforthewin` `T=2` (`210` hooks, tiled vheads) + **`xupremix` `DFlash2-v3-Universal`** | `omega=0.0` | **`146.8 tok/s`** greedy math (`74.9%` acc `176/235`, `100%` hit, **`+27.1%`** vs base drafter, **`2.22×`** vs `IQ3_S` `T=2`) |
+| `IQ3_S` `T=2` / `T=3` / `T=4` (Hist.) | `64` / `80` / `96` layers | `210` / `350` / `490` LoRA hooks + base `DFlash 2` (`K=6`) | `0.0` / `0.15` / `0.15` | `66.2` (`T=2`) · `52.7` (`T=3`) · `48.6` code / `51.7` math (`T=4` 96L, `99.1%` hit) |
 
 ### Key Implementation Rules for Looped Overlays
-1. **Separate Per-Pass Recurrent & Conv States:** Never alias recurrent GDN / `ShortConv4` states across loop passes (`g_state_pass[0..2]`). Sharing weights across passes works; sharing recurrent state across passes corrupts hidden representations.
-2. **Zero-Copy Bank Pointer Swaps (`inkling`):** Across the `3×` core loop, rotate activation/message-bank device pointers with `std::swap` instead of issuing `24` per-step device-to-device `cudaMemcpyAsync` calls.
-3. **Use `--spec 6` (not `8`) on `IQ3_S` Looped Models:** Wider `K=8` speculative verification regressed `-7.2%` on `IQ3_S` MoEs; `TC DFlash 2` at `K=6` hits the throughput sweet spot.
+1. **MANDATORY `delta_rms_match` on Looped Qwen4 `T=3` (`#33–#34`):** Preserve per-stream `delta_rms_match` / `rms_match` calibration across `HCWorkspaceEntry` and `HCCrossPassMixer` on passes `p=1..T-1`; omitting it breaks hidden-state norm matching and degrades accuracy.
+2. **CRITICAL GDN Value-Head LoRA Permutation Fix (`alesha-pro/Strata PR #4`):** In tiled GDN layouts (`native_gdn.cu`), apply LoRA hooks using the tiled value-head permutation — without this fix, `46` of `48` GDN value heads receive wrong LoRA weights (`3.3e-2` error > entire `3.2e-2` adapter delta → drops to `3.1e-15` after fixing).
+3. **Pair Looped Checkpoints With Loop-Aware Drafters (`xupremix` `DFlash2-v3-Universal`):** Standard base drafters lose alignment after extra core passes; pairing `#35` with `xupremix`'s loop-trained universal drafter yielded **`+27.1%`** speed over the base drafter (`146.8 tok/s` at `74.9%` acceptance).
+4. **Separate Per-Pass Recurrent & Conv States:** Never alias recurrent GDN / `ShortConv4` / QSA states across loop passes (`g_state_pass[0..2]`). Sharing weights across passes works; sharing recurrent state corrupts hidden representations.
+5. **Zero-Copy Bank Pointer Swaps (`inkling`):** Across the `3×` core loop, rotate activation/message-bank device pointers with `std::swap` instead of issuing `24` per-step device-to-device `cudaMemcpyAsync` calls.
+6. **Keep `STRATA_GDN_TC` / `CONVL2` / `DMA_BATCH` OFF on Looped QFN (`#35`):** Live A/B regressed Looped decode/prefill; use `--spec 8` on Gyro-S `TQ1_0` (`#35`) and `--spec 6` on `IQ3_S` Looped checkpoints.
 
 ---
 

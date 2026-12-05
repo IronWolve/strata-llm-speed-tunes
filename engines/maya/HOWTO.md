@@ -20,7 +20,7 @@ cmake --build build-maya --target maya --parallel 12
 
 ## 2. Optimal Env Vars for Single RTX 5090 (32 GiB) + 1-Socket 9950X3D (64 GiB DDR5)
 
-### Shared Across `#33–#36` (`--kv-streaming off`)
+### Shared Across `#18–#21` (`--kv-streaming off`, Dec 5 `a25df6c`)
 ```text
 MAYA_GLM_RAM_HEADROOM_GB=2
 MAYA_GLM_PREFILL_CPU_GATE=0
@@ -38,10 +38,12 @@ MAYA_GLM_PREFILL_ATTN=mma64
 MAYA_GLM_PRESTAGE_PROP=1
 MAYA_GLM_HC_FUSE=1
 MAYA_GLM_SLOT_KEEP=1                # Keeps all 4 conversation slots alive across restarts
+MAYA_GLM_REPLY_REUSE=1              # PR #1526: preserves multi-turn prefix reuse across whitespace changes
+MAYA_GLM_FETCH_EARLY=1              # Bitwise-exact early fetch on 1-tok profiles (#18-#20)
 ```
-*(Note: `MAYA_GLM_PROMPT_CACHE_DIR` / `SECOND_SIGHT` only apply to `GlmDsa` 744B and are inert on `Glm5Next` `Maya-S24`.)*
+*(Requires `#1545` cooperative-launch fix in `glm_fast.cu` before enabling `MAYA_GLM_WIN_KDA_FUSED=1` / DFlash2 on `#21`! Note: `MAYA_GLM_PROMPT_CACHE_DIR` / `SECOND_SIGHT` only apply to `GlmDsa` 744B and are inert on `Glm5Next`.)*
 
-### `#36` `DFlash 2` `v3` Fused Graphs (`44.7–48.9` med / `49.5 tok/s` peak C++20 coding)
+### `#21` `DFlash 2` `v3` Fused Graphs (`44.7–48.9` med / `49.5` pk `S24` · `35.0` math `Maya-M`)
 ```text
 MAYA_GLM_DFLASH_FUSED=1
 MAYA_GLM_DFLASH_GRAPH=1

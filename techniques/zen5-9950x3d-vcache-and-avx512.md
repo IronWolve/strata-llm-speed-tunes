@@ -23,6 +23,8 @@ Without explicit topology pinning, the Windows scheduler migrates MoE worker thr
 See concrete implementations in:
 - [`engines/hy4-flash/src/vcache_ccd_pinning.cpp`](../engines/hy4-flash/src/vcache_ccd_pinning.cpp)
 - [`engines/maya/HOWTO.md`](../engines/maya/HOWTO.md) (`MAYA_GLM_CPU_PIN=1`)
+- **Dec 5 Critical Windows Pinning Bugfix (`basalt 27dc0beb`, `cpu.cpp`):** Previously `--pool-affinity auto` in Basalt was a **silent no-op on Windows**, letting 15 DS41 worker threads thrash across both 9950X3D CCDs while computing 84 DDR5 CPU experts/layer. Implementing `SetThreadGroupAffinity` fixes CCD pinning natively on Windows.
+- **Dec 5 Inverted SIMD Guard Fix (`strata` `ngram.cpp:147` + `PR #7930`):** Fixed `#if defined(__AVX__) && !defined(__AVX2__)` that silently disabled AVX2/AVX-512 host PLE dequant on Zen 5, plus restored `PrefetchVirtualMemory` on unlocked `--ple-io ram`.
 
 ---
 

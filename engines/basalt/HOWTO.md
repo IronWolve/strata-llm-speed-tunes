@@ -15,9 +15,9 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 
 ## 2. Optimal Launch Commands (RTX 5090 32 GiB + 9950X3D 64 GiB DDR5 + NVMe)
 
-### A. DeepSeek-V4.1-Flash (`#37–#39`, ALWAYS cap `--max-running 1` on 32 GiB!)
+### A. DeepSeek-V4.1-Flash (`#22–#24`, ALWAYS cap `--max-running 1` on 32 GiB!)
 ```powershell
-basalt.exe serve <MODELS_DIR>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt `
+basalt.exe serve <MODELS_DIR>/DeepSeek-V4.1-Flash-1017-Uncensored-UD-IQ2_XXS.basalt `
   --host 127.0.0.1 --port 18185 `
   --gpu 0 `
   --max-running 1 `
@@ -36,10 +36,11 @@ basalt.exe serve <MODELS_DIR>/DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt `
   --route-prior 0.1 `
   --route-tail-skip 3
 ```
+*(Requires Dec 5 `27dc0beb` in `src/platform/cpu.cpp` so `--pool-affinity auto` actually pins the 15 threads on Windows 9950X3D instead of silently no-oping!)*
 
-### B. Inkling-2-Mini Cyber v2 `.basalt` (`#45` `256K` / `#46` `1M`, ALWAYS cap `--max-running 2`!)
+### B. Inkling-2-Mini Cyber v2 `.basalt` (`#25` `256K` / `#26` `1M`, ALWAYS cap `--max-running 2`!)
 ```powershell
-# 1M All-VRAM (#46: 446.8 tok/s math, 21.7K prefill, 11.7s load vs 58.9s uncapped)
+# 1M All-VRAM (#26: 446.8 tok/s math, 21.7K prefill, 11.7s load vs 58.9s uncapped)
 basalt.exe serve <MODELS_DIR>/Inkling-2-Mini-Cyber-v2.basalt `
   --host 127.0.0.1 --port 18185 `
   --gpu 0 `
@@ -50,9 +51,9 @@ basalt.exe serve <MODELS_DIR>/Inkling-2-Mini-Cyber-v2.basalt `
   --spec 8 `
   --suffix-draft 3
 ```
-*(Use `--max-context 262144 --kv fp8` for `#45` 256K `FP8`.)*
+*(Use `--max-context 262144 --kv fp8` for `#25` 256K `FP8`. Live `POST /settings {"reasoning_effort": "off"}` now cleanly maps to `none` without HTTP 400!)*
 
-- **Fast sweet spot (`#38`, `29–33` code / `50.6 tok/s` thinking):** `--route-prior 0.1 --route-tail-skip 3`
-- **Lighter skip (`#37`, `24–31 tok/s`):** `--route-prior 0.1 --route-tail-skip 5`
-- **100% Exact Lossless (`#39`, `13–20 tok/s`):** omit `--route-prior` and `--route-tail-skip`
+- **Fast sweet spot (`#23` IQ2 `35.7` math · `IQ1_M` `50.6 tok/s` thinking):** `--route-prior 0.1 --route-tail-skip 3`
+- **Lighter skip (`#22` Turbo):** `--route-prior 0.1 --route-tail-skip 5`
+- **100% Exact Lossless (`#24` Exact):** omit `--route-prior` and `--route-tail-skip`
 - **Mandatory on Windows:** Add Defender exclusions for `<MODELS_DIR>`, `<CACHE_DIR>`, and `basalt.exe` so `MsMpEng.exe` never intercepts `--ple-io direct` IOCP Engram reads.

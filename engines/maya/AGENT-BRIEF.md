@@ -30,7 +30,14 @@ for single RTX 5090 (32 GiB, sm_120a) + 1-socket Ryzen 9 9950X3D (64 GiB DDR5) +
      16 MiB cudaHostAlloc pinned staging buffer + MAYA_GLM_PROMPT_CACHE_SECOND_SIGHT=1.
    - Default MAYA_GLM_CKPT_EVERY=32768 and MAYA_GLM_PREFILL_MIN=96 (48 on Exact); accumulate
      S->ct_disk_ms around host landing-slot spins.
-4. Guardrails:
+4. Dec 5 Wave 1-3 Safety & Kernels (a25df6c):
+   - CRITICAL (PR #1545): Wrap hc3_rows_kernel/hc3_kernel/hc2_kernel in cudaLaunchCooperativeKernel
+     with barrier-free hc_kernel fallback to fix 100%-GPU spin-barrier deadlocks under DFlash2.
+   - Add Win11 pin-cap margin max(1.5 GB, 3%) + post-refusal cudaMalloc step-down (c19311d5),
+     single-pass 12-bit 4096-bin shared-histogram DSA top-k (tessera 0fa6f99), warp-ballot top-16
+     DFlash2 + dflash.logit_scale/transposed codebook compat, lift V100-only gate in glm_window.cu,
+     shared CUDA runtime, and opt-in MAYA_GLM_ROLE_STOP=1 (99285227) + MAYA_GLM_REPLY_REUSE=1 (#1526).
+5. Guardrails:
    - Verify cuobjdump LOCAL:0; NEVER port 117.7 KB dynamic smem moe_gate_up_kernel (sm_120a max
      is 99 KB), MAYA_GLM_DECODE_CHUNK=4096, or MAYA_GLM_RAM_RESIDENT=1 on 64 GB RAM.
    - NEVER call cudaStreamQuery(F->cs) from Maya's concurrent fast_service background thread on

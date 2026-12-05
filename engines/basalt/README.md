@@ -1,12 +1,12 @@
-# Basalt `v0.6.2+` (`DeepSeek-V4.1-Flash` `242.1 GiB` & `Inkling-2-Mini Cyber v2` `NVFP4` `256K` / `1M`)
+# Basalt `v0.6.2+` (`DeepSeek-V4.1-Flash` `#22–#24` & `Inkling-2-Mini Cyber v2` `NVFP4` `#25–#26`)
 
 **Target Models (`-DBASALT_MODELS="deepseek41;inkling2"`):**
-- **`DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt`** (`#37–#39`, `242.1 GiB` `BASALTMF` v2, 40L MLA + Compressor + 2L Indexer, `40 × 384` routed experts + 2L IOCP Engram + embedded `2.41 GiB` `DSpark` + dynamic BF16 ViT)
-- **`Inkling-2-Mini Cyber v2` `.basalt`** (`#45–#46`, `16.48 GiB` `NVFP4` + `Q8_0` all-GPU, `256K` `FP8` & **`1M` Hybrid `FP8` SWA + `NVFP4` Global** elastic VMM KV + embedded `DSpark` + `Suffix-3` + dynamic BF16 ViT)
+- **`DeepSeek-V4.1-Flash-1017` `.basalt`** (`#22–#24` Uncensored `UD-IQ2_XXS` & historical `242.1 GiB` `UD-IQ1_M` tuning series — 40L MLA + Compressor + 2L Indexer, `40 × 384` routed experts + 2L IOCP Engram + embedded `2.44 GiB` `DSpark` + dynamic `BF16` ViT)
+- **`Inkling-2-Mini Cyber v2` `.basalt`** (`#25–#26`, `16.48 GiB` `NVFP4` + `Q8_0` all-GPU, `256K` `FP8` & **`1M` Hybrid `FP8` SWA + `NVFP4` Global** elastic VMM KV + embedded `DSpark` + `Suffix-3` + dynamic `BF16` ViT)
 
-**Upstream Base:** `jesdga95/basalt` **`v0.6.2`** (`68f775b3`) + 10 PRs (`#584, #711, #822, #929, #970, #1040, #1082, #1125, #1146, #1175`) + **`InklingModel::take_room` free-VRAM fast path fix** + `TensorFold` `TF5` + Windows 11 `B1` fix  
+**Upstream Base:** `jesdga95/basalt` **`v0.6.2+`** (`68f775b3`) + 17+ PRs + **`InklingModel::take_room` fix** + Dec 4–5 Wave 1–3 (`#1469`, `27dc0beb`, `51303567`, `fc16f1da`, `#1356`, `6da1a103`, `cce2964d`, `#1432`, `#1455`, `ik_llama #3102` MMQ, `FreeToken #967` single-read `hc_mixes` + PDL, `wavecut` `redux.sync` router, `5cd8f99` / build `a25df6c`)  
 **Binaries:** `strata-basalt.exe` & `basalt-vision.exe`  
-**Spill Status:** `3,121` CUDA kernels, **`LOCAL:0`** (`0` register spills)
+**Spill Status:** **`LOCAL:0`** (`0` register spills)
 
 ---
 
@@ -14,11 +14,10 @@
 
 | Profile | Model / Mode | Measured Throughput | Key Telemetry |
 | :--- | :--- | :--- | :--- |
-| **`#46` Inkling Cyber v2 `1M`** (`--max-running 2`) | `16.5 GiB` `NVFP4` + `1M` Hybrid `FP8`/`NVFP4` KV | **`446.8 tok/s`** math (`+9.0%`) · **`442.5–445.0 tok/s`** C++20 coding (`+13.4%`) · **`20.89–21.66K tok/s`** cold prefill (**`+51%` via `take_room` fix**, `581.7 tok/s` post-pf decode) · **`283.6–300.4 tok/s`** Vision | **`9–11.7 s` load** (`5.0–5.5×` faster vs `58.9 s` 64-slot default), `99.93%` Turn-2 cache (`7 ms`), `0` evictions |
-| **`#45` Inkling Cyber v2 `256K`** (`--max-running 2`) | `16.5 GiB` `NVFP4` + `256K` `FP8` KV | **`468.5 tok/s`** high-effort math *(new high! **`+6.0%`** vs P4 via `A02` 32× sampler fix)* · **`415.7–433.8 tok/s`** coding · **`21.72–22.14K tok/s`** 9.9K prefill (`573.6–620.7 tok/s` post-pf decode) · **`256–300 tok/s`** Vision | **`8 s` load**, `99.93%` Turn-2 cache (`7 ms`), `100%` GPU hit |
-| **`#38` DeepSeek-V4.1 Fast** (`--max-running 1`) | `242.1 GiB` `UD-IQ1_M` (`--route-prior 0.1 --route-tail-skip 3`) | **`50.6 tok/s`** `T=1.0` thinking *(new high! **`+17.4%`** vs P5 `43.1`, **`+46%`** vs P4, **`+130%`** vs `22.0` pre-tune!)* · **`28.9–33.2 tok/s`** coding (**`2.24 s` TTFT** vs `4.8 s` P4) · **`492.5`** (`+6.1%` `B04`) 5.2K / **`632.4 tok/s`** 11.7K prefill (`#1190`) | `+1,415 MiB` VRAM vs 8-slot, **`99.7%`** Turn-2 cache (`#1178`, `2.6 s` TTFT), `79.4–86.1%` cache hit |
-| **`#37` DeepSeek-V4.1 Turbo** (`--max-running 1`) | `242.1 GiB` `UD-IQ1_M` (`--route-tail-skip 5`) | **`24.0–31.4 tok/s`** coding (`92%` acc) · **`22.8–27.4 tok/s`** thinking · **`16.5 tok/s`** GPU vision | `3.4 s` TTFT, `0` idle ViT VRAM |
-| **`#39` DeepSeek-V4.1 Exact** (`--max-running 1`) | **`0` skipped experts (`100%` exact)** | **`20.3 tok/s`** `T=1.0` thinking · **`13.0–14.1 tok/s`** C++20 coding (`81%` acc) | Unmodified exact top-6 routing |
+| **`#26` Inkling Cyber v2 `1M`** (`--max-running 2`) | `16.5 GiB` `NVFP4` + `1M` Hybrid `FP8`/`NVFP4` KV | **`446.8 tok/s`** math (`+9.0%`) · **`442.5–445.0 tok/s`** C++20 coding (`+13.4%`) · **`20.89–21.66K tok/s`** cold prefill (**`+51%` via `take_room`**, `581.7` post-pf decode) · **`283.6–300.4 tok/s`** Vision | **`9–11.7 s` load** (`5.0–5.5×` faster vs `58.9 s`), `99.93%` Turn-2 cache (`7 ms`), `0` evictions |
+| **`#25` Inkling Cyber v2 `256K`** (`--max-running 2`) | `16.5 GiB` `NVFP4` + `256K` `FP8` KV | **`468.5 tok/s`** high-effort math (`+6.0%` vs P4 via `A02`; **`454.2 tok/s`** Dec 5 smoke) · **`415.7–433.8 tok/s`** coding · **`21.72–22.14K tok/s`** 9.9K prefill | **`8 s` load**, `13,691 MiB` free, `100%` GPU hit, live `reasoning_effort: "off"` → `none` verified |
+| **`DS-V4.1` `UD-IQ1_M` 242G Fast** (`--max-running 1`) | `242.1 GiB` (`--route-prior 0.1 --route-tail-skip 3`) | **`50.6 tok/s`** `T=1.0` thinking (**`2.30×` / `+130%`** vs `22.0` pre-tune!) · **`28.9–33.2 tok/s`** coding (`2.24 s` TTFT) · **`632.4 tok/s`** 11.7K prefill | `+1,415 MiB` VRAM vs 8-slot, `99.7%` Turn-2 cache (`#1178`), `79.4–86.1%` cache hit |
+| **`#22–#24` `DS-V4.1` Uncensored `UD-IQ2_XXS`** (Dec 4–5) | `MACaQ-R` + Engram + ViT (`Fast` `#23` / `Turbo` `#22` / `Exact` `#24`) | **`35.7 tok/s`** math / **`21.3 tok/s`** Vision (`#23` Fast) · **`22.9–25.2 tok/s`** math (`#22` Turbo; `10.5` cold smoke `84.6%` DSpark acc) · `20.3` exact (`IQ1_M`) | Dec 5 Wave 3: **Win 9950X3D CCD pinning**, `-1.25 GiB` scratch aliasing, direct RAM-tier NVMe reads, lossless `drawn_drafts`, `2.09×` TC indexer, `ik_llama #3102` MMQ |
 
 <img src="../../charts/phase4-gains.png" alt="Phase 4 Cross-Engine & Basalt v0.6.2+ Measured Speedups" width="820" />
 
@@ -38,7 +37,13 @@
    - **10 merged Phase 4 PRs:** `#711` (overlapped Win32 `pread` + TLS event, `61 µs -> 3–5 µs`), `#584` (`SetThreadGroupAffinity` L3-ordered pinning, `+20–27%`), `#822` (WDDM NVML discrete free-VRAM fallback), `#929` (all-VRAM `kResidentRow = 0.14` prior with safe `off_card_share = 1.0` default), `#970` (register-cached prompt router rows `kXregTok=4`), `#1040` (`ExpertTier` RAM-guard view + WDDM stream flushes), `#1082` (raw image SHA-256 cache before PIL normalize + `compress_level=1`), `#1125` (MSVC AVX-512 `NVFP4` `__mmask64`), `#1146` (single-pass `mhc_plain`), and `#1175` (`inkling2` SWA ring `visit_row_bytes(true)` fix for `--kv nvfp4`).
 4. **Phase 5 & Post-Audit Speedups (`#1100`, `#1148`, `#1178`, `#1190`, `A02`, `B04`, `B09`, `C05`):**
    - **Phase 5 PRs:** `#1100` (MMQ), `#1148` (32× smaller grammar bitmask), `#1178` (multi-turn cache fix: **`99.7%`** Turn-2 hit on `#38` and **`99.93%`** `7 ms` on `#45/#46`), `#1190` (`>8K` multi-chunk Engram prefill: `632.4 tok/s` 11.7K on `#38`), and Win11 EcoQoS opt-out.
-   - **Audit fixes (`A01–A03`, `B04`, `B09`, `C05`):** Fixed `sampler.cu` 32× redundant FP64 `exp()` (`++i → i += 32`, pushing `#45` high-effort math to **`468.5 tok/s`**, `+6.0%` vs P4), batched DeepSeek-V4.1 `embedding_rows` prefill (`B04`, **`+6.1%`** 5.2K prefill & **`+30.1%`** post-pf decode, `-2.14 s` wall; **`50.6 tok/s`** thinking on `#38`!), hoisted `pooled_kv` stream sync out of per-array loops (`B09`), and stopped `conversation_cache::drain()` from wiping the entire parked tier on async disk spill (`C05`).
+   - **Audit fixes (`A01–A03`, `B04`, `B09`, `C05`):** Fixed `sampler.cu` 32× redundant FP64 `exp()` (`++i → i += 32`, pushing `#25` high-effort math to **`468.5 tok/s`**, `+6.0%` vs P4), batched DeepSeek-V4.1 `embedding_rows` prefill (`B04`, **`+6.1%`** 5.2K prefill & **`+30.1%`** post-pf decode; **`50.6 tok/s`** thinking!), hoisted `pooled_kv` stream sync out of per-array loops (`B09`), and stopped `conversation_cache::drain()` from wiping the parked tier on async disk spill (`C05`).
+5. **Dec 5 Wave 1–3 Blackwell, Win11 & 9950X3D Package (`a25df6c`):**
+   - **Windows 9950X3D Thread Pinning Fix (`27dc0beb`, `cpu.cpp`):** Fixed `--pool-affinity auto` previously acting as a silent no-op on Windows (`SetThreadGroupAffinity`), stopping 15 worker threads from thrashing across both 9950X3D CCDs on DS41's 84 DDR5 CPU experts.
+   - **WDDM & Memory Safety (`#1469`, `pin-vmmretry`, `51303567`, `a72a49ec`, `3a47ccc3`, `d3a06b4c`):** Unconditional NVML `nvml_free` on paged WDDM drivers, 20× `cuMemSetAccess` retry on transient `CUDA_ERROR_NOT_READY`, DS41 `kv_valid_`/slot-0 restore fix, Inkling2 `routed_ids_` spill-slot indexing + `grid.y=65535` 1M split, and shared CUDA runtime.
+   - **DS41 VRAM, NVMe & Speculative Boosts (`fc16f1da`, `#1356`, `6da1a103`, `cce2964d`, `#1432`, `#1455`):** **`-1.25 GiB`** disjoint prefill scratch aliasing (`19*n → 11*n`), direct RAM-tier NVMe reads (`+4.2–6%`), 1-GPU inter-layer `pump()`, lock-free/spin PLE IOCP reader, **lossless `drawn_drafts` DSpark sampling** (`+4.85%` tok/s, `+4.62 pp` acc at `T=1.0`, `84.6%` smoke acc), and **`2.09×` faster SM120a TC decode indexer**.
+   - **Blackwell Kernel Harvest:** `ik_llama.cpp #3102` CUDA MoE MMQ (`opt_rows`, empty-CTA skip, parallel stream-K), `FreeToken #967` single-read `x` `hc_mixes` + SM120 PDL on `mhc.cu`/`row_norm.cu`, and `wavecut` `redux.sync` router (kills FP64).
+   - **Cache, Grammar & Serve:** Fixed `--max-running 1` parked-cache eviction (`e8e7e858..0b319831`), `30 s` low-RAM stall (`5d157a96`), nested JSON unordered keys infinite loop (`d031a19d`), dangling `$ref` (`04b9840e`), `#1465`/`#1474`/code-fence/tool-call recovery, and live `POST /settings {"reasoning_effort": "off"}` → `none`.
 
 ---
 

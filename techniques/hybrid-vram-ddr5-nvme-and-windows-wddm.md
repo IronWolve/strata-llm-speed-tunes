@@ -40,11 +40,15 @@ Running `63 GB`–`242 GiB` MoE models at `30–74 tok/s` on a single **32 GiB R
   2. Trim unlocked mapped view pages back to the Standby List via `SetProcessWorkingSetSizeEx(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1, 0)` (leaves `VirtualLock` and CUDA Host-VMM pinned expert tiers untouched).
 - **Impact:** Unlocked `+8.4 GiB` (`75 -> 103` experts/layer) of DDR5 tier capacity and eliminated false `30 s` `RAM low` stalls and Turn-2 `RAM critical` aborts.
 
-### Fix B — NVML `MemV2` Physical Free VRAM Accounting (`q35`, `basalt`)
-- **Root Cause:** Under Windows 11 WDDM, `cudaMemGetInfo` reports a virtualized per-process budget without subtracting desktop D3D VRAM (`dwm.exe`, browsers) or ~550 MiB of WDDM driver-reserved memory. Exceeding physical free VRAM silently triggers WDDM system-RAM demotion (`110 tok/s -> 8 tok/s`!).
-- **Fix:** Query `nvmlDeviceGetMemoryInfo_v2` (matching by PCI bus ID) to obtain true physical free VRAM, enforce an `800–1,450 MiB` WDDM safety floor, and auto-interleave overflow layers into double-buffered async PCIe 5.0 DMA (`--dense-ram-mode dma`, `2.35×–2.68×` faster than UVA).
+### Fix B — NVML `MemV2` Physical Free VRAM Accounting, Unconditional WDDM `nvml_free` & `cuMemSetAccess` Retry (`q35`, `basalt`, `strata`, `q4-lite`)
+- **Root Cause:** Under Windows 11 WDDM, `cudaMemGetInfo` reports a virtualized per-process budget (which can over-report into shared system RAM when paged, OR under-report discrete free VRAM), and `cuMemSetAccess` transiently returns `CUDA_ERROR_NOT_READY` (err 600) near 32 GiB VRAM. Exceeding physical free VRAM silently triggers WDDM system-RAM demotion (`110 tok/s -> 8 tok/s`!).
+- **Fix:**
+  1. Query `nvmlDeviceGetMemoryInfo_v2` (matching by PCI bus ID) and **use `nvml_free` unconditionally on paged WDDM drivers** (`basalt PR #1469`, avoiding the backwards `nvml_free > *free_bytes` guard that allowed oversubscription).
+  2. Enforce an `800–1,450 MiB` WDDM safety floor (and `max(1.5 GB, 3%)` pin-cap margin + post-refusal `cudaMalloc` liveness step-down in `maya c19311d5`).
+  3. Wrap `cuMemSetAccess` in a **20× retry loop** (`1 ms × 10`, `10 ms × 10`; `unslothai/llama.cpp origin/pin-vmmretry`) across `strata`, `strata-q4-lite`, and `strata-basalt`.
+  4. **Dec 5 DS41 & Streamed KV Upgrades (`a25df6c`):** Alias disjoint DS41 prefill scratch (`19*n → 11*n`, **`-1.25 GiB`** VRAM, `basalt fc16f1da`), enable direct RAM-tier NVMe reads (`basalt PR #1356`, `+4.2–6%`), 1-GPU inter-layer `pump()` (`6da1a103`), lock-free PLE IOCP submit + `2 ms` `SpinWait` collect (`cce2964d`), `STRATA_KV_PREFETCH=1` + SM-scaled `4*sm_count` `kv_stream.cu` UVA copy (`BasinKV 1c80405`), and Windows `PrefetchVirtualMemory` zero-copy GGUF experts (`strata PR #8076`).
 
-### Fix C — Overlapped Win32 I/O & Persistent Page Buffers (`hy4`, `maya`, `basalt`)
+### Fix C — Overlapped Win32 I/O & Persistent Page Buffers (`hy4`, `maya`, `basalt`, `q4-lite`)
 - Replace per-read `CreateFileW` + `CloseHandle` and `VirtualAlloc(64 MiB)` + `VirtualFree` storms with a **`thread_local` cached overlapped `HANDLE`** (`FILE_FLAG_OVERLAPPED | FILE_FLAG_RANDOM_ACCESS`) + **`thread_local` RAII `OVERLAPPED` event** (never double-`CloseHandle`!) + persistent 4096-aligned page buffers (`61 µs -> 3–5 µs`).
 - Overlap NVMe chunk reads (`workers`) concurrently with AVX-512 CPU expert compute (`cpu_pool`) -> `max(disk, CPU)` instead of `disk + CPU`.
 
@@ -57,5 +61,5 @@ Running `63 GB`–`242 GiB` MoE models at `30–74 tok/s` on a single **32 GiB R
 - **Windows Defender (`WdFilter.sys`):** Exclude model/pack/cache directories and engine executables so real-time AV scanning never intercepts 4 KiB overlapped IOCP Engram/expert reads:
   ```powershell
   Add-MpPreference -ExclusionPath "<MODELS_DIR>", "<WORK_DIR>", "<CACHE_DIR>"
-  Add-MpPreference -ExclusionProcess "strata.exe", "strata-inkling.exe", "strata-hy4.exe", "strata-maya.exe", "strata-basalt.exe"
+  Add-MpPreference -ExclusionProcess "strata.exe", "strata-q4-lite.exe", "strata-inkling.exe", "strata-hy4.exe", "maya-hy4f.exe", "strata-maya.exe", "strata-basalt.exe"
   ```

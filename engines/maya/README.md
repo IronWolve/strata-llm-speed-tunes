@@ -1,9 +1,12 @@
-# Project Maya (`GLM-5.3-Flash Maya-S24`, 321B-A18B `94.7 GB` 3-Tier)
+# Project Maya (`GLM-5.3-Flash` `Maya-S24` & Abliterated `Maya-M`, 321B-A18B 3-Tier)
 
-**Target Model:** `GLM-5.3-Flash Maya-S24` (`94.7 GB` `Q4_K` trunk + `IQ2_XXS_S`/`IQ3_XXS` `42 × 288` routed experts, 34 KDA recurrent + 11 NoPE-MLA sparse layers, `DFlash 2 Q4_K_M` `665 MB` drafter, `mmproj-F16` `1.14 GB` Vision)  
-**Upstream Base:** `project-maya` `v1.1.86` + `glm53-dflash-opt-v2` (`c3cd5983`, patches `0001..0039`) + commits `#1016, #1018, #1147, #1226, #1412` + `llama.cpp` ggml `3cf03257f219afbe7334045ff7c6a06ac68c627d` + `TensorFold` `TF4`  
+**Target Models:**
+- **`GLM-5.3-Flash Abliterated Maya-M`** (`#18–#21`, `Q4_K` trunk + `IQ2_S` `42 × 288` routed experts + `45L × 3-dir` runtime refusal vector `STRATA_GLM_ABLATE`, `DFlash 2 Q4_K_M`, `mmproj-F16` Vision)
+- **`GLM-5.3-Flash Maya-S24`** (`94.7 GB` `Q4_K` trunk + `IQ2_XXS_S`/`IQ3_XXS`, historical A/B tuning series `7.5 → 49.5 tok/s` peak)
+
+**Upstream Base:** `project-maya` `v1.1.86+` + `glm53-dflash-opt-v2/v3` + Dec 4–5 Wave 1–3 (`#1545` coop-launch deadlock fix, `c19311d5` Win11 pin-cap margin, `99285227` role-stop, `kindlingai-tessera 0fa6f99` 12-bit DSA top-k, `wavecut cf79f18` warp-ballot DFlash2, `5cd8f99` / build `a25df6c`)  
 **Binaries:** `strata-maya.exe` & `strata-maya-vision.exe`  
-**Spill Status:** `3,426` CUDA kernels, **`LOCAL:0`** (`0` register spills)
+**Spill Status:** **`LOCAL:0`** (`0` register spills)
 
 ---
 
@@ -11,10 +14,11 @@
 
 | Profile | Mode | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- | :--- |
-| **`#36` `DFlash 2` (`v3` + 16C `WIN_CPU_MERGE` + `MAY07`)** | Turbo + 3-seg `DFlash 2` | **`44.7–48.9 tok/s`** med / **`49.5 tok/s`** peak warmed C++20 coding (**`6.60×`** vs pre-V01; `40.5` cold single-shot) · **`41.6–42.2 tok/s`** `T=1.0` thinking (**`96.5%` acc**) · **`47.2 tok/s`** Short24 (**`+25.2%`** `MAY07`) · **`1,939 tok/s`** 10.7K prefill (`+6.1%`, `49.8–52.6` post-pf decode) | `1.2 s` TTFT, `0.151 ms/exp` 16C physical pool, `#1366` `+370` RAM slots, `MAYA_GLM_SLOT_KEEP=1` |
-| **`#33` 1-Tok KDA+DSA-FFN Graphs** | Turbo (`SPLIT_SHARED` + `MV_BF16_W1`) | **`39.8–40.4 tok/s`** C++20 coding · **`38.0 tok/s`** `T=1.0` thinking | `83.1%` VRAM hit, `1.3 s` TTFT, `0` verify clashes |
-| **`#34` Exact Lossless** | `0` skipped experts (`100%` exact) | **`11.9–12.9 tok/s`** (`13.3` peak) | `76%` pinned (`VRAM + DDR5 = 64.2–64.8 GB`), `0.115 ms/exp` Zen 5 AVX-512 |
-| **`#35` Multimodal Vision** | `VLEND` / `VRECLAIM` GPU ViT | **`38+ tok/s`** text · **`22.7 tok/s`** GPU vision | `0` idle ViT VRAM (`--prefill 16384` shrinks borrowed expert tail) |
+| **`Maya-S24` `DFlash 2` (`v3` + 16C `WIN_CPU_MERGE` + `MAY07`)** | Turbo + 3-seg `DFlash 2` | **`44.7–48.9 tok/s`** med / **`49.5 tok/s`** peak warmed C++20 coding (**`6.60×`** vs `7.5` pre-V01!) · **`41.6–42.2 tok/s`** `T=1.0` think (`96.5%` acc) · **`47.2 tok/s`** Short24 (`+25.2%`) · **`1,939 tok/s`** 10.7K prefill (`+6.1%`) | `1.2 s` TTFT, `0.151 ms/exp` 16C physical pool, `#1366` `+370` RAM slots, `MAYA_GLM_SLOT_KEEP=1` |
+| **`#21` Abliterated `Maya-M` `DFlash 2` (Dec 5 `a25df6c`)** | `IQ2_S` + 45L ablate + **`#1545` fix** | **`35.0 tok/s`** math (`97.0%` acc) · **`33.0 tok/s`** coding (`90.3%` acc) · **`33.54 tok/s`** Dec 5 smoke (`92.2%` acc) | `#1545` cooperative-launch deadlock fix + 12-bit DSA top-k + warp-ballot DFlash2 + `40.95 GiB` pinned DDR5 |
+| **`#18` Abliterated `Maya-M` Turbo** (`S24` hist.) | 1-Tok KDA+DSA-FFN Graphs | **`29.4` math / `27.2` code** (`Maya-M` `IQ2_S`) · **`39.8–40.4 tok/s`** (`S24` coding) | `MAYA_GLM_FETCH_EARLY=1`, `SPLIT_SHARED=1`, `MV_BF16_W1=1`, `0` verify clashes |
+| **`#19` Exact Lossless** (`S24` hist.) | `0` skipped experts (`100%` exact) | **`11.9–12.9 tok/s`** (`13.3` peak, `S24`) | `76%` pinned (`VRAM + DDR5 = 64.2–64.8 GB`), `0.115 ms/exp` Zen 5 AVX-512 |
+| **`#20` Multimodal Vision** (`S24` hist.) | `VLEND` / `VRECLAIM` GPU ViT | **`22.7 tok/s`** GPU vision (`38+` text `S24`) | `0` idle ViT VRAM (`--prefill 16384` shrinks borrowed expert tail) |
 
 <img src="../../charts/maya-1socket-ab.png" alt="Maya #36 DFlash2 1-Socket 9950X3D and AVX-512 A/B Receipts" width="820" />
 
@@ -39,9 +43,13 @@
    - **`TF4` (`Second-Sight` + `16 MiB` pinned H2D restore):** `0` cold SSD write stalls + `3×–5×` faster repeated-prefix NVMe restore.
    - **`V17`/`V18`:** `seq_cst` worker wakeup, Windows CCD0 affinity (`MAYA_GLM_CPU_PIN=1`), `8000 µs` spin, and overlapped NVMe reads + CPU expert compute.
 
-5. **Phase 4–5 `v3` & Audit Ports (`2026-12-02`):**
-   - Ported **`B1` (`MmSystemCacheWs` `SystemFileCacheInformation=21`)**, **`Basalt PR #584` (`SetThreadGroupAffinity`)**, **`TF5` consensus `SuffixDrafter`**, **`Basalt PR #929`**, and **`Basalt PR #1082`** (`176/176` server tests pass).
-   - **Phase 5 `v3` + `MAY07`:** Enabled `MV12_OPT`, `KDA_CONV_V4`, `MAYA_GLM_PREFILL_ATTN=mma64`, `MAYA_GLM_PRESTAGE_PROP=1`, `MAYA_GLM_HC_FUSE=1`, `#1337` 1-pass DSA, `#1366` DXGI pin cap (`+370` DDR5 slots), `MAYA_GLM_SLOT_KEEP=1` (persists all 4 slots across restarts), isolated `/arch:AVX512` EXL3 CPU TU (`M12`), and **`MAY07` short-gen window clamp** (`max_new - produced - 1`, **`+25.2%`** on Short24: `37.7 → 47.2 tok/s`) — pushing `#36` to **`44.7–48.9` med / `49.5` peak tok/s** warmed coding and **`1,939 tok/s`** cold 10.7K prefill (`+6.1%`, `49.8–52.6` post-pf decode)!
+5. **Phase 4–5 `v3` & Dec 4–5 Wave 1–3 (`a25df6c`):**
+   - Ported **`B1` (`MmSystemCacheWs`)**, **`Basalt PR #584` (`SetThreadGroupAffinity`)**, **`TF5`**, **`Basalt PR #929`**, **`Basalt PR #1082`**, `MV12_OPT`, `KDA_CONV_V4`, `MAYA_GLM_PREFILL_ATTN=mma64`, `#1337` 1-pass DSA, `#1366` DXGI pin cap (`+370` DDR5 slots), `MAYA_GLM_SLOT_KEEP=1`, isolated `/arch:AVX512` EXL3 CPU TU (`M12`), and `MAY07` short-gen window clamp (`+25.2%` Short24).
+   - **Dec 4–5 Critical Stability & Kernel Upgrades:**
+     - **P0 Deadlock Fix (`project-maya PR #1545`):** Wrapped `hc3_rows_kernel`/`hc3_kernel`/`hc2_kernel` in `cudaLaunchCooperativeKernel` + barrier-free `hc_kernel` fallback, fixing 100%-GPU spin-barrier deadlocks when co-scheduled during DFlash2 (`#21`).
+     - **Win11 Pin-Cap Margin (`c19311d5`):** Added `max(1.5 GB, 3%)` WDDM safety margin + post-refusal `cudaMalloc` liveness step-down against GPU context wedges on 64 GiB DDR5.
+     - **Single-Pass 12-Bit Shared-Histogram DSA Top-K (`kindlingai-tessera 0fa6f99`) + Warp-Ballot Top-16 DFlash2 (`wavecut cf79f18`) + `dflash.logit_scale` / transposed codebook compat (`RustingStrata d676b1fbf`) + lifted V100-only `major==7 && minor==0` gate in `glm_window.cu` + `#1417/#1565/#1547` + shared CUDA runtime.**
+     - **Serve:** `MAYA_GLM_REPLY_REUSE=1` (`#1526`), `99285227` opt-in role-stop, `2eeaf2e6` / `#1529`, graceful `QUIT` reload (`bc3b273d`), stray `<tool_call>` rescan, and UTF-16 surrogate/CRLF sanitization (`7035440f`).
 
 ---
 

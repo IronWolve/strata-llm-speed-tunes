@@ -1,29 +1,29 @@
 {
   "_doc": [
-    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21 / engine 0.1.67).",
-    "Effort is selected per-request by the client (default on load: high for Inkling, medium for Signal-2 QFN).",
+    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21+ / engine 0.1.67+).",
+    "Effort is selected per-request by the client (default on load: high for Qwen4/Inkling/GLM/DS41, medium for Gyro-S v3 QFN).",
     "1-7: Inkling-2-Mini SQ-20 (run\\strata-inkling.exe) - 256K, 512K, 1M, options, Unbound v2.1.",
-    "8-14: Signal-2-Flash-Next Gyro-S 256K QFN (run\\strata.exe, engine=qfn) - DFlash2/MTP, INT8/K8V4/FP16/Q4_0 KV.",
-    "15-19: Signal-2-Flash-Next Gyro-S 256K + GPU Vision (run\\strata.exe + strata-vision.exe).",
-    "20-23: Qwen3.8-27B Dense 256K (run\\strata.exe, engine=q35) - Turbo-Brilliance & Whitehat, MTP-4, all-GPU & 2G RAM async DMA.",
-    "24-27: Flash-Next ISTA GSQ-RCO IQ3_S and Swift Heretic IQ3_S-85G, 256K text and vision.",
-    "28-29: Hy4-Flash SQ-64, 128K text and vision with its built-in DFly2.",
-    "30-32: DaisyRose-27B Q6_K 256K, text baseline, embedded MTP, and MTP with vision.",
-    "33-36: GLM-5.3-Flash Maya-S24 128K (run\\strata-maya.exe, 321B-A18B MoE) - Single-GPU Turbo, Exact Lossless, GPU Vision (VLEND/VRECLAIM), and DFlash2.",
-    "37-39: DeepSeek-V4.1-Flash-1017 UD-IQ1_M 128K Vision (run\\strata-basalt.exe, .basalt) - Single-GPU Turbo, Fast, and Exact Lossless with DSpark + Suffix + Engram.",
-    "40-44: Looped Qwen3.8-Flash-Next Abliterated IQ3_S 256K (run\\strata.exe, engine=qfn) - T=2 text, T=2 vision, T=3 LoopCD, T=4 LoopCD, and T=4 LoopCD vision.",
-    "45-46: Inkling-2-Mini-Cyber-v2 NVFP4 Vision (run\\strata-basalt.exe, .basalt) - 256K FP8 KV and 1M NVFP4 KV all-GPU with embedded DSpark + dynamic BF16 ViT."
+    "8-9: Qwen3.8-Flash-Next Gyro-S v3 256K QFN (run\\strata.exe, engine=qfn) - DFlash2 Tuned text & GPU Vision.",
+    "10-13: Qwen3.8-27B Dense 256K (run\\strata.exe, engine=q35) - Turbo-Brilliance & Whitehat, MTP-4, all-GPU & RAM async DMA.",
+    "14-15: Flash-Next Swift Heretic IQ3_S-85G 256K text & vision (run\\strata.exe).",
+    "16-17: Hy4-Flash Uncensored IQ2_XXS 256K text & vision (run\\maya-hy4f.exe) - embedded Q3_K MTP.",
+    "18-21: GLM-5.3-Flash Abliterated Maya-M 128K (run\\strata-maya.exe, 321B-A18B MoE) - Turbo, Exact, Vision, DFlash2.",
+    "22-24: DeepSeek-V4.1-Flash-1017 Uncensored UD-IQ2_XXS 128K (run\\strata-basalt.exe) - DSpark + Suffix + Engram.",
+    "25-26: Inkling-2-Mini-Cyber-v2 NVFP4 Vision (run\\strata-basalt.exe) - 256K FP8 KV & 1M NVFP4 KV.",
+    "27-32: Qwen4-35B-A3B NVFP4 (run\\strata-q4-lite.exe) - All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 + rotated INT8 KV (256K/512K/1M, text & Vision).",
+    "33-34: Looped Qwen4-35B-A3B NVFP4 T=3 256K (run\\strata-q4-lite.exe) - sliderforthewin delta_rms_match (72 eff. L) + DFlash2, text & Vision.",
+    "35: Looped Qwen3.8-Flash-Next Gyro-S v3 T=2 256K (run\\strata.exe) - sliderforthewin adapter (64 eff. L) + xupremix Looped-T2 DFlash2-v3."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
-  "engine_sha256": "c1e776a9dd0b157f53368de30ecccd0613027f668fc74c371400bb5d6c9a71f5",
-  "strata_engine_sha256": "c9ecc5047b86a9d3cd1e921fded32bda7edd67cf72173fbd0c9c6c8e0e186f8f",
-  "hy4_engine_sha256": "52d46bec1b8d81a6fcb1d07aae3803bfd23fcb9358660a342932a9d7c393773f",
-  "maya_engine_sha256": "9c25b6f16b5971f2af4610fb966d21127d1c5a0015ca3e2c5f8132ec04eb3186",
-  "maya_vision_sha256": "a00ee893df02558199fabf3711864616e92424f55032d5f3e3ccf0615f387e5d",
-  "basalt_engine_sha256": "fc14a67923f846d9d22c189cc805142af973f818750d3f3f4e2ca7676e048b6d",
-  "basalt_vision_sha256": "61868ebd446d1be22c002b5486e196219c854a137a0ce95db3f9a88f2951664e",
+  "engine_sha256": "f64155a3e3d31eb34669a275f5303a638c1363d04bffdaa8ff04c53c37160833",
+  "strata_engine_sha256": "80293ed4f1544671538002c7ee50812c1cda49378bf1835cb382f8c8e672053c",
+  "hy4_engine_sha256": "075da917cca987ce7e0bb947dc41ca16fa77dfcb54fe37a21e9fb3536d9782ce",
+  "maya_engine_sha256": "5c0300921ec92be922170ab941daf1c3b3fbb9f6a50fa00f0a30f75d06b3011c",
+  "maya_vision_sha256": "54b552a2da0d2b01a6d32601a31b3439c8914494879adf63502fcf62c997257d",
+  "basalt_engine_sha256": "989ef595b992d278c0704e3dedc6681ca483b05518f2e2285cbe6cfe38571cf0",
+  "basalt_vision_sha256": "7e8d5c748353f1ce7a638d5f5381ebb6822f596b6753ce26f23c210219c2ccea",
   "profiles": [
     {
       "id": 1,
@@ -359,17 +359,13 @@
     },
     {
       "id": 8,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K DFlash2 Tuned",
+      "family": "Qwen3.8 Gyro-S v3 256K",
+      "name": "Qwen3.8 Gyro-S v3 256K DFlash2 Tuned",
       "short_name": "DF2 tuned",
-      "alias": "qfn-signal2-256k-df2-tuned",
-      "measured": {
-        "date": "2026-11-29",
-        "perf": "196 tok/s median, 263 max (12 replies, 11-29)"
-      },
+      "alias": "qfn-gyro-s-v3-256k-df2-tuned",
       "recommended": true,
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
+      "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "model": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
       "ctx": 262144,
       "effort": "medium",
       "kv": "int8",
@@ -402,41 +398,52 @@
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_PREFILL_STREAM_MIN": "64",
+        "STRATA_DF_PLE": "1",
+        "STRATA_ROUTER_FAST": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
+        "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
         "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, full PLE checkpoint, Hadamard-folded TQ1_0 experts"
+        "relation": "Gyro-S v3 (2026-12-03, 141/152 Marshall), full PLE checkpoint, Hadamard-folded TQ1_0 experts",
+        "revision": "ca1b9e0c9a1552f43e3f6e6a02a0d9d501bb8a49"
       },
       "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
+        "type": "TQK6/TQK7 (Gyro-S v3 TQ1_0)",
         "by": "agentionai"
       },
       "sampling": {
-        "temperature": 0.6,
+        "temperature": 1.0,
         "top_p": 0.95,
         "top_k": 20,
         "min_p": 0.05,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
+      "measured": {
+        "date": "2026-12-04",
+        "vram_gib": 27.6,
+        "free_vram_mib": 4246,
+        "ram_note": "20,065/24,576 VRAM slots (19.61 GiB) + 14.09 GiB pinned DDR5 complement + STRATA_PREFILL_STREAM_MIN=64",
+        "perf": "322.1 tok/s greedy math (73.7% DFlash2 acc) / 3,150.4 tok/s 1.7K prefill (3.81x vs default floor), 18s load, 2026-12-04"
+      },
       "engine": "qfn"
     },
     {
       "id": 9,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K DFlash2 K8V4 (48K VRAM KV)",
-      "short_name": "DF2 K8V4",
-      "alias": "qfn-signal2-256k-df2-k8v4",
+      "family": "Qwen3.8 Gyro-S v3 256K",
+      "name": "Qwen3.8 Gyro-S v3 256K DFlash2 Tuned + Vision",
+      "short_name": "DF2 tuned+V",
+      "alias": "qfn-gyro-s-v3-256k-df2-tuned-vision",
       "recommended": false,
-      "badge": "300+ TPS",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
+      "badge": "VISION",
+      "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "model": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
       "ctx": 262144,
       "effort": "medium",
-      "kv": "k8v4",
-      "kv_resident": 49152,
+      "kv": "int8",
+      "kv_resident": 32768,
       "vram_reserve_mib": 4096,
       "resident_budget_gib": 24,
       "conversation_cache_mib": 2048,
@@ -450,6 +457,7 @@
         "--pcie-mode",
         "direct"
       ],
+      "vision": true,
       "env": {
         "STRATA_RESIDENT_HEADROOM_GIB": "4",
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
@@ -465,19 +473,23 @@
         "STRATA_SM120_PERF": "1",
         "STRATA_DMA_BATCH": "1",
         "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_PREFILL_STREAM_MIN": "64",
+        "STRATA_DF_PLE": "1",
+        "STRATA_ROUTER_FAST": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
+        "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
         "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, full PLE checkpoint, 2x VRAM-resident Q4_0 KV window"
+        "relation": "Gyro-S v3 (2026-12-03, 141/152 Marshall), INT8 KV (4G VRAM reserve) + Qwen3.8-Flash-Next BF16 vision",
+        "revision": "ca1b9e0c9a1552f43e3f6e6a02a0d9d501bb8a49"
       },
       "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
+        "type": "TQK6/TQK7 (Gyro-S v3 TQ1_0)",
         "by": "agentionai"
       },
       "sampling": {
-        "temperature": 0.6,
+        "temperature": 1.0,
         "top_p": 0.95,
         "top_k": 20,
         "min_p": 0.05,
@@ -488,634 +500,6 @@
     },
     {
       "id": 10,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K DFlash2 FP16 KV (4G Free)",
-      "short_name": "DF2 FP16",
-      "alias": "qfn-signal2-256k-df2-fp16",
-      "recommended": false,
-      "badge": "FP16 KV",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "fp16",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": false,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, full-precision FP16 KV (streamed 256K), 4 GiB free VRAM"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 11,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K DFlash2 INT8 (2G Free)",
-      "short_name": "DF2 2G free",
-      "alias": "qfn-signal2-256k-df2-2g",
-      "recommended": false,
-      "badge": "2G FREE",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": false,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, INT8 KV (streamed 256K), 2 GiB free VRAM (more VRAM experts)"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 12,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K DFlash2 Q4_0 KV (4G Free)",
-      "short_name": "DF2 Q4_0",
-      "alias": "qfn-signal2-256k-df2-q4",
-      "recommended": false,
-      "badge": "LOW RAM",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "q4_0",
-      "kv_resident": 65536,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": false,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, rotated Q4_0 KV (64K VRAM window, smallest RAM), 4 GiB free VRAM"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 13,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K MTP Tuned",
-      "short_name": "MTP tuned",
-      "alias": "qfn-signal2-256k-mtp-tuned",
-      "measured": {
-        "date": "2026-11-30",
-        "perf": "199-201 tok/s coding (2 loads of 4 replies, 11-30)"
-      },
-      "recommended": false,
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "mtp",
-      "spec": 4,
-      "spec_min_p": "0.5",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_SPEC_COST": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_QFUSE_HC": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, full PLE checkpoint, publisher MTP-4 drafter"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 14,
-      "family": "Signal 2 Gyro-S 256K",
-      "name": "Signal 2 Gyro-S 256K Stock Flags Baseline",
-      "short_name": "DF2 baseline",
-      "alias": "qfn-signal2-256k-df2-baseline",
-      "recommended": false,
-      "badge": "BASELINE",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 4096,
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.5",
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Exact stock <WORK_ROOT>/strata DF2 flags on sm_120a build for A/B testing"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 15,
-      "family": "Signal 2 Gyro-S 256K + Vision",
-      "name": "Signal 2 Gyro-S 256K DFlash2 Tuned + Vision",
-      "short_name": "DF2 tuned+V",
-      "alias": "qfn-signal2-256k-df2-tuned-vision",
-      "measured": {
-        "date": "2026-11-25",
-        "perf": "197 tok/s median, 274 max (26 replies, 11-25, earlier build)"
-      },
-      "recommended": false,
-      "badge": "VISION",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": true,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, INT8 KV (4G VRAM reserve) + Qwen3.8-Flash-Next BF16 vision"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 16,
-      "family": "Signal 2 Gyro-S 256K + Vision",
-      "name": "Signal 2 Gyro-S 256K DFlash2 K8V4 + Vision",
-      "short_name": "DF2 K8V4+V",
-      "alias": "qfn-signal2-256k-df2-k8v4-vision",
-      "recommended": false,
-      "badge": "VISION",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "k8v4",
-      "kv_resident": 49152,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": true,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, K8V4 KV (48K VRAM window, 4G reserve) + Qwen3.8-Flash-Next BF16 vision"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 17,
-      "family": "Signal 2 Gyro-S 256K + Vision",
-      "name": "Signal 2 Gyro-S 256K DFlash2 FP16 KV + Vision",
-      "short_name": "DF2 FP16+V",
-      "alias": "qfn-signal2-256k-df2-fp16-vision",
-      "recommended": false,
-      "badge": "VISION",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "fp16",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": true,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, full-precision FP16 KV (4G reserve) + Qwen3.8-Flash-Next BF16 vision"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 18,
-      "family": "Signal 2 Gyro-S 256K + Vision",
-      "name": "Signal 2 Gyro-S 256K DFlash2 INT8 (2G Free) + Vision",
-      "short_name": "DF2 2G+V",
-      "alias": "qfn-signal2-256k-df2-2g-vision",
-      "recommended": false,
-      "badge": "VISION",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": true,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, INT8 KV (2G reserve) + Qwen3.8-Flash-Next BF16 vision"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 19,
-      "family": "Signal 2 Gyro-S 256K + Vision",
-      "name": "Signal 2 Gyro-S 256K DFlash2 Q4_0 KV + Vision",
-      "short_name": "DF2 Q4+V",
-      "alias": "qfn-signal2-256k-df2-q4-vision",
-      "recommended": false,
-      "badge": "VISION",
-      "repo": "agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-      "model": "Signal-2-Flash-Next-Gyro-S-TQ1_0.gguf",
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "q4_0",
-      "kv_resident": 65536,
-      "vram_reserve_mib": 4096,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "draft_mode": "dflash2",
-      "spec": 8,
-      "draft_cap": 8,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "vision": true,
-      "env": {
-        "STRATA_RESIDENT_HEADROOM_GIB": "4",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_ROUTE_TAIL_SKIP": "0",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_PF_FUSED_TQ": "1",
-        "STRATA_GDN_TC": "1",
-        "STRATA_GDN_CONVL2": "2",
-        "STRATA_GDN_CHUNKED": "1",
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_SH_STREAM": "1",
-        "STRATA_SM120_PERF": "1",
-        "STRATA_DMA_BATCH": "1",
-        "STRATA_QFUSE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/agentionai/Signal-2-Flash-Next-Gyro-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "relation": "Signal 2 fine-tune, rotated Q4_0 KV (64K VRAM window, 4G reserve) + Qwen3.8-Flash-Next BF16 vision"
-      },
-      "quant": {
-        "type": "TQK6/TQK7 (Gyro-S TQ1_0)",
-        "by": "agentionai"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "engine": "qfn"
-    },
-    {
-      "id": 20,
       "family": "Qwen3.8-27B Dense 256K",
       "name": "Qwen3.8-27B Turbo-Brilliance-50X Q6_K 256K",
       "short_name": "256K Turbo-Brilliance Q6_K",
@@ -1132,7 +516,8 @@
       "env": {
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
+        "STRATA_Q36_HEAD_Q8": "1",
+        "STRATA_Q36_CHUNK": "1024"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/DavidAU/Qwen3.8-27B-Turbo-Brilliance-50X-Reasoning-Instruct-NEO-MAX-MTP-GGUF",
@@ -1161,7 +546,7 @@
       "engine": "q35"
     },
     {
-      "id": 21,
+      "id": 11,
       "family": "Qwen3.8-27B Dense 256K",
       "name": "Qwen3.8-27B Whitehat UD-Q6_K_XL 256K",
       "short_name": "256K Whitehat UD-Q6_K_XL",
@@ -1207,7 +592,7 @@
       "engine": "q35"
     },
     {
-      "id": 22,
+      "id": 12,
       "family": "Qwen3.8-27B Dense 256K + Vision",
       "name": "Qwen3.8-27B Whitehat UD-Q6_K_XL 256K Vision",
       "short_name": "256K Whitehat + Vision",
@@ -1257,7 +642,7 @@
       "engine": "q35"
     },
     {
-      "id": 23,
+      "id": 13,
       "family": "Qwen3.8-27B Dense 256K (RAM Offload)",
       "name": "Qwen3.8-27B Whitehat 256K (2G RAM Offload, Async DMA)",
       "short_name": "256K Whitehat 59/64 DMA",
@@ -1306,125 +691,7 @@
       "engine": "q35"
     },
     {
-      "id": 24,
-      "engine": "qfn",
-      "family": "Flash-Next GSQ-RCO IQ3_S",
-      "name": "ISTA Flash-Next GSQ-RCO IQ3_S 256K",
-      "short_name": "IQ3_S text",
-      "alias": "qfn-ista-iq3s-256k",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S",
-        "by": "ISTA-DASLab"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 30.5,
-        "free_vram_mib": 2235,
-        "ram_note": "18.04 GiB pinned RAM cache complement + 11,101 VRAM slots + auto:4096 prefill + 8 GiB SSD spill",
-        "perf": "143.4 tok/s greedy / 141.6 tok/s sampled coding (77% TC DFlash2 acc, 98.9% GPU+PCIe hit), 2026-11-29 | 11-30 prefill auto: 148 tok/s coding, 83-95 varied tasks, reads 134K at 5.9K tok/s (was 4.2-4.9K)"
-      }
-    },
-    {
-      "id": 25,
-      "engine": "qfn",
-      "family": "Flash-Next GSQ-RCO IQ3_S",
-      "name": "ISTA Flash-Next GSQ-RCO IQ3_S 256K Vision",
-      "short_name": "IQ3_S vision",
-      "alias": "qfn-ista-iq3s-256k-vision",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "mmproj": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-      "vision": true,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 3072,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto:4096",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S",
-        "by": "ISTA-DASLab"
-      },
-      "sampling": {
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0.05,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      }
-    },
-    {
-      "id": 26,
+      "id": 14,
       "engine": "qfn",
       "family": "Swift Heretic IQ3_S-85G",
       "name": "Swift 1.5 Heretic V2 IQ3_S-85G 256K",
@@ -1481,7 +748,7 @@
       }
     },
     {
-      "id": 27,
+      "id": 15,
       "engine": "qfn",
       "family": "Swift Heretic IQ3_S-85G",
       "name": "Swift 1.5 Heretic V2 IQ3_S-85G 256K Vision",
@@ -1535,252 +802,269 @@
       }
     },
     {
-      "id": 28,
+      "id": 16,
       "engine": "hy4",
-      "family": "Hy4-Flash SQ-64",
-      "name": "Hy4-Flash SQ-64 128K",
-      "short_name": "128K text",
-      "alias": "strata-port-hy4-flash-sq64-128k",
-      "repo": "strata-engine/Hy4-Flash-Strata",
-      "model": "Hy4-Flash-SQ-64.strata",
-      "engram": "Hy4-Flash-Engram-Q8.strata",
-      "vision": false,
-      "ctx": 131072,
-      "kv": "q8",
-      "chunk": 8192,
-      "cpu_threads": 12,
-      "conversation_cache_mib": 2048,
-      "args_extra": [
-        "--spec-inv",
-        "0",
-        "--spec-k",
-        "6",
-        "--spec-early",
-        "0.07"
-      ],
-      "env": {
-        "HY4_RAM_BUDGET_GB": "35.5",
-        "HY4_PF_CPU_FRAC": "0.15",
-        "HY4_PF_BUF_MB": "384",
-        "STRATA_HY4_REPLY_REUSE": "1"
-      },
-      "effort": "high",
-      "provenance": {
-        "hf_url": "https://huggingface.co/strata-engine/Hy4-Flash-Strata",
-        "base_model": "tencent/Hy4-flash"
-      },
-      "quant": {
-        "type": "SQ-64 with Engram Q8",
-        "by": "strata-engine"
-      },
-      "sampling": {
-        "temperature": 0.9,
-        "top_p": 1.0,
-        "top_k": null,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-12-02",
-        "vram_gib": 30.6,
-        "free_vram_mib": 873,
-        "ram_note": "Up to 38.12 GB DDR5 (0-1 SSD cold experts; WDDM pin cap 21.96-37.95 GB) + 35-reg coalesced k_idx_score_dec/tree + high-prio CUDA stream + STRATA_HY4_REPLY_REUSE=1 + 16-warp k_moe_route",
-        "perf": "75.3 tok/s peak / 71.0 tok/s canonical sampled math (38.3 ms/iter -4.5% vs P4 40.1 ms/iter) / 59.1-59.8 tok/s greedy C++20 (35.7 ms/iter, all m2..m7 faster) / 2,377.7 tok/s cold 5.1K prefill (+23.2% H05 compact worklists) / 99.7% Turn-2 cache reuse (181ms TTFT), 16s load, 2026-12-02"
-      }
-    },
-    {
-      "id": 29,
-      "engine": "hy4",
-      "family": "Hy4-Flash SQ-64",
-      "name": "Hy4-Flash SQ-64 128K Vision",
-      "short_name": "128K vision",
-      "alias": "strata-port-hy4-flash-sq64-128k-vision",
-      "repo": "strata-engine/Hy4-Flash-Strata",
-      "model": "Hy4-Flash-SQ-64.strata",
-      "engram": "Hy4-Flash-Engram-Q8.strata",
-      "mmproj": "Hy4-Flash-Vision.strata",
-      "vision": true,
-      "ctx": 131072,
-      "kv": "q8",
-      "chunk": 2048,
-      "cpu_threads": 12,
-      "conversation_cache_mib": 2048,
-      "args_extra": [
-        "--spec-inv",
-        "0",
-        "--spec-k",
-        "6",
-        "--spec-early",
-        "0.07"
-      ],
-      "env": {
-        "HY4_RAM_BUDGET_GB": "35.3",
-        "STRATA_HY4_REPLY_REUSE": "1"
-      },
-      "effort": "high",
-      "provenance": {
-        "hf_url": "https://huggingface.co/strata-engine/Hy4-Flash-Strata",
-        "base_model": "tencent/Hy4-flash"
-      },
-      "quant": {
-        "type": "SQ-64 with Engram Q8",
-        "by": "strata-engine"
-      },
-      "sampling": {
-        "temperature": 0.9,
-        "top_p": 1.0,
-        "top_k": null,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 30.5,
-        "free_vram_mib": 958,
-        "ram_note": "35.8 GB pinned DDR5 (67/67 slabs, 0 SSD cold experts) + 71.0% VRAM hit (-753 MiB ivg ring -> vcache) + SM120a PDL + Tensor-Core GPU ViT",
-        "perf": "54.4-61.6 tok/s temp=0.9 high-think text / 52.9 tok/s GPU vision (full post-image DFly2 62.7% acc + vcache regrowth), 2026-11-29"
-      }
-    },
-    {
-      "id": 30,
-      "engine": "q35",
-      "family": "DaisyRose 27B Q6_K",
-      "name": "DaisyRose 27B Q6_K 256K Baseline",
-      "short_name": "Draft off",
-      "alias": "q35-daisyrose-q6k-256k-baseline",
-      "repo": "RadixArk/DaisyRose-27B-GGUF",
-      "model": "DaisyRose-27B-Q6_K.gguf",
-      "tokenizer_dir": "strata-pack/tokenizer",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "fp4",
-      "mtp": 0,
-      "vram_reserve_mib": 2048,
-      "dense_ram_mode": "dma",
-      "env": {
-        "STRATA_Q36_MTP_SAMPLED": "1",
-        "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/RadixArk/DaisyRose-27B-GGUF",
-        "base_model": "Qwen/Qwen3.8-27B",
-        "revision": "2d4e6ad913f39b085e4eb5a60a32718399b8cb8e"
-      },
-      "quant": {
-        "type": "Q6_K",
-        "by": "RadixArk"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      }
-    },
-    {
-      "id": 31,
-      "engine": "q35",
-      "family": "DaisyRose 27B Q6_K",
-      "name": "DaisyRose 27B Q6_K 256K MTP",
-      "short_name": "MTP text",
-      "alias": "q35-daisyrose-q6k-256k-mtp",
-      "measured": {
-        "date": "2026-11-25",
-        "perf": "126 tok/s median, 163 max (30 replies, 11-25, earlier build)"
-      },
-      "repo": "RadixArk/DaisyRose-27B-GGUF",
-      "model": "DaisyRose-27B-Q6_K.gguf",
-      "tokenizer_dir": "strata-pack/tokenizer",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "fp4",
-      "mtp": 4,
-      "draft_vocab": 98304,
-      "vram_reserve_mib": 2048,
-      "dense_ram_mode": "dma",
-      "env": {
-        "STRATA_Q36_MTP_SAMPLED": "1",
-        "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/RadixArk/DaisyRose-27B-GGUF",
-        "base_model": "Qwen/Qwen3.8-27B",
-        "revision": "2d4e6ad913f39b085e4eb5a60a32718399b8cb8e"
-      },
-      "quant": {
-        "type": "Q6_K",
-        "by": "RadixArk"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      }
-    },
-    {
-      "id": 32,
-      "engine": "q35",
-      "family": "DaisyRose 27B Q6_K",
-      "name": "DaisyRose 27B Q6_K 256K MTP Vision",
-      "short_name": "MTP vision",
-      "alias": "q35-daisyrose-q6k-256k-mtp-vision",
-      "repo": "RadixArk/DaisyRose-27B-GGUF",
-      "model": "DaisyRose-27B-Q6_K.gguf",
-      "tokenizer_dir": "strata-pack/tokenizer",
-      "mmproj": "mmproj-DaisyRose-27B-BF16.gguf",
-      "vision": true,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "fp4",
-      "mtp": 4,
-      "draft_vocab": 98304,
-      "vram_reserve_mib": 3072,
-      "dense_ram_mode": "dma",
-      "env": {
-        "STRATA_Q36_MTP_SAMPLED": "1",
-        "STRATA_MMVQ_IL_WIDE": "1",
-        "STRATA_Q36_HEAD_Q8": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/RadixArk/DaisyRose-27B-GGUF",
-        "base_model": "Qwen/Qwen3.8-27B",
-        "revision": "2d4e6ad913f39b085e4eb5a60a32718399b8cb8e"
-      },
-      "quant": {
-        "type": "Q6_K",
-        "by": "RadixArk"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      }
-    },
-    {
-      "id": 33,
-      "engine": "maya",
-      "family": "GLM-5.3-Flash Maya-S24 (321B-A18B)",
-      "name": "GLM-5.3-Flash Maya-S24 128K Turbo",
-      "short_name": "128K Turbo",
-      "alias": "strata-port-glm53-maya-s24-turbo-128k",
+      "family": "Hy4-flash Uncensored IQ2_XXS (220B)",
+      "name": "Hy4-flash Uncensored IQ2_XXS 256K",
+      "short_name": "256K text",
+      "alias": "maya-hy4f-uncensored-iq2-256k",
       "recommended": true,
-      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "model": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "pack_dir": "Maya-S24/pack",
+      "badge": "UNCENSORED",
+      "repo": "alesha-pro/Hy4-flash-Uncensored-GGUF",
+      "model": "Hy4-flash-IQ2_XXS-00001-of-00002.gguf",
+      "engram": "Hy4-flash-IQ2_XXS-00002-of-00002.gguf",
+      "tokenizer_dir": "tokenizer",
+      "ablate_vector": "Hy4-flash-refusal-directions.bin",
+      "routing_profile": "routing-profile-1gpu.txt",
+      "vision": false,
+      "ctx": 262144,
+      "kv": "q8",
+      "chunk": 57600,
+      "spec_k": "auto",
+      "effort": "high",
+      "env": {
+        "HY4F_SCORE_TILE": "1",
+        "HY4F_PF_MTP_KV_ONLY": "1",
+        "HY4F_PF_GROUPS": "1",
+        "HY4F_DYNAMIC_SPEC": "1",
+        "HY4F_PF_DMA": "15",
+        "HY4F_PF_SELECT": "1",
+        "HY4F_Q3_CACHE": "1",
+        "HY4F_DIRECT_DSA": "1",
+        "HY4F_SHORT_GRAPH": "1",
+        "HY4F_FFN_OVERLAP": "1",
+        "HY4F_PF_MMQ_TILE": "128",
+        "HY4F_PACK_ROUTER": "1",
+        "HY4F_PF_HC_FUSE": "1",
+        "HY4F_PF_MQA": "12",
+        "HY4F_ATTN_OVERLAP": "1",
+        "HY4F_EXPERT_SPLIT": "126,126,130,130",
+        "HY4F_MTP_LAST": "1",
+        "HY4F_PF_COMPACT": "1",
+        "HY4F_PF_PACK_ADD": "1",
+        "HY4F_PF_AG_OVERLAP": "1",
+        "HY4F_PF_ROUTE_EVENT": "1",
+        "HY4F_Q8_AUTO": "1",
+        "HY4F_Q8_KV_PROJ": "3",
+        "HY4F_MQA_FOLD": "1",
+        "HY4F_GROUP_MATCH": "1",
+        "HY4F_INDEX_OVERLAP": "1",
+        "HY4F_COMPACT_LOGITS": "1",
+        "HY4F_SPARSE_SAMPLE": "1",
+        "HY4F_PARALLEL_LOAD": "1",
+        "HY4F_PREFIX_CHECKPOINT": "1",
+        "HY4F_PACK_QUERY": "1",
+        "HY4F_HC_COLUMNS": "1",
+        "HY4F_REPLICATE_PREFIX": "1",
+        "HY4F_LOCAL_QUERY": "1",
+        "HY4F_AR_LL4": "1",
+        "HY4F_RMS_Q81": "1",
+        "HY4F_DEC_SCORE_TILE": "1",
+        "HY4F_HC_SCATTER": "1",
+        "HY4F_RANKED_SAMPLE": "1",
+        "HY4F_PREFIX_TURN_MARK": "1",
+        "HY4F_HOST_PREFIX_SLOTS": "2",
+        "HY4F_SPARSE_REPLICA": "67072",
+        "HY4F_CB_CONTIG": "1",
+        "HY4F_DEEP_HOST_PREFIX": "1",
+        "HY4F_HOST_PREFIX_PREALLOC": "1",
+        "HY4F_CERT_HEAD": "1",
+        "HY4F_ENGRAM_AHEAD": "1",
+        "HY4F_CERT_RANKED": "1",
+        "HY4F_INDEX_INPUT": "1",
+        "HY4F_HC_FIXED_POST": "1",
+        "HY4F_DEC_PACKED_INDEX": "1",
+        "HY4F_DEC_SCORE_SELECT": "1",
+        "HY4F_FINE_HOST_PREFIX": "1",
+        "HY4F_Q8_STATIC": "1",
+        "HY4F_PREFILL_YIELD": "1",
+        "HY4F_PREFILL_WARM_YIELD": "1",
+        "HY4F_EXPERT_PIPE": "1",
+        "HY4F_Q4_REPEATED": "1",
+        "HY4F_FULL_DSA_LAYERS": "2",
+        "HY4F_PARALLEL_DEEP_CAPTURE": "1",
+        "HY4F_PRECAPTURE_DEEP": "1",
+        "HY4F_EXPERT_ADAPT": "1",
+        "HY4F_CPU_LANE": "1",
+        "HY4F_EXPERT_VRAM_MB": "auto",
+        "HY4F_VRAM_RESERVE_MB": "8400",
+        "HY4F_SINGLE_PF": "mqa",
+        "HY4F_SINGLE_LAYER_TILE": "2048",
+        "HY4F_SINGLE_DEC_ATTN": "1",
+        "HY4F_SINGLE_SPLIT_PF": "1",
+        "HY4F_SINGLE_PAR_QUANT": "1",
+        "HY4F_SINGLE_WORKSPACE_CACHE": "1",
+        "HY4F_SINGLE_DSA_HALF": "1",
+        "HY4F_SINGLE_ADAPT_WORKSPACE": "1",
+        "HY4F_SINGLE_SHORT_VERIFY": "128",
+        "HY4F_SINGLE_COMBINE": "1",
+        "HY4F_LARGE_HOST_PREFIX": "1",
+        "HY4F_ENGRAM_IO": "direct",
+        "HY4F_CPU_THREADS": "15"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/alesha-pro/Hy4-flash-Uncensored-GGUF",
+        "base_model": "tencent/Hy4-flash",
+        "built_from": "AngelSlim Q3_K trunk + AtomicChat IQ2_XXS experts + alesha-pro HY4F_ABLATE refusal vector"
+      },
+      "quant": {
+        "type": "IQ2_XXS experts + Q8_0 attn + Q3_K MTP + direct NVMe Engram",
+        "by": "alesha-pro"
+      },
+      "sampling": {
+        "temperature": 0.9,
+        "top_p": 1.0,
+        "top_k": null,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-04",
+        "vram_gib": 30.3,
+        "free_vram_mib": 1183,
+        "ram_note": "9,995/21,504 experts in VRAM (6,428 resident + 3,567 decode workspace, 86.7% hit rate) + ~45 GiB DDR5 (15-thread AVX-512 CPU lane, 0.356 ms/req w/ Win32 50ms spin fix) + Win32 O_DIRECT QD=64 NVMe Engram + HY4F_ABLATE 43-point refusal vector",
+        "perf": "63.3 tok/s math / 64.8 tok/s coding (peak 88.4 tok/s thinking, 74-76% MTP acc), 44s load, 2026-12-04"
+      }
+    },
+    {
+      "id": 17,
+      "engine": "hy4",
+      "family": "Hy4-flash Uncensored IQ2_XXS (220B)",
+      "name": "Hy4-flash Uncensored IQ2_XXS 256K Vision",
+      "short_name": "256K vision",
+      "alias": "maya-hy4f-uncensored-iq2-256k-vision",
+      "recommended": false,
+      "badge": "VISION",
+      "repo": "alesha-pro/Hy4-flash-Uncensored-GGUF",
+      "model": "Hy4-flash-IQ2_XXS-00001-of-00002.gguf",
+      "engram": "Hy4-flash-IQ2_XXS-00002-of-00002.gguf",
+      "mmproj": "mmproj-Hy4-flash-bf16.gguf",
+      "tokenizer_dir": "tokenizer",
+      "ablate_vector": "Hy4-flash-refusal-directions.bin",
+      "routing_profile": "routing-profile-1gpu.txt",
+      "vision": true,
+      "ctx": 262144,
+      "kv": "q8",
+      "chunk": 57600,
+      "spec_k": "auto",
+      "effort": "high",
+      "env": {
+        "HY4F_SCORE_TILE": "1",
+        "HY4F_PF_MTP_KV_ONLY": "1",
+        "HY4F_PF_GROUPS": "1",
+        "HY4F_DYNAMIC_SPEC": "1",
+        "HY4F_PF_DMA": "15",
+        "HY4F_PF_SELECT": "1",
+        "HY4F_Q3_CACHE": "1",
+        "HY4F_DIRECT_DSA": "1",
+        "HY4F_SHORT_GRAPH": "1",
+        "HY4F_FFN_OVERLAP": "1",
+        "HY4F_PF_MMQ_TILE": "128",
+        "HY4F_PACK_ROUTER": "1",
+        "HY4F_PF_HC_FUSE": "1",
+        "HY4F_PF_MQA": "12",
+        "HY4F_ATTN_OVERLAP": "1",
+        "HY4F_EXPERT_SPLIT": "126,126,130,130",
+        "HY4F_MTP_LAST": "1",
+        "HY4F_PF_COMPACT": "1",
+        "HY4F_PF_PACK_ADD": "1",
+        "HY4F_PF_AG_OVERLAP": "1",
+        "HY4F_PF_ROUTE_EVENT": "1",
+        "HY4F_Q8_AUTO": "1",
+        "HY4F_Q8_KV_PROJ": "3",
+        "HY4F_MQA_FOLD": "1",
+        "HY4F_GROUP_MATCH": "1",
+        "HY4F_INDEX_OVERLAP": "1",
+        "HY4F_COMPACT_LOGITS": "1",
+        "HY4F_SPARSE_SAMPLE": "1",
+        "HY4F_PARALLEL_LOAD": "1",
+        "HY4F_PREFIX_CHECKPOINT": "1",
+        "HY4F_PACK_QUERY": "1",
+        "HY4F_HC_COLUMNS": "1",
+        "HY4F_REPLICATE_PREFIX": "1",
+        "HY4F_LOCAL_QUERY": "1",
+        "HY4F_AR_LL4": "1",
+        "HY4F_RMS_Q81": "1",
+        "HY4F_DEC_SCORE_TILE": "1",
+        "HY4F_HC_SCATTER": "1",
+        "HY4F_RANKED_SAMPLE": "1",
+        "HY4F_PREFIX_TURN_MARK": "1",
+        "HY4F_HOST_PREFIX_SLOTS": "2",
+        "HY4F_SPARSE_REPLICA": "67072",
+        "HY4F_CB_CONTIG": "1",
+        "HY4F_DEEP_HOST_PREFIX": "1",
+        "HY4F_HOST_PREFIX_PREALLOC": "1",
+        "HY4F_CERT_HEAD": "1",
+        "HY4F_ENGRAM_AHEAD": "1",
+        "HY4F_CERT_RANKED": "1",
+        "HY4F_INDEX_INPUT": "1",
+        "HY4F_HC_FIXED_POST": "1",
+        "HY4F_DEC_PACKED_INDEX": "1",
+        "HY4F_DEC_SCORE_SELECT": "1",
+        "HY4F_FINE_HOST_PREFIX": "1",
+        "HY4F_Q8_STATIC": "1",
+        "HY4F_PREFILL_YIELD": "1",
+        "HY4F_PREFILL_WARM_YIELD": "1",
+        "HY4F_EXPERT_PIPE": "1",
+        "HY4F_Q4_REPEATED": "1",
+        "HY4F_FULL_DSA_LAYERS": "2",
+        "HY4F_PARALLEL_DEEP_CAPTURE": "1",
+        "HY4F_PRECAPTURE_DEEP": "1",
+        "HY4F_EXPERT_ADAPT": "1",
+        "HY4F_CPU_LANE": "1",
+        "HY4F_EXPERT_VRAM_MB": "auto",
+        "HY4F_VRAM_RESERVE_MB": "10500",
+        "HY4F_SINGLE_PF": "mqa",
+        "HY4F_SINGLE_LAYER_TILE": "2048",
+        "HY4F_SINGLE_DEC_ATTN": "1",
+        "HY4F_SINGLE_SPLIT_PF": "1",
+        "HY4F_SINGLE_PAR_QUANT": "1",
+        "HY4F_SINGLE_WORKSPACE_CACHE": "1",
+        "HY4F_SINGLE_DSA_HALF": "1",
+        "HY4F_SINGLE_ADAPT_WORKSPACE": "1",
+        "HY4F_SINGLE_SHORT_VERIFY": "128",
+        "HY4F_SINGLE_COMBINE": "1",
+        "HY4F_LARGE_HOST_PREFIX": "1",
+        "HY4F_ENGRAM_IO": "direct",
+        "HY4F_CPU_THREADS": "15"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/alesha-pro/Hy4-flash-Uncensored-GGUF",
+        "base_model": "tencent/Hy4-flash",
+        "built_from": "AngelSlim Q3_K trunk + AtomicChat IQ2_XXS experts + BF16 mmproj + alesha-pro HY4F_ABLATE"
+      },
+      "quant": {
+        "type": "IQ2_XXS experts + Q8_0 attn + BF16 ViT + direct NVMe Engram",
+        "by": "alesha-pro"
+      },
+      "sampling": {
+        "temperature": 0.9,
+        "top_p": 1.0,
+        "top_k": null,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-04",
+        "vram_gib": 28.3,
+        "free_vram_mib": 3234,
+        "ram_note": "Auto VRAM experts (10.5G reserve incl. BF16 mmproj ViT) + ~45 GiB DDR5 (15-thread AVX-512 CPU lane w/ Win32 50ms spin fix) + Win32 O_DIRECT QD=64 NVMe Engram + HY4F_ABLATE",
+        "perf": "61.6 tok/s math text / 52.4 tok/s Vision (73-75% MTP acc, 98.9 tok/s img prefill), 43s load, 2026-12-04"
+      }
+    },
+    {
+      "id": 18,
+      "engine": "maya",
+      "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
+      "name": "GLM-5.3-Flash Abliterated Maya-M 128K Turbo",
+      "short_name": "128K Turbo",
+      "alias": "strata-port-glm53-abliterated-maya-m-turbo-128k",
+      "recommended": true,
+      "repo": "alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+      "model": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "pack_dir": "Maya-M/pack",
       "vision": false,
       "ctx": 131072,
       "kv": "int8",
@@ -1811,15 +1095,18 @@
         "MAYA_GLM_PRESTAGE_PROP": "1",
         "MAYA_GLM_PREFILL_W16_CACHE": "1",
         "MAYA_GLM_HC_FUSE": "1",
-        "MAYA_GLM_SLOT_KEEP": "1"
+        "MAYA_GLM_SLOT_KEEP": "1",
+        "MAYA_GLM_FETCH_EARLY": "1",
+        "MAYA_GLM_REPLY_REUSE": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-        "base_model": "zai-org/GLM-5.3-Flash"
+        "hf_url": "https://huggingface.co/alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+        "base_model": "zai-org/GLM-5.3-Flash",
+        "built_from": "peasantsmith Maya-M IQ2_S + alesha-pro 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)"
       },
       "quant": {
-        "type": "Maya-S24 (Q4_K trunk + IQ2_XXS_S/IQ3_XXS experts)",
-        "by": "peasantsmith"
+        "type": "Maya-M (Q4_K trunk + IQ2_S experts) + 45L refusal vector",
+        "by": "peasantsmith / alesha-pro"
       },
       "sampling": {
         "temperature": 1.0,
@@ -1829,25 +1116,26 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32",
       "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 30.3,
-        "free_vram_mib": 1127,
-        "ram_note": "39.2 GiB pinned DDR5 (5,923 slots) + 21.4 GiB VRAM (3,250 slots) = 76% pinned + CCD0 V-Cache pin + SPLIT_SHARED + MV_BF16_W1",
-        "perf": "39.8 tok/s C++20 coding (1.3s TTFT, 83.1% VRAM hit) / 38.0 tok/s temp=1.0 thinking (40.4 max), 2026-12-01"
+        "date": "2026-12-04",
+        "vram_gib": 29.4,
+        "free_vram_mib": 2088,
+        "ram_note": "6.86 GiB dense + 19.90 GiB VRAM experts (2,463 slots) + 42.23 GiB pinned DDR5 (5,235 slots) + direct NVMe + 45L x 3-dir refusal vector (STRATA_GLM_ABLATE, norm^2 132.0)",
+        "perf": "29.4 tok/s math / 27.2 tok/s coding (plain 1-tok), 32s load, 2026-12-04"
       }
     },
     {
-      "id": 34,
+      "id": 19,
       "engine": "maya",
-      "family": "GLM-5.3-Flash Maya-S24 (321B-A18B)",
-      "name": "GLM-5.3-Flash Maya-S24 128K (Exact Lossless)",
+      "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
+      "name": "GLM-5.3-Flash Abliterated Maya-M 128K (Exact Lossless)",
       "short_name": "128K exact",
-      "alias": "strata-port-glm53-maya-s24-128k",
+      "alias": "strata-port-glm53-abliterated-maya-m-128k",
       "badge": "EXACT",
-      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "model": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "pack_dir": "Maya-S24/pack",
+      "repo": "alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+      "model": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "pack_dir": "Maya-M/pack",
       "vision": false,
       "ctx": 131072,
       "kv": "int8",
@@ -1875,15 +1163,18 @@
         "MAYA_GLM_PRESTAGE_PROP": "1",
         "MAYA_GLM_PREFILL_W16_CACHE": "1",
         "MAYA_GLM_HC_FUSE": "1",
-        "MAYA_GLM_SLOT_KEEP": "1"
+        "MAYA_GLM_SLOT_KEEP": "1",
+        "MAYA_GLM_FETCH_EARLY": "1",
+        "MAYA_GLM_REPLY_REUSE": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-        "base_model": "zai-org/GLM-5.3-Flash"
+        "hf_url": "https://huggingface.co/alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+        "base_model": "zai-org/GLM-5.3-Flash",
+        "built_from": "peasantsmith Maya-M IQ2_S + alesha-pro 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)"
       },
       "quant": {
-        "type": "Maya-S24 (Q4_K trunk + IQ2_XXS_S/IQ3_XXS experts)",
-        "by": "peasantsmith"
+        "type": "Maya-M (Q4_K trunk + IQ2_S experts) + 45L refusal vector",
+        "by": "peasantsmith / alesha-pro"
       },
       "sampling": {
         "temperature": 1.0,
@@ -1893,25 +1184,19 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
-      "measured": {
-        "date": "2026-11-28",
-        "vram_gib": 30.4,
-        "free_vram_mib": 1165,
-        "ram_note": "30.6 GiB pinned DDR5 (4,621 slots) + 22.2 GiB VRAM (3,352 slots) = 66% pinned",
-        "perf": "11.9-12.9 tok/s (13.3 peak, 0 skipped experts, KDA+DSA-FFN CUDA graphs), 2026-11-28"
-      }
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32"
     },
     {
-      "id": 35,
+      "id": 20,
       "engine": "maya",
-      "family": "GLM-5.3-Flash Maya-S24 (321B-A18B)",
-      "name": "GLM-5.3-Flash Maya-S24 128K Vision",
+      "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
+      "name": "GLM-5.3-Flash Abliterated Maya-M 128K Vision",
       "short_name": "128K vision",
-      "alias": "strata-port-glm53-maya-s24-vision-128k",
+      "alias": "strata-port-glm53-abliterated-maya-m-vision-128k",
       "badge": "VISION",
-      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "model": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "pack_dir": "Maya-S24/pack",
+      "repo": "alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+      "model": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "pack_dir": "Maya-M/pack",
       "mmproj": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
       "vision_vocab": "vision/GLM-5.3-Flash-vocab.gguf",
       "vision": true,
@@ -1945,15 +1230,18 @@
         "MAYA_GLM_PRESTAGE_PROP": "1",
         "MAYA_GLM_PREFILL_W16_CACHE": "1",
         "MAYA_GLM_HC_FUSE": "1",
-        "MAYA_GLM_SLOT_KEEP": "1"
+        "MAYA_GLM_SLOT_KEEP": "1",
+        "MAYA_GLM_FETCH_EARLY": "1",
+        "MAYA_GLM_REPLY_REUSE": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-        "base_model": "zai-org/GLM-5.3-Flash"
+        "hf_url": "https://huggingface.co/alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+        "base_model": "zai-org/GLM-5.3-Flash",
+        "built_from": "peasantsmith Maya-M IQ2_S + alesha-pro 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)"
       },
       "quant": {
-        "type": "Maya-S24 + F16 ViT (VLEND/VRECLAIM)",
-        "by": "peasantsmith"
+        "type": "Maya-M + F16 ViT (VLEND/VRECLAIM) + 45L refusal vector",
+        "by": "peasantsmith / alesha-pro"
       },
       "sampling": {
         "temperature": 1.0,
@@ -1963,25 +1251,19 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
-      "measured": {
-        "date": "2026-11-28",
-        "vram_gib": 30.4,
-        "free_vram_mib": 1150,
-        "ram_note": "30.2 GiB pinned DDR5 + 22.2 GiB VRAM (lends 6.68 GiB on demand to GPU F16 ViT)",
-        "perf": "33.5-37.9 tok/s text / 22.7 tok/s GPU vision (VLEND/VRECLAIM, 0 idle ViT VRAM), 2026-11-28"
-      }
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32"
     },
     {
-      "id": 36,
+      "id": 21,
       "engine": "maya",
-      "family": "GLM-5.3-Flash Maya-S24 (321B-A18B)",
-      "name": "GLM-5.3-Flash Maya-S24 128K (DFlash2)",
+      "family": "GLM-5.3-Flash Abliterated Maya-M (321B-A18B)",
+      "name": "GLM-5.3-Flash Abliterated Maya-M 128K (DFlash2)",
       "short_name": "128K DFlash2",
-      "alias": "strata-port-glm53-maya-s24-dflash2-128k",
+      "alias": "strata-port-glm53-abliterated-maya-m-dflash2-128k",
       "recommended": true,
-      "repo": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "model": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "pack_dir": "Maya-S24/pack",
+      "repo": "alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+      "model": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "pack_dir": "Maya-M/pack",
       "draft_file": "Anbeeld/GLM-5.3-Flash-DFlash2-GGUF/GLM-5.3-Flash-DFlash2-Q4_K_M.gguf",
       "vision": false,
       "ctx": 131072,
@@ -2010,16 +1292,7 @@
         "MAYA_GLM_WIN_CPU_MERGE": "1",
         "MAYA_GLM_MV_EXACT_COLS": "1",
         "MAYA_GLM_MV_BF16_W1": "1",
-        "MAYA_GLM_WIN_ROUTE_FUSED": "1",
-        "MAYA_GLM_WIN_ROUTE_GLOBAL": "1",
-        "MAYA_GLM_WIN_EARLY_ROUTE": "1",
-        "MAYA_GLM_WIN_ROUTE_PARX": "1",
-        "MAYA_GLM_WIN_ROUTE_PARW": "1",
-        "MAYA_GLM_WIN_FETCH_OVERLAP": "1",
-        "MAYA_GLM_WIN_FETCH_SMS": "16",
         "MAYA_GLM_PROMOTE_MIN": "1",
-        "MAYA_GLM_WIN_PCIE_CAP": "2",
-        "MAYA_GLM_WIN_PCIE_PROMO_ONLY": "1",
         "MAYA_GLM_RAM_HEADROOM_GB": "2",
         "MAYA_GLM_PREFILL_CPU_GATE": "0",
         "MAYA_GLM_CKPT_EVERY": "32768",
@@ -2033,15 +1306,17 @@
         "MAYA_GLM_PREFILL_ATTN": "mma64",
         "MAYA_GLM_PRESTAGE_PROP": "1",
         "MAYA_GLM_HC_FUSE": "1",
-        "MAYA_GLM_SLOT_KEEP": "1"
+        "MAYA_GLM_SLOT_KEEP": "1",
+        "MAYA_GLM_REPLY_REUSE": "1"
       },
       "provenance": {
-        "hf_url": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-        "base_model": "zai-org/GLM-5.3-Flash"
+        "hf_url": "https://huggingface.co/alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
+        "base_model": "zai-org/GLM-5.3-Flash",
+        "built_from": "peasantsmith Maya-M IQ2_S + alesha-pro 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)"
       },
       "quant": {
-        "type": "Maya-S24 + DFlash2 Q4_K_M",
-        "by": "peasantsmith / Anbeeld"
+        "type": "Maya-M + DFlash2 Q4_K_M + 45L refusal vector",
+        "by": "peasantsmith / alesha-pro / Anbeeld"
       },
       "sampling": {
         "temperature": 1.0,
@@ -2051,26 +1326,27 @@
         "presence_penalty": 0,
         "repetition_penalty": 1.0
       },
+      "ablate_vector": "vector/glm53-refusal-per-block-3dir.layers45.f32",
       "measured": {
-        "date": "2026-12-02",
-        "vram_gib": 30.1,
-        "free_vram_mib": 1209,
-        "ram_note": "35.9-37.2 GiB pinned DDR5 (5,414-5,617 slots, #1366 DXGI pin cap) + 20.3 GiB VRAM (3,049-3,083 slots) + v3 prefill/decode (MV12_OPT + KDA_CONV_V4 + mma64 + PRESTAGE_PROP + W16_CACHE + HC_FUSE + BM64 + #1337 DSA) + #1474/#1475",
-        "perf": "44.7-48.9 tok/s med / 49.5 tok/s peak warmed C++20 coding (6.60x vs pre-V01, 90.4-92.5% DFlash2 acc; 40.5 cold single-shot) / 41.6-42.2 tok/s temp=1.0 thinking / 47.2 tok/s Short24 (+25.2% MAY07 clamp) / 1,939 tok/s cold 10.7K prefill (+6.1%, 49.8-52.6 tok/s post-pf decode, 0 stop leaks), 2026-12-02"
+        "date": "2026-12-04",
+        "vram_gib": 29.3,
+        "free_vram_mib": 2192,
+        "ram_note": "6.86 GiB dense + 717 MiB DFlash2 + 18.67 GiB VRAM experts (2,310 slots) + 40.95 GiB pinned DDR5 (5,076 slots) + direct NVMe + 45L x 3-dir refusal vector (STRATA_GLM_ABLATE)",
+        "perf": "35.0 tok/s math (97.0% DF2 acc) / 33.0 tok/s coding (90.3% DF2 acc), 31s load, 2026-12-04"
       }
     },
     {
-      "id": 37,
+      "id": 22,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
-      "family": "DeepSeek-V4.1-Flash-1017 Basalt",
-      "name": "DeepSeek-V4.1-Flash UD-IQ1_M 128K Turbo",
+      "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
+      "name": "DeepSeek-V4.1-Flash Uncensored UD-IQ2_XXS 128K Turbo",
       "short_name": "128K Turbo",
-      "alias": "strata-port-ds41-iq1m-turbo-128k",
+      "alias": "strata-port-ds41-uncensored-iq2xxs-turbo-128k",
       "recommended": true,
       "badge": "TURBO",
-      "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
-      "model": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "repo": "klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
+      "model": "DeepSeek-V4.1-Flash-1017-Uncensored-UD-IQ2_XXS.basalt",
       "vision": true,
       "vision_mode": "dynamic",
       "ctx": 131072,
@@ -2093,13 +1369,13 @@
         "1"
       ],
       "provenance": {
-        "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "hf_url": "https://huggingface.co/klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
         "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-        "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+        "built_from": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8 + MACaQ-R UD-IQ2_XXS .basalt"
       },
       "quant": {
-        "type": "UD-IQ1_M .basalt (embedded DSpark + Engram + Vision)",
-        "by": "jesdga"
+        "type": "Uncensored UD-IQ2_XXS .basalt (MACaQ-R + embedded DSpark + Engram + Vision)",
+        "by": "klee100 / dealignai"
       },
       "sampling": {
         "temperature": 1.0,
@@ -2110,25 +1386,25 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 28.9,
-        "free_vram_mib": 2627,
-        "ram_note": "28.9-32.8 GiB pinned DDR5 (95-101/384 exp/L) + 17.0 GiB VRAM (54/384 exp/L) + 2.41 GiB DSpark + dynamic GPU ViT",
-        "perf": "24.0-31.4 tok/s multi-turn coding (92% DSpark+Suffix acc, 3.4s TTFT) / 22.8-27.4 tok/s temp=1.0 thinking / 18.1 tok/s cold / 16.5 tok/s GPU vision, 2026-11-29 | 11-30 rebuild: 24.4 tok/s mean (20.8-26.0), unchanged within noise"
+        "date": "2026-12-04",
+        "vram_gib": 27.6,
+        "free_vram_mib": 3879,
+        "ram_note": "7.18 GiB dense + 2.44 GiB DSpark + 44/384 experts/layer in VRAM + 32.0 GiB pinned DDR5 (84/384) + IOCP direct NVMe + dynamic BF16 ViT (prefill Engram event fix)",
+        "perf": "22.9-25.2 tok/s math / 17.8 tok/s coding (71-78% DSpark acc, route-tail-skip 5), 23s load, 2026-12-04"
       }
     },
     {
-      "id": 38,
+      "id": 23,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
-      "family": "DeepSeek-V4.1-Flash-1017 Basalt",
-      "name": "DeepSeek-V4.1-Flash UD-IQ1_M 128K Fast",
+      "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
+      "name": "DeepSeek-V4.1-Flash Uncensored UD-IQ2_XXS 128K Fast",
       "short_name": "128K Fast",
-      "alias": "strata-port-ds41-iq1m-fast-128k",
+      "alias": "strata-port-ds41-uncensored-iq2xxs-fast-128k",
       "recommended": true,
       "badge": "FAST",
-      "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
-      "model": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "repo": "klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
+      "model": "DeepSeek-V4.1-Flash-1017-Uncensored-UD-IQ2_XXS.basalt",
       "vision": true,
       "vision_mode": "dynamic",
       "ctx": 131072,
@@ -2151,13 +1427,13 @@
         "1"
       ],
       "provenance": {
-        "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "hf_url": "https://huggingface.co/klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
         "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-        "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+        "built_from": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8 + MACaQ-R UD-IQ2_XXS .basalt"
       },
       "quant": {
-        "type": "UD-IQ1_M .basalt (embedded DSpark + Engram + Vision)",
-        "by": "jesdga"
+        "type": "Uncensored UD-IQ2_XXS .basalt (MACaQ-R + embedded DSpark + Engram + Vision)",
+        "by": "klee100 / dealignai"
       },
       "sampling": {
         "temperature": 1.0,
@@ -2168,25 +1444,25 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-02",
-        "vram_gib": 28.5,
-        "free_vram_mib": 3053,
-        "ram_note": "26.7-33.0 GiB pinned DDR5 + 17.0 GiB VRAM + 2.41 GiB DSpark + --max-running 1 + #1190 >8K chunk Engram + #1100 MMQ + #1148 32x smaller grammar bitmask + #1178 multi-turn cache fix",
-        "perf": "50.6 tok/s temp=1.0 thinking (+17.4% vs P5 43.1, +46% vs P4, +130% vs 22.0 pre-tune) / 28.9-31.1 tok/s C++20 coding (2.24s TTFT, 83.5% acc) / 492.5 tok/s (+6.1% B04) 5.2K & 632.4 tok/s cold 11.7K prefill (100% needle) / 99.7% Turn-2 cache hit (2.6s TTFT, 41.3 tok/s decode), 22s load, 2026-12-02"
+        "date": "2026-12-04",
+        "vram_gib": 27.6,
+        "free_vram_mib": 3879,
+        "ram_note": "7.18 GiB dense + 2.44 GiB DSpark + 44/384 experts/layer in VRAM + 32.0 GiB pinned DDR5 (84/384) + IOCP direct NVMe + dynamic BF16 ViT (prefill Engram event fix)",
+        "perf": "35.7 tok/s math (71.0% DSpark acc) / 21.3 tok/s Vision (62.8% DSpark acc, route-tail-skip 3), 22s load, 2026-12-04"
       }
     },
     {
-      "id": 39,
+      "id": 24,
       "engine": "basalt",
       "basalt_arch": "deepseek41",
-      "family": "DeepSeek-V4.1-Flash-1017 Basalt",
-      "name": "DeepSeek-V4.1-Flash UD-IQ1_M 128K (Exact Lossless)",
+      "family": "DeepSeek-V4.1-Flash Uncensored Basalt",
+      "name": "DeepSeek-V4.1-Flash Uncensored UD-IQ2_XXS 128K (Exact)",
       "short_name": "128K exact",
-      "alias": "strata-port-ds41-iq1m-128k",
+      "alias": "strata-port-ds41-uncensored-iq2xxs-128k",
       "recommended": false,
       "badge": "EXACT",
-      "repo": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
-      "model": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+      "repo": "klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
+      "model": "DeepSeek-V4.1-Flash-1017-Uncensored-UD-IQ2_XXS.basalt",
       "vision": true,
       "vision_mode": "dynamic",
       "ctx": 131072,
@@ -2205,13 +1481,13 @@
         "1"
       ],
       "provenance": {
-        "hf_url": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+        "hf_url": "https://huggingface.co/klee100/DeepSeek-V4.1-Flash-1017-Uncensored-Basalt",
         "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-        "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+        "built_from": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8 + MACaQ-R UD-IQ2_XXS .basalt"
       },
       "quant": {
-        "type": "UD-IQ1_M .basalt (embedded DSpark + Engram + Vision)",
-        "by": "jesdga"
+        "type": "Uncensored UD-IQ2_XXS .basalt (MACaQ-R + embedded DSpark + Engram + Vision)",
+        "by": "klee100 / dealignai"
       },
       "sampling": {
         "temperature": 1.0,
@@ -2220,393 +1496,10 @@
         "min_p": 0,
         "presence_penalty": 0,
         "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-11-29",
-        "vram_gib": 28.9,
-        "free_vram_mib": 2624,
-        "ram_note": "33.0 GiB pinned DDR5 (103/384 exp/L) + 17.0 GiB VRAM (54/384 exp/L) + 2.41 GiB DSpark (0 skipped experts)",
-        "perf": "13.0-14.1 tok/s C++20 coding (81% DSpark+Suffix acc, 3.9s follow-up TTFT) / 20.3 tok/s temp=1.0 thinking (100% exact routing), 2026-11-29"
       }
     },
     {
-      "id": 40,
-      "engine": "qfn",
-      "family": "Flash-Next Looped Abliterated IQ3_S",
-      "group_suffix": "Looped core [16,32) + Huihui cvec, DFlash2 (6)",
-      "name": "Looped Flash-Next T=2 Abliterated IQ3_S 256K",
-      "short_name": "Looped T=2 text",
-      "alias": "qfn-ista-iq3s-looped-t2-256k",
-      "recommended": true,
-      "badge": "LOOPED T=2",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "loop_adapter": "alesha-pro/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
-      "loop_passes": 2,
-      "loop_cd_omega": 0.0,
-      "control_vector": "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF/Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf",
-      "control_vector_scale": 1.0,
-      "control_vector_range": [
-        4,
-        44
-      ],
-      "control_vector_mode": "project",
-      "control_vector_dir": "per-layer",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "built_from": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF + alesha-pro/Looped-Qwen3.8-Flash-Next + Huihui refusal vector",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S + Looped T=2 + Abliterated cvec",
-        "by": "ISTA-DASLab / alesha-pro"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 30.1,
-        "free_vram_mib": 2234,
-        "ram_note": "18.99 GiB pinned RAM complement + 4.13 GiB pinned INT8 KV + 10,807 VRAM slots (20.51 GiB) + 210 LoRA hooks",
-        "perf": "58.5-64.0 tok/s sampled coding (67.6-71.4% DFlash2 acc, 97.3-97.9% VRAM hit) / 66.2 tok/s greedy math (79.6% acc), 19s load, 2026-12-01"
-      }
-    },
-    {
-      "id": 41,
-      "engine": "qfn",
-      "family": "Flash-Next Looped Abliterated IQ3_S",
-      "group_suffix": "Looped core [16,32) + Huihui cvec, DFlash2 (6)",
-      "name": "Looped Flash-Next T=2 Abliterated IQ3_S 256K Vision",
-      "short_name": "Looped T=2 vision",
-      "alias": "qfn-ista-iq3s-looped-t2-256k-vision",
-      "badge": "VISION",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "mmproj": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-      "loop_adapter": "alesha-pro/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
-      "loop_passes": 2,
-      "loop_cd_omega": 0.0,
-      "control_vector": "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF/Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf",
-      "control_vector_scale": 1.0,
-      "control_vector_range": [
-        4,
-        44
-      ],
-      "control_vector_mode": "project",
-      "control_vector_dir": "per-layer",
-      "vision": true,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 3072,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto:4096",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "built_from": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF + alesha-pro/Looped-Qwen3.8-Flash-Next + Huihui refusal vector",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S + Looped T=2 + Abliterated cvec",
-        "by": "ISTA-DASLab / alesha-pro"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      }
-    },
-    {
-      "id": 42,
-      "engine": "qfn",
-      "family": "Flash-Next Looped Abliterated IQ3_S",
-      "group_suffix": "Looped core [16,32) + Huihui cvec, DFlash2 (6)",
-      "name": "Looped Flash-Next T=3 LoopCD Abliterated IQ3_S 256K",
-      "short_name": "Looped T=3 CD",
-      "alias": "qfn-ista-iq3s-looped-t3-256k",
-      "badge": "LOOPED T=3",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "loop_adapter": "alesha-pro/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
-      "loop_passes": 3,
-      "loop_cd_omega": 0.15,
-      "control_vector": "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF/Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf",
-      "control_vector_scale": 1.0,
-      "control_vector_range": [
-        4,
-        44
-      ],
-      "control_vector_mode": "project",
-      "control_vector_dir": "per-layer",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "built_from": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF + alesha-pro/Looped-Qwen3.8-Flash-Next + Huihui refusal vector",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S + Looped T=3 LoopCD + Abliterated cvec",
-        "by": "ISTA-DASLab / alesha-pro"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 30.1,
-        "free_vram_mib": 2235,
-        "ram_note": "22.37 GiB pinned RAM complement + 5.16 GiB pinned INT8 KV + 10,640 VRAM slots (20.19 GiB) + 350 LoRA hooks",
-        "perf": "52.7 tok/s sampled coding (66.6% DFlash2 acc, 80 eff. layers, LoopCD omega=0.15), 19s load, 2026-12-01"
-      }
-    },
-    {
-      "id": 43,
-      "engine": "qfn",
-      "family": "Flash-Next Looped Abliterated IQ3_S",
-      "group_suffix": "Looped core [16,32) + Huihui cvec, DFlash2 (6)",
-      "name": "Looped Flash-Next T=4 LoopCD Abliterated IQ3_S 256K",
-      "short_name": "Looped T=4 CD",
-      "alias": "qfn-ista-iq3s-looped-t4-256k",
-      "badge": "LOOPED T=4",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "loop_adapter": "alesha-pro/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
-      "loop_passes": 4,
-      "loop_cd_omega": 0.15,
-      "control_vector": "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF/Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf",
-      "control_vector_scale": 1.0,
-      "control_vector_range": [
-        4,
-        44
-      ],
-      "control_vector_mode": "project",
-      "control_vector_dir": "per-layer",
-      "vision": false,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 2048,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "built_from": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF + alesha-pro/Looped-Qwen3.8-Flash-Next + Huihui refusal vector",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S + Looped T=4 LoopCD + Abliterated cvec",
-        "by": "ISTA-DASLab / alesha-pro"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-12-02",
-        "vram_gib": 30.4,
-        "free_vram_mib": 1074,
-        "ram_note": "20.71 GiB pinned RAM complement + 10,462 VRAM slots (19.86 GiB, +96 slots via #7142 STRATA_NATIVE_DENSE_ARENA=1) + 490 LoRA hooks (prefill C->D fixed) + #6813 1-event ring",
-        "perf": "48.6 tok/s sampled coding (+9.5% vs P4, 99.1% VRAM hit) / 51.7 tok/s greedy math (76.7% acc) / 1,151.2 tok/s cold 5.2K prefill (+18.8%, 100% needle), 2026-12-02"
-      }
-    },
-    {
-      "id": 44,
-      "engine": "qfn",
-      "family": "Flash-Next Looped Abliterated IQ3_S",
-      "group_suffix": "Looped core [16,32) + Huihui cvec, DFlash2 (6)",
-      "name": "Looped Flash-Next T=4 LoopCD Abliterated IQ3_S 256K Vision",
-      "short_name": "Looped T=4 CD vision",
-      "alias": "qfn-ista-iq3s-looped-t4-256k-vision",
-      "badge": "VISION",
-      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "model": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
-      "pack_dir": "strata-pack-iq3-s",
-      "mmproj": "mmproj-Qwen3.8-Flash-Next-BF16.gguf",
-      "loop_adapter": "alesha-pro/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
-      "loop_passes": 4,
-      "loop_cd_omega": 0.15,
-      "control_vector": "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF/Huihui-Qwen3.8-Flash-Next-refusal-direction-r.gguf",
-      "control_vector_scale": 1.0,
-      "control_vector_range": [
-        4,
-        44
-      ],
-      "control_vector_mode": "project",
-      "control_vector_dir": "per-layer",
-      "vision": true,
-      "ctx": 262144,
-      "effort": "medium",
-      "kv": "int8",
-      "kv_resident": 32768,
-      "vram_reserve_mib": 3072,
-      "resident_budget_gib": 24,
-      "conversation_cache_mib": 2048,
-      "prefill": "auto:4096",
-      "draft_mode": "dflash2",
-      "spec": 6,
-      "draft_cap": 6,
-      "draft_conf": "0.35",
-      "args_extra": [
-        "--pcie-frac",
-        "1.0",
-        "--pcie-mode",
-        "direct"
-      ],
-      "env": {
-        "STRATA_DF2_GEMM_TC": "1",
-        "STRATA_RESIDENT_HEADROOM_GIB": "8",
-        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
-        "STRATA_RAM_ADAPT": "1",
-        "STRATA_EXCHANGE_ROTATE": "1",
-        "STRATA_NATIVE_DENSE_ARENA": "1"
-      },
-      "provenance": {
-        "hf_url": "https://huggingface.co/alesha-pro/Looped-Qwen3.8-Flash-Next",
-        "base_model": "Qwen/Qwen3.8-Flash-Next",
-        "built_from": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF + alesha-pro/Looped-Qwen3.8-Flash-Next + Huihui refusal vector",
-        "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09"
-      },
-      "quant": {
-        "type": "GSQ-RCO IQ3_S + Looped T=4 LoopCD + Abliterated cvec",
-        "by": "ISTA-DASLab / alesha-pro"
-      },
-      "sampling": {
-        "temperature": 1.0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "min_p": 0,
-        "presence_penalty": 0,
-        "repetition_penalty": 1.0
-      },
-      "measured": {
-        "date": "2026-12-01",
-        "vram_gib": 28.8,
-        "free_vram_mib": 2748,
-        "ram_note": "20.81 GiB pinned RAM complement + 6.19 GiB pinned INT8 KV + 9,875 VRAM slots (18.73 GiB) + 490 LoRA hooks + 956 MiB on-demand GPU ViT",
-        "perf": "46.6 tok/s post-image sampled coding (67.2% DFlash2 acc, 98.5% VRAM hit) / 47.2 tok/s greedy math (80.5% acc) / 27.8 tok/s GPU vision, 22s load, 2026-12-01"
-      }
-    },
-    {
-      "id": 45,
+      "id": 25,
       "engine": "basalt",
       "basalt_arch": "inkling2",
       "family": "Inkling 2 Mini Cyber v2 Basalt",
@@ -2630,7 +1523,7 @@
       "effort": "low",
       "args_extra": [
         "--prompt-cache",
-        "1",
+        "2",
         "--max-running",
         "2"
       ],
@@ -2661,7 +1554,7 @@
       }
     },
     {
-      "id": 46,
+      "id": 26,
       "engine": "basalt",
       "basalt_arch": "inkling2",
       "family": "Inkling 2 Mini Cyber v2 Basalt",
@@ -2685,7 +1578,7 @@
       "effort": "low",
       "args_extra": [
         "--prompt-cache",
-        "1",
+        "2",
         "--max-running",
         "2"
       ],
@@ -2714,6 +1607,728 @@
         "ram_note": "3,072/3,072 NVFP4 experts on GPU (100% hit; elastic VMM 1M NVFP4 KV across 2 slots + take_room fix + equal-priority streams + #1178 multi-turn cache fix + EcoQoS opt-out)",
         "perf": "442.5-445.0 tok/s C++20 coding / 438.0-446.8 tok/s math / 20.89-21.66K tok/s cold 9.9-13.3K prefill (506.2-581.7 tok/s post-prefill decode, 100% needle) / 99.93% Turn-2 cache hit (7ms), 9s load, 2026-12-02"
       }
+    },
+    {
+      "id": 27,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 256K DFlash2",
+      "short_name": "256K INT8-Rot",
+      "alias": "q4-lite-nvfp4-256k",
+      "recommended": true,
+      "badge": "RECOMMENDED",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "ctx": 262144,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 262144,
+      "vram_reserve_mib": 2048,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "8192",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": false,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_KV_ROT": "1",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 (106K subset head, causal block-input)",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + rotated INT8 KV (256K VRAM)"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 28.5,
+        "free_vram_mib": 3418,
+        "ram_note": "10,240/10,240 NVFP4 experts all-GPU (--no-prefill-borrow = 0 MB runtime SSD reads) + 256K rotated INT8 KV + Q8_0 DFlash2 (causal block-input) + FP8 PLE direct NVMe",
+        "perf": "730.7 tok/s greedy math (80.1% DFlash2 acc, 181/226; 220 tok in 301 ms) / 17,017 tok/s cold W4A4 prefill, 12s load, 2026-12-05"
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 28,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 256K DFlash2 Vision",
+      "short_name": "256K INT8+V",
+      "alias": "q4-lite-nvfp4-256k-vision",
+      "recommended": false,
+      "badge": "VISION",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "mmproj": "unsloth/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+      "ctx": 262144,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 262144,
+      "vram_reserve_mib": 3072,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "4096",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": true,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_KV_ROT": "1",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 + unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + rotated INT8 KV + GPU BF16 ViT"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-04",
+        "vram_gib": 28.6,
+        "free_vram_mib": 3322,
+        "ram_note": "10,240/10,240 NVFP4 experts all-GPU (--no-prefill-borrow = 0 MB runtime SSD reads) + 256K rotated INT8 KV + Q8_0 DFlash2 106K subset head (causal block-input) + 951 MiB on-demand GPU BF16 ViT (4,315 MiB free pre-ViT, ~3,322 MiB post-ViT)",
+        "perf": "526.6 tok/s post-image GPU Vision decode (79.2% DFlash2 acc, 0.6s ViT load) / 580.2 tok/s text math (82.7% acc), 9s load, 2026-12-04"
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 29,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 512K DFlash2",
+      "short_name": "512K INT8",
+      "alias": "q4-lite-nvfp4-512k",
+      "recommended": false,
+      "badge": "512K CTX",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "ctx": 524288,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 2048,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "8192",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": false,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_KV_ROT": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 (106K subset head, causal block-input)",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + 512K rotated INT8 KV (128K VRAM + 384K DDR5)"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 28.2,
+        "free_vram_mib": 3662,
+        "ram_note": "10,240/10,240 NVFP4 experts all-GPU + 512K rotated INT8 KV (128K VRAM + 384K DDR5, 99.32% VRAM hit rate) + Q8_0 DFlash2",
+        "perf": "720.2 tok/s greedy math (81.5% DFlash2 acc, 181/222 \u2014 >2x vs old 350.6 tok/s K8V4), 12s load, 2026-12-05"
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 30,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 512K DFlash2 Vision",
+      "short_name": "512K INT8+V",
+      "alias": "q4-lite-nvfp4-512k-vision",
+      "recommended": false,
+      "badge": "VISION",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "mmproj": "unsloth/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+      "ctx": 524288,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 3072,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "4096",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": true,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_KV_ROT": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 + unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + 512K rotated INT8 KV (128K VRAM + 384K DDR5) + GPU BF16 ViT"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 31,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 1M DFlash2",
+      "short_name": "1M INT8",
+      "alias": "q4-lite-nvfp4-1m",
+      "recommended": false,
+      "badge": "1M CTX",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "ctx": 1048576,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 2048,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "8192",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": false,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_KV_ROT": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 (106K subset head, causal block-input)",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + 1M rotated INT8 KV (128K VRAM + 896K DDR5)"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 32,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4",
+      "group_suffix": "All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 (8)",
+      "name": "Qwen4-35B-A3B NVFP4 1M DFlash2 Vision",
+      "short_name": "1M INT8+V",
+      "alias": "q4-lite-nvfp4-1m-vision",
+      "recommended": false,
+      "badge": "1M VISION",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "mmproj": "unsloth/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+      "ctx": 1048576,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 3072,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "4096",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": true,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_KV_ROT": "1",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + RadixArk/Qwen4-35B-A3B-Dflash2 + unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16",
+        "relation": "All-GPU NVFP4 experts + exact FP8 PLE + Blackwell W4A4 prefill + GQA-8 DFlash2 + 1M rotated INT8 KV (128K VRAM + 896K DDR5) + GPU BF16 ViT"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-03",
+        "vram_gib": 27.8,
+        "free_vram_mib": 3745,
+        "ram_note": "10,240/10,240 NVFP4 experts all-GPU + 1M rotated Q4_0 KV (256K VRAM + 768K DDR5) + Q8_0 DFlash2 + 951 MiB GPU BF16 ViT, 968 MiB working set",
+        "perf": "397.1 tok/s greedy math (79.3% DFlash2 acc) / 259.2 tok/s post-image GPU Vision, 10s load, 2026-12-03"
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ]
+    },
+    {
+      "id": 33,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4 Looped",
+      "group_suffix": "Looped T=3 (72 eff. L, delta_rms_match) + All-GPU NVFP4 + DFlash2",
+      "name": "Qwen4-35B-A3B NVFP4 Looped T=3 256K DFlash2",
+      "short_name": "LOOP T=3 256K",
+      "alias": "q4-lite-nvfp4-loop-t3-256k",
+      "recommended": true,
+      "badge": "LOOP T=3",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "ctx": 262144,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 2048,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "4096",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": false,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_KV_ROT": "1",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + sliderforthewin/Looped-Qwen4-35B-A3B (ckpt_best_alesha_v3, T=3) + RadixArk/Qwen4-35B-A3B-Dflash2",
+        "relation": "Recurrent-depth T=3 (72 eff. L, core [12,28), delta_rms_match, 0 LoRAs) + All-GPU 10,240 NVFP4 experts + FP8 PLE + GQA-8 DFlash2 + 256K rotated INT8 KV (128K VRAM + 128K DDR5)"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ],
+      "loop_adapter": "sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors",
+      "loop_passes": 3,
+      "loop_cd_omega": 0.0,
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 28.5,
+        "free_vram_mib": 3428,
+        "ram_note": "10,240/10,240 NVFP4 experts all-GPU + sliderforthewin Looped T=3 (72 eff. L, mixers=4/16, hooks=0, delta_rms_match) + 256K rotated INT8 KV (128K VRAM + 128K DDR5, 99.33% VRAM hit rate)",
+        "perf": "419.4 tok/s greedy math (79.2% DFlash2 acc, 183/231; 220 tok in 525 ms), 14s load, 2026-12-05"
+      }
+    },
+    {
+      "id": 34,
+      "engine": "qfn",
+      "geometry": "q4_lite",
+      "family": "Qwen4-35B-A3B NVFP4 Looped",
+      "group_suffix": "Looped T=3 (72 eff. L, delta_rms_match) + All-GPU NVFP4 + DFlash2",
+      "name": "Qwen4-35B-A3B NVFP4 Looped T=3 256K DFlash2 Vision",
+      "short_name": "LOOP T=3+V",
+      "alias": "q4-lite-nvfp4-loop-t3-256k-vision",
+      "recommended": false,
+      "badge": "LOOP+V",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "model": "Qwen4-35B-A3B-NVFP4.gguf",
+      "ple_gguf": "Qwen4-35B-A3B-PLE-FP8.gguf",
+      "pack_dir": "strata-pack-nvfp4",
+      "mmproj": "unsloth/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf",
+      "ctx": 262144,
+      "effort": "high",
+      "kv": "int8",
+      "kv_resident": 131072,
+      "vram_reserve_mib": 3072,
+      "resident_budget_gib": 28,
+      "conversation_cache_mib": 8192,
+      "prefill": "4096",
+      "draft_mode": "dflash2",
+      "draft_file": "RadixArk/Qwen4-35B-A3B-Dflash2/qwen4-35b-a3b-dflash2.q8_0.pack",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.45",
+      "vision": true,
+      "env": {
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_PREFILL_NVFP4": "w4a4",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_GDN_TC": "1",
+        "STRATA_GDN_CHUNKED": "1",
+        "STRATA_GDN_CONVL2": "2",
+        "STRATA_QFUSE": "1",
+        "STRATA_LFUSE": "1",
+        "STRATA_DEQUANT_SIDE": "1",
+        "STRATA_SIDE_MIXER": "2",
+        "STRATA_HC_UPMIX": "1",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_PLE_COPY_STREAM": "1",
+        "STRATA_SMALL_UNR": "3",
+        "STRATA_KV_ROT": "1",
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_DF_PLE": "1",
+        "STRATA_KV_PREFETCH": "1",
+        "STRATA_BATCH_QSA_STREAM_OPT": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "RadixArk/Qwen4-35B-A3B-NVFP4 + sliderforthewin/Looped-Qwen4-35B-A3B (ckpt_best_alesha_v3, T=3) + RadixArk/Qwen4-35B-A3B-Dflash2 + unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16",
+        "relation": "Recurrent-depth T=3 (72 eff. L, core [12,28), delta_rms_match, 0 LoRAs) + All-GPU 10,240 NVFP4 experts + FP8 PLE + GQA-8 DFlash2 + 256K rotated INT8 KV (128K VRAM + 128K DDR5) + GPU BF16 ViT"
+      },
+      "quant": {
+        "type": "NVFP4 experts + Q8_0 dense/attn + FP8 PLE",
+        "by": "RadixArk"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "args_extra": [
+        "--no-prefill-borrow"
+      ],
+      "loop_adapter": "sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors",
+      "loop_passes": 3,
+      "loop_cd_omega": 0.0
+    },
+    {
+      "id": 35,
+      "family": "Qwen3.8 Gyro-S v3 Looped",
+      "name": "Qwen3.8 Gyro-S v3 Looped T=2 256K DFlash2-v3",
+      "short_name": "LOOP T=2 DF2v3",
+      "alias": "qfn-gyro-s-v3-loop-t2-256k",
+      "recommended": true,
+      "repo": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+      "model": "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+      "ctx": 262144,
+      "effort": "medium",
+      "kv": "int8",
+      "kv_resident": 32768,
+      "vram_reserve_mib": 4096,
+      "resident_budget_gib": 24,
+      "conversation_cache_mib": 2048,
+      "draft_mode": "dflash2",
+      "spec": 8,
+      "draft_cap": 8,
+      "draft_conf": "0.35",
+      "args_extra": [
+        "--pcie-frac",
+        "1.0",
+        "--pcie-mode",
+        "direct"
+      ],
+      "env": {
+        "STRATA_RESIDENT_HEADROOM_GIB": "4",
+        "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
+        "STRATA_ROUTE_TAIL_SKIP": "0",
+        "STRATA_EXCHANGE_ROTATE": "1",
+        "STRATA_RAM_ADAPT": "1",
+        "STRATA_PF_FUSED_TQ": "1",
+        "STRATA_DF2_GEMM_TC": "1",
+        "STRATA_SH_STREAM": "1",
+        "STRATA_SM120_PERF": "1",
+        "STRATA_QFUSE": "1",
+        "STRATA_NATIVE_DENSE_ARENA": "1",
+        "STRATA_PREFILL_STREAM_MIN": "64",
+        "STRATA_DF_PLE": "1",
+        "STRATA_ROUTER_FAST": "1"
+      },
+      "provenance": {
+        "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
+        "base_model": "Qwen/Qwen3.8-Flash-Next",
+        "relation": "Recurrent-depth T=2 (64 eff. L, core [16,32) + coda LoRA) + Gyro-S v3 TQ1_0 + xupremix Looped-T2 DFlash2-v3",
+        "revision": "ca1b9e0c9a1552f43e3f6e6a02a0d9d501bb8a49",
+        "built_from": "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF + sliderforthewin/Looped-Qwen3.8-Flash-Next (T=2) + xupremix/Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal"
+      },
+      "quant": {
+        "type": "TQK6/TQK7 (Gyro-S v3 TQ1_0)",
+        "by": "agentionai"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0.05,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "engine": "qfn",
+      "group_suffix": "Looped T=2 (64 eff. L) + xupremix Looped-T2 DFlash2-v3",
+      "badge": "LOOP T=2",
+      "loop_adapter": "sliderforthewin/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors",
+      "loop_passes": 2,
+      "loop_cd_omega": 0.0,
+      "draft_file": "xupremix/Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal/qwen3.8-flash-next-dflash2.looped-v3-universal.q4_0-selq4.pack",
+      "measured": {
+        "date": "2026-12-05",
+        "vram_gib": 27.6,
+        "free_vram_mib": 4228,
+        "ram_note": "19,310 VRAM slots + 18.58 GiB pinned RAM complement (100% decode hit rate, 0 file reads) + sliderforthewin Looped T=2 (64 eff. L, hooks=210, vheads=tiled) + xupremix Looped-T2 DFlash2-v3",
+        "perf": "146.8 tok/s greedy math (74.9% DFlash2 acc, 176/235; 220 tok in 1498 ms), 22s load, 2026-12-05"
+      }
     }
-  ]
+  ],
+  "strata_q4_lite_sha256": "be25964787f8a737047ce52d3372e22f38f9f5583e15158cd00cbf205a5ae3af"
 }

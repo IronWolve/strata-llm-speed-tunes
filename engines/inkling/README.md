@@ -20,7 +20,7 @@
 | Multi-turn `220K` coding replay (`5` turns) | `123.7 tok/s` (`0%` hit) | **`248.5 tok/s` (`99.98%` hit)** | **`2.01×`** |
 | All-VRAM context ceiling on 32 GiB | `256K` (tight/spilled) | **`512K` (`fp8`) / `1M` (`Hybrid k8v4`)** | **`2×–4×`** |
 
-*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#45–#46`: **`468.5 tok/s`** math, **`22.14K tok/s`** cold prefill, and **`445–447 tok/s`** @ `1M` all-VRAM!)*
+*(Also see [`engines/basalt/`](../basalt/) for **Inkling-2-Mini Cyber v2 `.basalt` `NVFP4`** `#25–#26`: **`468.5 tok/s`** math, **`22.14K tok/s`** cold prefill, and **`445–447 tok/s`** @ `1M` all-VRAM!)*
 
 <img src="../../charts/progression.png" alt="Inkling Step-by-Step Decode Progression on RTX 5090" width="820" />
 
@@ -39,7 +39,7 @@
    - Double-buffered `cp.async` GQA-3 tree-verify (`42` global splits, `0` spills, **`1,546–1,574 GB/s`** at 256K).
    - SM120a `BM=64, BN=64` FlashAttention prefill (`118–126 TFLOPS`, removes `114 MiB` legacy workspace).
    - Native `mma.m16n8k16` SF4/MX8 MoE decode with warp-level expert deduplication + parallel 9-warp down-proj (`1,720–1,800 GB/s`), plus M-aware prefill schedule `TR={16, 32, 64, 128}` (`k_moe_sf4_tc_tr128_q` persistent 1-CTA/SM K256 for `M >= 1024`, `+26.2%` on 11.5K cold prefill).
-   - **Phase 4–5 & Audit — 1-Warp `__match_any_sync` MoE Binning ([`src/k_ink_moe_bin_warp.cuh`](src/k_ink_moe_bin_warp.cuh)) + `SWITCH {2,4,8}` Graphs + `I03/I05/I09`:** Replaced 14-barrier Hillis-Steele scans + atomics with a barrier-free 32-thread warp scan (`0` barriers, `0` atomics for `M<=16`) + 4-warp scan for `M>16` + immediate same-thread `cudaStreamQuery` WDDM kick (`PR #1040`), `SWITCH {2,4,8}` spec graphs, hoisted non-pow2 SWA mod, Win11 EcoQoS opt-out, zero-sync 1-block GPU `k_df2_fill_pos` (`I03`), batched `M>8` `DFlash 2` prefill taps (`I09`), and active-row ring checkpoints (`ST10`) — pushing `#1` to **`714.6 tok/s` med (`716.1–717.1` pk) math**, **`477.1 tok/s` SPSC** (floor `471.1`), and **`14,057 tok/s` cold 11.5K prefill**!
+   - **Phase 4–5 & Dec 5 Wave 3 (`a25df6c`) — 1-Warp `__match_any_sync` MoE Binning ([`src/k_ink_moe_bin_warp.cuh`](src/k_ink_moe_bin_warp.cuh)), Pigeonhole MoE Tile Bound & `I03/I05/I09`:** Replaced 14-barrier Hillis-Steele scans + atomics with a barrier-free 32-thread warp scan (`0` barriers, `0` atomics for `M<=16`) + 4-warp scan for `M>16` + immediate same-thread `cudaStreamQuery` WDDM kick (`PR #1040`), `SWITCH {2,4,8}` spec graphs, hoisted non-pow2 SWA mod, Win11 EcoQoS opt-out, zero-sync 1-block GPU `k_df2_fill_pos` (`I03`), batched `M>8` `DFlash 2` prefill taps (`I09`), active-row ring checkpoints (`ST10`), and **Dec 5 tight pigeonhole compacted MoE grid bound** (`TensorFold 64af2f691` in `ink_moe_fp4_sm120.cu`, plus `#7636` extra-`}` tool-call recovery) — holding **`714.6 tok/s` med (`716.1–717.1` pk) math**, **`477.1 tok/s` SPSC** (floor `471.1`), and **`14,057 tok/s` cold 11.5K prefill** (`383.9 tok/s` cold wall-time smoke on `a25df6c`)!
    - 16-CTA DSMEM cluster BF16 router + loop controllers emitting `out_f16` directly, 8-way fused FP8 dense projections (`KL = 0.0047`), fused `logit_softcap` unembed, and zero-copy pointer bank swaps.
    - Highest-priority CUDA runtime stream (`cudaStreamCreateWithPriority(..., greatest)`).
 3. **KV Quantization & 512K / 1M All-VRAM Fit ([`src/kv_mse_scale_and_roundtrip.cuh`](src/kv_mse_scale_and_roundtrip.cuh)):**

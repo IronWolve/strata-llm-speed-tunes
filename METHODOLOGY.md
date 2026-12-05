@@ -11,7 +11,7 @@ Every optimization documented in this repository passed empirical gating on a si
    ```powershell
    cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
    ```
-   Verified clean across all 5 engines (`10,804` total compiled CUDA kernels: `inkling`: 546, `strata` `qfn`+`q35`: 3,191, `hy4`: 520, `maya`: 3,426, `basalt`: 3,121 — all **`LOCAL:0`**).
+   Verified clean across all **6 CUDA engines** (`strata-q4-lite.exe`, `strata-inkling.exe`, `strata.exe`, `maya-hy4f.exe` / `strata-hy4.exe`, `strata-maya.exe`, `strata-basalt.exe` — **`0` spilling kernels `LOCAL:0`**, commit `5cd8f99` / engine build `a25df6c`).
 2. **Numerical & Lossless Distribution Parity:**
    - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
    - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
@@ -86,3 +86,13 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **Skip Basalt batch `ExpertTier` promote (`c-d5001e12`):** Upstream PR `#1051` measured `-4%` decode regression.
 - **Never raise Basalt `--draft-experts` above `32` on 32 GiB VRAM:** Starves main-model VRAM expert residency.
 - **Never cherry-pick `tandem.cpp` PR `#5`:** Regresses real NVMe 16K TTFT by `30–40%`.
+
+### Qwen4-35B-A3B NVFP4 (`strata-q4-lite.exe`), BasinKV, Looped Depth & Dec 3–5 Wave 1–3 Guardrails
+- **NEVER use `k8v4` or `q4_0` KV on Qwen4 `512K`/`1M` (`#29–#32`):** BasinKV (`zellige-ai/basinkv`) proved Qwen4 applies `attn_k_norm` to `K` while leaving `V` unnormalized (`6.1×` channel-crest outliers, `pos0_norm = 129.1` vs `8.8`). Synthetic RULER needles pass `100%`, hiding a catastrophic **`83.3% → 33.3%`** 18-turn hidden-`pytest` coding collapse and dropping `#29` DFlash2 acceptance from **`81.5% → 69.0%` (`720.2 → 350.6 tok/s`)**! Always use **BasinKV Rotated `INT8`** (`STRATA_KV_ROT=1`, `--kv int8 --kv-resident 131072`) + `STRATA_KV_PREFETCH=1` + `STRATA_BATCH_QSA_STREAM_OPT=1` (`>2.05×` jump to **`720.2 tok/s`**).
+- **NEVER enable `--rope-scaling yarn` on Qwen4 `512K`/`1M`:** The `past trained context of 262144` log warning is a false alarm — Qwen4 GGUF is natively trained to `1,048,576` tokens (`rope_type: "default"`). Enabling YaRN corrupts native 1M RoPE.
+- **NEVER pass `--no-prefill-borrow` with `--prefill auto`:** `generate.cpp` silently forces chunk size `2048` unless an explicit chunk is passed (`--prefill 8192 --no-prefill-borrow` on text, `4096` on Vision/Looped). Without `--no-prefill-borrow`, Qwen4 falsely borrows `4,490–4,831` expert slots and thrashes **`357 GB/session`** of SSD reads on tiny turns even though all `10,240/10,240` experts fit in VRAM!
+- **NEVER omit `delta_rms_match` on Looped Qwen4 `T=3` (`#33–#34`):** Skipping per-stream `delta_rms_match` breaks hidden-state norm calibration across recurrent core passes `p=1..2`. Also prefer native CUDA `loop_adapter.cu` (`419.4 tok/s`, `79.2%` DF2 acc, `0` LoRAs) over the Python/vLLM/MLX reference prototype (`jasontitus/loopedqwen`) on Windows RTX 5090.
+- **Do NOT replace `strata-q4-lite.exe` with standalone `BasinKV+llama.cpp`, `maya-qwen4moe`, or a duplicate `43.1 GiB` `.basalt` pack (`Qwen4-Basalt-NVFP4`) on tight-disk single-5090 rigs:** `BasinKV+llama.cpp` lacks Blackwell NVFP4/DFlash2 (`~5–7×` slower decode, Windows Experimental); `maya-qwen4moe` v1.2.0 GPU backend is incomplete preview; `Qwen4-Basalt-NVFP4` is strong when disk is unconstrained (and its dynamic 768-row context vocab is worth porting) but duplicates `43.1 GiB` of weights vs `0 GB` extra disk for `strata-q4-lite.exe` (`730.7 tok/s` / `17.0K` W4A4 prefill).
+- **NEVER launch Maya `hc3_rows_kernel`/`hc3_kernel`/`hc2_kernel` without `#1545` cooperative-launch + barrier-free fallback:** Co-scheduling under DFlash2 (`#21`) causes 100%-GPU spin-barrier deadlocks.
+- **NEVER compile `maya-hy4f` (`hy4f.cu`) with global `--use_fast_math`:** Introduces precision drift across RMSNorm, RoPE, absorbed MLA softmax, router, and MTP; use `--ftz=false --prec-div=true --prec-sqrt=true` (`TensorFold 10702d2ac`).
+- **NEVER set `STRATA_PREFILL_STREAM_MIN=64` on `IQ3_S` models:** It fixes the `3.81×` `<3072`-tok prefill floor on Hadamard-folded `TQ1_0` Gyro-S (`#8–#9`, `#35`) ONLY.

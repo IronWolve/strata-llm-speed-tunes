@@ -16,8 +16,8 @@ cmake --build build-qfn --target strata --parallel 12
 
 ## 2. Optimal Launch Flags & Env Vars
 
-### Signal-2 Gyro-S (`TQ1_0`, 256K, `270–300+ tok/s`)
-- **CLI:** `--pcie-frac 1.0 --pcie-mode direct --spec 8 --draft-cap 8 --draft-conf 0.35 --vram-budget-gib 24` (leave `4096 MiB` reserve for desktop/vision; `q4_0` 64K GPU window hits `292+ tok/s`, `int8` 32K GPU window is best all-around at `270.4 tok/s` short / `218.8 tok/s` 11K).
+### Qwen3.8 Gyro-S v3 (`#8–#9`, `TQ1_0`, 256K, `322.1 tok/s` math / `3.15K` 1.7K prefill)
+- **CLI:** `--pcie-frac 1.0 --pcie-mode direct --spec 8 --draft-cap 8 --draft-conf 0.35 --vram-budget-gib 24` (pruned in `5cd8f99` to the best 2 profiles: `#8` tuned `int8` text + `#9` tuned `int8` Vision; `4096 MiB` reserve).
 - **Env vars:**
   ```text
   STRATA_SM120_PERF=1
@@ -31,6 +31,9 @@ cmake --build build-qfn --target strata --parallel 12
   STRATA_DMA_BATCH=1
   STRATA_QFUSE=1
   STRATA_NATIVE_DENSE_ARENA=1
+  STRATA_PREFILL_STREAM_MIN=64        # 3.81x faster <3072-tok prefill on TQ1_0 ONLY (never set on IQ3_S!)
+  STRATA_DF_PLE=1                     # Batched DFlash2 PLE (8 launches -> 1)
+  STRATA_ROUTER_FAST=1                # Wave 3 1-warp redux.sync router
   STRATA_EXCHANGE_ROTATE=1
   STRATA_RAM_ADAPT=1
   STRATA_RESIDENT_HEADROOM_GIB=4
@@ -39,9 +42,9 @@ cmake --build build-qfn --target strata --parallel 12
   ```
   *(Note: `STRATA_FUSE_CONVAB` is inert on CUDA, and `STRATA_QFUSE_HC=1` applies only to MTP profiles, not DFlash2.)*
 
-### ISTA / Swift / Looped Flash-Next (`IQ3_S`, 78–85 GiB, 256K)
-- Use **`--spec 6`** (not `8`, which regressed `-7.2%` on `IQ3_S`).
-- Set **`STRATA_DF2_GEMM_TC=1`** and **`STRATA_NATIVE_DENSE_ARENA=1`** (`#7142`: `+96–127` VRAM expert slots, `99.1%` VRAM hit, `+18.8%` 5.2K prefill on Looped `T=4`).
-- **Do NOT add `STRATA_GDN_TC=1` / `STRATA_GDN_CONVL2=2` / `STRATA_DMA_BATCH=1` to Looped `IQ3_S` (`#40–#44`)** — live A/B regressed decode/prefill on `#40`.
-- Pass **`--prefill auto:4096`** (requires `V07` floor fix in `generate.cpp`) and **`--conversation-spill-dir <CACHE_DIR>/qfn-spill`** (`8 GiB` budget) so large packs don't disable SSD conversation spill.
-- For multimodal turns, invoke `strata-vision.exe` as an on-demand subprocess so text-only turns keep full MoE VRAM residency.
+### Looped Qwen3.8 Gyro-S v3 `T=2` (`#35` — `146.8 tok/s`, `64` eff. L, `100%` hit)
+- Combines `Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf` + `sliderforthewin/Looped-Qwen3.8-Flash-Next/ckpt_final.safetensors` (`--loop-passes 2 --loop-cd-omega 0.0`, `210` LoRA hooks with `PR #4` tiled value-head fix) + **`xupremix/Qwen3.8-Flash-Next-Looped-T2-DFlash2-v3-Universal`** (`--spec 8 --draft-cap 8 --draft-conf 0.35`, **`+27.1%`** over base drafter).
+- Keep **`STRATA_GDN_TC`, `STRATA_GDN_CONVL2`, `STRATA_GDN_CHUNKED`, and `STRATA_DMA_BATCH` OFF** on Looped profiles (live A/B regressed Looped decode/prefill); keep `STRATA_DF_PLE=1`, `STRATA_ROUTER_FAST=1`, `STRATA_PREFILL_STREAM_MIN=64`, `STRATA_NATIVE_DENSE_ARENA=1`, `STRATA_DF2_GEMM_TC=1`.
+
+### Swift Heretic (`#14–#15`, `IQ3_S-85G`, 256K) & Historical `IQ3_S` Looped
+- Use **`--spec 6`** on `IQ3_S` DFlash2 (`--spec 4` on Swift MTP-4), do **NOT** set `STRATA_PREFILL_STREAM_MIN=64` on `IQ3_S`, and keep `STRATA_NATIVE_DENSE_ARENA=1` (`#7142`).

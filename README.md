@@ -11,9 +11,11 @@ I recommend https://github.com/Niko1221/Strata
 
 ---
 
+<img src="charts/tunes-hero-progression.png" alt="Strata-Port Continuous Speed Tuning Progression — Stock Baselines to Dec 5 Wave 3 Across 6 CUDA Engines" width="940" />
+
 Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source code, zero-rebuild flag recipes, and coding-agent porting briefs for running dense, looped, and massive MoE LLMs (`26B` to `321B` / `242 GiB`) fast on consumer and workstation hardware — **applicable across NVIDIA Ampere/Ada/Hopper/Blackwell, AMD ROCm/HIP, x86 AVX2/AVX-512 & ARM CPUs, and both Windows & Linux** (with primary benchmark receipts measured on a single **RTX 5090 32 GiB + Ryzen 9 9950X3D + 64 GiB DDR5 + NVMe** workstation).
 
-> **Why This Repo Exists:** Covers all **6 tuned inference engines (46 profiles)** plus clean-room algorithmic/systems ports from **`RustingStrata v1.3.6` (Rust GGUF engine)**, **`Basalt v0.6.2+` (10 open PRs)**, **`TensorFold` (`#2638–#6038`)**, **`atlas-ingine`**, **`hy4-flash-exlr8-gr8`**, **`Strata-DS`**, and **`tandem.cpp`**. Because custom multi-engine conversions diverge too far for clean upstream PRs, every verified tune is organized here across **three layers**:
+> **Why This Repo Exists:** Covers all **6 tuned CUDA 13.5 `sm_120a` engines (`35` verified profiles `#1–#35`, commit `5cd8f99` / engine build `a25df6c`, `0` register spills `LOCAL:0`)** plus cross-engine harvests from **`Niko1221/Strata`**, **`zellige-ai/basinkv`**, **`jasontitus/loopedqwen`**, **`jesdga95/basalt`**, **`Maxrio9/project-maya`**, **`ashhart/TensorFold`**, **`RustingStrata`**, **`kindlingai/tessera`**, **`iamwavecut/ninfer-all`**, **`ik_llama.cpp`**, **`Noir-Lime/Strata`**, **`Strata-DS`**, **`atlas-ingine`**, **`hy4-flash-exlr8-gr8`**, **`FreeToken`**, and **`ggml-org/llama.cpp`**. Because custom multi-engine builds diverge too far for clean upstream PRs, every verified tune is organized across **three layers**:
 > 1. **Zero-Rebuild How-Tos (`HOWTO.md` + `profiles/`)** — exact CLI flags, env vars, OS ACL/privilege setup, and VRAM/RAM sizing rules.
 > 2. **Extracted Source & Kernels (`src/`, 17 verbatim files)** — self-contained, annotated CUDA / C++ / AVX-512 / Win32 code ready to inspect or adapt.
 > 3. **Coding-Agent Porting Briefs (`AGENT-BRIEF.md`)** — copy-paste specifications you can hand to an AI coding agent to apply any optimization cleanly onto a diverged fork.
@@ -27,40 +29,52 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 | **GPU** | NVIDIA GeForce RTX 5090 — `32,607 MiB` GDDR7 @ `1,792 GB/s`, Blackwell `sm_120a`, 170 SMs, `96 MiB` L2, Gen 5 Tensor Cores |
 | **Interconnect** | PCIe Gen5 x16 (`~63 GB/s` theoretical, `32.7–55.0 GB/s` sustained zero-copy H2D streaming) |
 | **CPU** | AMD Ryzen 9 9950X3D — 16C / 32T Zen 5 (**CCD0: 8C + `96 MiB` 3D V-Cache**, **CCD1: 8C + `32 MiB` L3**, native 512-bit AVX-512F/BW/VL/VBMI/BITALG/VNNI) |
-| **RAM / Storage** | `64 GiB` DDR5 (`63.68 GiB` usable; up to `35.8–40.7 GiB` pinned expert slabs) + NVMe SSD |
+| **RAM / Storage** | `64 GiB` DDR5 (`63.68 GiB` usable; up to `35.8–42.2 GiB` pinned expert slabs) + Gen5 NVMe SSD |
 | **Toolchain** | Windows 11 + **CUDA 13.5 (`V13.5.37`)** (`-arch=sm_120a`) + MSVC 2022 (`14.44`, `/arch:AVX2` host + isolated `/arch:AVX512` expert TUs) |
-| **Spill Gate** | **`0` spilling kernels (`LOCAL:0`)** verified via `cuobjdump --dump-resource-usage` across all **`10,804`** compiled CUDA kernels (5 engines) |
+| **Spill Gate** | **`0` spilling kernels (`LOCAL:0`)** verified via `cuobjdump --dump-resource-usage` across all **6 compiled CUDA engines** (`strata-q4-lite.exe`, `strata-inkling.exe`, `strata.exe`, `maya-hy4f.exe`, `strata-maya.exe`, `strata-basalt.exe`) |
 
 ---
 
-## Master Engine & Speed Matrix (`46` Profiles)
+## Continuous Stock → Wave 3 Progression Across All 6 CUDA Engines (`35` Profiles)
 
-| Engine Folder | Target Models & Quantization | Context / KV | Speculative Path | Measured RTX 5090 + 9950X3D Results (`2026-12-02`) |
-| :--- | :--- | :--- | :--- | :--- |
-| **[`engines/inkling/`](engines/inkling/)** | **Inkling-2-Mini** 26.4B-A5.4B (`SQ-20` SF4/MX8, 3× looped core = 48 visits) + BF16 ViT | **256K** (`FP8`/`K8V8`), **512K** (`--kv-last-loop`), **1M** (`Hybrid K8V4` all-VRAM) | 5L `SWA-2048` `DFlash 2` (`40.3 MiB` flat KV, `72.4%` acc) / `DSpark` | **`714.6 tok/s`** med (**`716.1–717.1`** pk) high-effort math (`+7.2%` vs P3) · **`477.1 tok/s`** SPSC coding · **`644.9 tok/s`** short (**`3.00×`**) · **`420.3 tok/s`** @ 256K (**`8.25×`**) · **`14.06K / 24.3K tok/s`** prefill (`+10.3%`) · **`99.98%`** 220K KV reuse |
-| **[`engines/qfn/`](engines/qfn/)** | **Signal-2 Gyro-S** (`TQ1_0`), **ISTA** (`IQ3_S`), **Swift** (`IQ3_S`), **Looped Flash-Next** `T=2/3/4 LoopCD` | **256K** streamed (`INT8`/`K8V4`/`Q4_0`/`FP16`, 32K–64K GPU win) | TC `DFlash 2` (`K=6..8`) / `MTP-4` | **`270–300+ tok/s`** Signal-2 (`8.1K tok/s` 261K prefill) · **`143.4 tok/s`** ISTA `IQ3_S` · **`58.5–66.2 tok/s`** Looped `T=2` · **`48.6`** code / **`51.7 tok/s`** math Looped `T=4` (96 eff. L, `99.1%` VRAM hit, `1,151` 5.2K pf via `#7142` arena) |
-| **[`engines/q35-dense/`](engines/q35-dense/)** | **Qwen3.8-27B** & **DaisyRose-27B** (`Q6_K` / `UD-Q6_K_XL`, 64L Dense) + elastic ViT | **256K** all-VRAM `FP4` (`nvfp4`) | Sampled `MTP-4` (`98K` shortlist + 2.56 KB GPU Top-64) | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding · **`140.3 tok/s`** canonical math (`Q18` `+3.7%` samp+pen, `Q23` `+7.0%` PP) · **`119.2 tok/s`** @ 256K · **`99.4 tok/s`** 59/64 NVML auto-DMA |
-| **[`engines/hy4-flash/`](engines/hy4-flash/)** | **Hy4-Flash** 119B-A6.6B (`SQ-64` 63.1 GB, 384 experts, 4-tier hybrid) + SigLIP2 ViT | **128K** elastic `Q8` MLA (`0.24→1.94 GB`, `-753 MiB` `ivg` ring) | `DFly2` Tree-8 + `Splash` 128K Suffix Automaton | **`75.3 tok/s`** pk / **`71.0 tok/s`** (`38.3 ms/it`, `-4.5%`/step) math · **`59.1–74.4 tok/s`** coding (`35.7 ms/it`, `181 ms` Turn-2 `99.7%` reuse, `0` SSD) · **`2,378 tok/s`** 5.1K pf (`+23.2%` `H05`) · **`52.9 tok/s`** GPU vision |
-| **[`engines/maya/`](engines/maya/)** | **GLM-5.3-Flash Maya-S24** 321B-A18B (`94.7 GB`, 3-tier VRAM + DDR5 + NVMe) + `VLEND` ViT | **128K** all-GPU `INT8` NoPE-MLA (`1.05 GiB`) + 34L KDA | `DFlash 2` (`v3` 3-seg graphs + 16C `WIN_CPU_MERGE` + `MAY07`) / 1-tok KDA graphs | **`44.7–48.9`** med / **`49.5 tok/s`** pk warmed coding (**`6.60×`** vs pre-V01) · **`41.6–42.2 tok/s`** `T=1.0` think (`96.5%` acc) · **`47.2 tok/s`** Short24 (`+25.2%` `MAY07`) · **`1,939 tok/s`** 10.7K pf (`+6.1%`) · **`12.9–13.3 tok/s`** exact |
-| **[`engines/basalt/`](engines/basalt/)** | **DeepSeek-V4.1-Flash** (`242.1 GiB` `UD-IQ1_M`) & **Inkling Cyber v2** (`16.5 GiB` `NVFP4`, `#45–#46`) | **128K** `FP8/E2M1` (`920 B/tok`) · **256K / 1M** Hybrid `FP8`/`NVFP4` VMM | Embedded `DSpark` (`B=8`) + consensus `Suffix-3` | **Inkling Cyber (`#45/#46`):** **`468.5 tok/s`** math (`+6.0%` `A02` 32× sampler) · **`442.5–445.0`** 1M code · **`21.7–22.1K tok/s`** pf (`+51%`, `9–11.7 s` load) · **DS41 242G (`#38`):** **`50.6 tok/s`** `T=1.0` think (**`+130%`** vs pre-tune!) · **`28.9–33.2`** code (`2.24 s` TTFT, `+6.1%` `B04` pf) |
+<img src="charts/continuous-speed-timeline.png" alt="Continuous Stock-to-Latest Speed Progression Across All 6 Tuned CUDA Engines" width="900" />
 
-<img src="charts/all-engines-overview.png" alt="All 6 Tuned Engines Throughput and Memory Tier Placement on RTX 5090 + 9950X3D" width="860" />
+| Engine Folder | Binary (`#` Profiles) | Target Models & Quantization | Context / KV | Speculative Path | Stock / Init → Tuned Results (`2026-12-05`, `5cd8f99`) |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **[`engines/q4-lite/`](engines/q4-lite/)** | `strata-q4-lite.exe` (`#27–#34`) | **Qwen4-35B-A3B NVFP4** (`40L`, `10,240` all-GPU experts + FP8 PLE) & **Looped `T=3`** (`72` eff. L, `delta_rms_match`) | **256K / 512K / 1M** **BasinKV Rotated `INT8`** (`128K–256K` VRAM + DDR5) | Causal block-input `DFlash 2` (`106K` subset head, warp-ballot, `DF_PLE=1`) | **256K (`#27`):** `402.5 → 695.0 →` **`730.7 tok/s`** (**`1.82×`**, `80.1%` acc) · **`17.02K`** W4A4 prefill (**`2.60×`**) · **512K (`#29`):** `350.6` (`K8V4`) → **`720.2 tok/s`** (**`2.05×`**, `+12.5 pp` acc!) · **Looped `T=3` (`#33`):** **`419.4 tok/s`** (`72L`, `+18.3 pp` LCB v6) |
+| **[`engines/inkling/`](engines/inkling/)** | `strata-inkling.exe` (`#1–#7`) | **Inkling-2-Mini** 26.4B-A5.4B (`SQ-20` SF4/MX8, 3× looped core = `48` visits) + BF16 ViT | **256K** (`FP8`/`K8V8`), **512K** (`--kv-last-loop`), **1M** (`Hybrid K8V4`) | 5L `SWA-2048` `DFlash 2` (`40.3 MiB` flat KV, `72.4%` acc) / `DSpark` | **Short / Math (`#1`):** `215.0 → 644.9` (**`3.00×`**) / **`714.6 tok/s`** med math (**`3.32×`**, `717.1` pk) · **256K:** `51.0 →` **`420.3 tok/s`** (**`8.25×`**) · **`14.06K / 24.3K`** prefill · **`99.98%`** 220K KV reuse |
+| **[`engines/qfn/`](engines/qfn/)** | `strata.exe` (`#8–#9`, `#14–#15`, `#35`) | **Qwen3.8 Gyro-S v3** (`TQ1_0`, pruned to best text+vision), **Swift** (`IQ3_S-85G`), **Looped Gyro-S `T=2`** (`64L`) | **256K** streamed `INT8` (32K GPU win) | TC `DFlash 2` / **`xupremix` `DFlash2-v3-Universal`** / `MTP-4` | **Gyro-S v3 (`#8`):** `270.4 →` **`322.1 tok/s`** (`3.81×` 1.7K pf via `STREAM_MIN=64`) · **Looped `T=2` (`#35`):** `66.2` (`IQ3_S`) → **`146.8 tok/s`** (**`2.22×`**, `74.9%` acc, `100%` hit, `+27.1%` vs base drafter) · Swift `107–138 tok/s` |
+| **[`engines/q35-dense/`](engines/q35-dense/)** | `strata.exe` (`#10–#13`) | **Qwen3.8-27B Dense** (`Q6_K` / `UD-Q6_K_XL`, `64L`) + elastic ViT | **256K** all-VRAM `FP4` (`nvfp4`) | Sampled `MTP-4` (`98K` shortlist + `2.56 KB` GPU Top-64) | **All-VRAM (`#10`):** `51.9 → 119.2 → 146.5` code / **`169.6 tok/s`** short (**`3.27×`**) · `STRATA_Q36_CHUNK=1024` (`2×` prefill) · **59/64 DMA (`#13`):** `26.3 →` **`99.4 tok/s`** (**`3.78×`**) |
+| **[`engines/hy4-flash/`](engines/hy4-flash/)** | `maya-hy4f.exe` (`#16–#17`) / `strata-hy4.exe` | **Hy4-Flash** Uncensored `220B IQ2_XXS` (`#16–#17`) & `119B SQ-64` (4-tier, `0` SSD) + ViT | **256K / 128K** elastic `Q8` MLA (`-753 MiB` `ivg` ring) | Embedded `Q3_K` MTP / `DFly2` Tree-8 + `Splash` Suffix | **Uncens. 220B (`#16`):** **`88.4 tok/s`** peak think · **`64.8`** code · **`63.3`** math (`86.7%` VRAM hit, Dec 5 IEEE math fix + 12-bit DSA + single-read `hc_mixes`) · **SQ-64 119B:** `54.0 →` **`75.3 tok/s`** pk (**`1.39×`**) · `2,378` 5.1K pf (`+23.2%`) |
+| **[`engines/maya/`](engines/maya/)** | `strata-maya.exe` (`#18–#21`) | **GLM-5.3-Flash** Abliterated `Maya-M` (`#18–#21`, 45L ablate) & `Maya-S24` (`321B-A18B`, 3-tier) + `VLEND` ViT | **128K** all-GPU `INT8` NoPE-MLA (`1.05 GiB`) + 34L KDA | `DFlash 2` (`v3` 3-seg graphs + 16C `WIN_CPU_MERGE` + **`#1545`** coop fix) | **`Maya-S24` DF2:** `7.5 → 34.8 → 42.6 →` **`44.7–48.9` med / `49.5 pk`** (**`6.60×`**) · `1,939` 10.7K pf · **`Maya-M` (`#21`):** **`35.0`** math (`97.0%` acc) / `33.0` code + Dec 5 `#1545` coop-launch deadlock fix + 12-bit DSA + warp-ballot |
+| **[`engines/basalt/`](engines/basalt/)** | `strata-basalt.exe` (`#22–#26`) | **DeepSeek-V4.1-Flash** (`#22–#24` Uncens. `UD-IQ2_XXS` & `242.1 GiB` `IQ1_M`) & **Inkling Cyber v2** (`#25–#26` `NVFP4`) | **128K** `FP8/E2M1` (`920 B/tok`) · **256K / 1M** Hybrid `FP8`/`NVFP4` VMM | Embedded `DSpark` (`#1432` lossless `drawn_drafts`) + `Suffix-3` | **Cyber v2 (`#25/#26`):** `393.8 →` **`468.5 tok/s`** math (`+51%` 1M pf to **`21.7–22.1K`** via `take_room`, live `reasoning_effort: "off"` verified) · **DS41:** `22.0 →` **`50.6 tok/s`** `IQ1_M` thk (**`2.30×`**) · `35.7` `#23` IQ2 math + Dec 5 Win 9950X3D CCD pinning, `-1.25 GiB` scratch aliasing, `2.09×` TC indexer, `ik_llama #3102` MMQ |
 
-<img src="charts/before-after-speedups.png" alt="Before vs After Optimization Speedup Receipts Across All 5 CUDA Engines" width="860" />
+---
 
-<img src="charts/phase4-gains.png" alt="Phase 4 to Phase 5 and Post-Audit Cross-Engine Optimization Gains" width="860" />
+## Qwen4 NVFP4, BasinKV Rotated INT8 & All-Engine Visual Receipts
+
+<img src="charts/qwen4-basinkv-looped-progression.png" alt="Qwen4-35B-A3B NVFP4 Waves, BasinKV Rotated INT8 Discovery and Recurrent-Depth Looping" width="880" />
+
+<img src="charts/all-engines-overview.png" alt="All 6 Tuned CUDA Engines Throughput and Memory Tier Placement on RTX 5090 + 9950X3D" width="880" />
+
+<img src="charts/before-after-speedups.png" alt="Stock vs Tuned Speedup Receipts Across All 6 CUDA Engines" width="880" />
+
+<img src="charts/phase4-gains.png" alt="Phase 4-5 to Dec 3-5 Wave 2-3 Cross-Engine Speedup Jumps and Cold Prefill" width="880" />
 
 ```text
-Engine / Model                       Before -> After (tok/s)      Gain
-Inkling-2-Mini 26B (High-Eff Math)   666.7  -> 714.6 med (717 pk) +7.2% (14.06K pf +10.3%)
-Inkling-2-Mini 26B (Short / 256K)    215/51 -> 644.9 / 420.3      3.00x / 8.25x
-Inkling Cyber v2 (#45 / #46 1M)      442/14K-> 468.5 / 21.7–22.1K +6.0% (A02) / +51% pf / 5x load
-Signal-2 Gyro-S TQ1_0 (256K)           —    -> 270.4 / 292.2 Q4   99.0% VRAM hit
-Looped Flash-Next T=4 96L (#43)      44.4   ->  48.6 code / 51.7  +9.5% (#7142 arena, 99.1% hit)
-Qwen3.8-27B Dense (256K Code / DMA)  52/26  -> 146.5 / 99.4       2.82x / 3.78x (140.3 math, Q18/Q23)
-Hy4-Flash 119B (SQ-64, 0 SSD)        54.0   ->  75.3 pk / 71.0    +39% (35.7/38.3ms/it, H05 +23% pf)
-GLM-5.3 Maya 321B (#36 DFlash2)       7.5   ->  44.7 med / 49.5pk 6.60x (+16% pk vs P4, 47.2 MAY07)
-DeepSeek-V4.1 242G (#38 Fast)        22.0   ->  50.6 thk / 28.9+  +130% thk (+46% vs P4, 2.24s TTFT)
+Engine / Model                           Stock / Init -> Tuned (tok/s)    Gain
+Qwen4-35B NVFP4 256K (#27, W4A4 pf)      402.5 / 6.5K -> 730.7 / 17.02K   1.82x dec / 2.60x pf
+Qwen4-35B NVFP4 512K (#29, BasinKV)      350.6 (K8V4) -> 720.2 (Rot-INT8) 2.05x (+12.5 pp acc!)
+Looped Qwen4 T=3 72L (#33, 0 LoRA)       (New Dec 5)  -> 419.4 (79.2%acc) +18.3 pp LCB v6
+Inkling-2-Mini 26B (#1 Short / Math*)    215.0        -> 644.9 / 714.6*   3.00x / 3.32x* (14.1K pf)
+Inkling-2-Mini 26B (#1 256K Deep)         51.0        -> 420.3 (476 pk)   8.25x
+Inkling Cyber v2 NVFP4 (#25 / #26 1M)    394 / 14.3K  -> 468.5 / 22.14K   1.19x dec / +51% 1M pf
+Qwen3.8 Gyro-S v3 TQ1_0 (#8)             270.4        -> 322.1 (3.15K pf) 3.81x short prefill
+Looped QFN T=2 64L (#35 xupremix DF2v3)   66.2 (IQ3S) -> 146.8 (100% hit) 2.22x (+27.1% vs base df)
+Qwen3.8-27B Dense (#10 VRAM / #13 DMA)   51.9 / 26.3  -> 169.6 / 99.4     3.27x / 3.78x
+Hy4-Flash (SQ64 119B / #16 Uncens 220B)   54.0        -> 75.3 / 88.4 pk   1.39x (+23.2% 5.1K pf)
+GLM-5.3 Maya 321B (S24 DF2 / #21 M)        7.5        -> 44.7-49.5 / 35.0 6.60x peak (#1545 fix)
+DeepSeek-V4.1 242G (IQ1_M / #23 IQ2)      22.0        -> 50.6 / 35.7      2.30x (+130%, CCD+MMQ)
 ```
 
 ---
@@ -72,23 +86,23 @@ Roughly **80% of the wins in this repository are hardware-agnostic** (applicable
 | Playbook | Scope | Highlights |
 | :--- | :---: | :--- |
 | **[`gpu-portability-beyond-blackwell.md`](techniques/gpu-portability-beyond-blackwell.md)** | **All GPUs & OSes** | Transfer map across Ampere/Ada/Hopper/Blackwell/RDNA3/ARM64/AVX2/AVX-512 + sizing rules for 16–96 GB GPUs & PCIe Gen4/Gen5 |
-| **[`rustingstrata-clean-room-ports.md`](techniques/rustingstrata-clean-room-ports.md)** | **All GPUs & OSes** | How the **`RustingStrata v1.3.6` (Rust)** audit improved our engines across all **8 clean-room MIT ports (`P1–P8`)** + 8 anti-steals |
+| **[`rustingstrata-clean-room-ports.md`](techniques/rustingstrata-clean-room-ports.md)** | **All GPUs & OSes** | Clean-room MIT ports (`P1–P8`) + 8 anti-steals |
 | **[`windows-os-acls-privileges-and-loader.md`](techniques/windows-os-acls-privileges-and-loader.md)** | **All Windows Hosts** | NTFS model/cache **ACLs (`icacls`)**, Defender exclusions, **`SeLockMemoryPrivilege` + 2 MiB Large Pages**, `MmSystemCacheWs` (`B1`), post-load Working-Set trim (`12–33 MiB`), NVML `MemV2` + DXGI budget, `TdrDelay`, `DRIVE_REMOTE` SMB guard |
-| **[`speculative-decoding-and-kv-quantization.md`](techniques/speculative-decoding-and-kv-quantization.md)** | **All GPUs** | Pure-SWA `DFlash 2`, `DFly2` Tree-8 + `Splash` Suffix Automaton, unanimous `n=3` `SuffixDrafter`, `Suffix-3` consensus gate, `--draft-model`/`EAGLE3`, `short_oob>4`, GPU Top-64 (`2.56 KB` D2H), KV-only MTP, Hybrid `SWA-K8V8 + Global-K8V4`, FWHT 4-bit KV, `ivg` ring |
-| **[`hybrid-vram-ddr5-nvme-and-windows-wddm.md`](techniques/hybrid-vram-ddr5-nvme-and-windows-wddm.md)** | **16–48 GB + RAM/NVMe** | 3-tier & 4-tier MoE tiering, zero-event mapped doorbells (`__threadfence_system()`), expert-boundary slabs, DDR5 prefetch-vs-PCIe contention gate, `Second-Sight` 16 MiB pinned NVMe cache, interleaved `2x` dense layer DMA |
-| **[`looped-transformers-loopcd-and-cvec.md`](techniques/looped-transformers-loopcd-and-cvec.md)** | **All GPUs** | Fixed-depth (`Inkling`) vs variable-depth (`Looped Flash-Next T=2/3/4`, 64–96 eff. layers), `LoopCD omega=0.15`, multi-pass LoRA hooks, and runtime abliteration control vectors (`--cvec-mode` / `--cvec-dir`) |
-| **[`multimodal-vision-and-zero-idle-vram.md`](techniques/multimodal-vision-and-zero-idle-vram.md)** | **All GPUs** | All 5 zero-idle-VRAM GPU Vision designs: lazy BF16 ViT + phase-union scratch + `ImageEmbedCache`, `VLEND`/`VRECLAIM`, Tensor-Core SigLIP2 + `vcache` regrowth + M-RoPE `pos.delta` CUDA-graph preservation |
-| **[`serving-grammar-tool-safety-and-telemetry.md`](techniques/serving-grammar-tool-safety-and-telemetry.md)** | **All GPUs & OSes** | `<tool_call>` penalty exemption, DRY, bounded DoS-safe `json_schema -> GBNF`, `--preserve-thinking`, `Hy4OutputParser` fix, SSRF DNS-pinned guard, `TCP_NODELAY` SSE, `/tokenize` & `/detokenize`, Go TUI + 7-view Monitor |
-| **[`blackwell-sm120a-pdl-and-zero-spill.md`](techniques/blackwell-sm120a-pdl-and-zero-spill.md)** | **Hopper / Blackwell** | `120a-real` block-scaled MMA, `LOCAL:0` zero-spill hygiene, CUDA Graph PDL rewriter + `TF1` `__restrict__`/`__ldg` coherency fix, DSMEM clusters, `L2::evict_first`, `99 KB` smem cap |
-| **[`zen5-9950x3d-vcache-and-avx512.md`](techniques/zen5-9950x3d-vcache-and-avx512.md)** | **x86 & ARM CPUs** | Asymmetric CCD0 (`96 MiB` V-Cache) Windows pinning, isolated `/arch:AVX512` VBMI/BITALG/VNNI (`0.115 ms/exp`) + AVX2/AVX-VNNI/NEON auto-dispatch, wait-free pools (`seq_cst`), 1-socket vs dual-Xeon traps |
+| **[`speculative-decoding-and-kv-quantization.md`](techniques/speculative-decoding-and-kv-quantization.md)** | **All GPUs** | **BasinKV Rotated `INT8` vs V4 trap (`+105%` on Qwen4 512K)**, Qwen4 causal block-input `DFlash 2` + 106K subset + warp-ballot + `DF_PLE=1`, Basalt `#1432` lossless `drawn_drafts`, Pure-SWA `DFlash 2`, `DFly2` Tree-8 + `Splash`, GPU Top-64, Hybrid `SWA-K8V8 + Global-K8V4` |
+| **[`hybrid-vram-ddr5-nvme-and-windows-wddm.md`](techniques/hybrid-vram-ddr5-nvme-and-windows-wddm.md)** | **16–48 GB + RAM/NVMe** | 3-tier & 4-tier MoE tiering, Basalt `#1469` unconditional WDDM `nvml_free`, `cuMemSetAccess` 20× retry, `-1.25 GiB` DS41 scratch aliasing, `#1356` direct RAM-tier NVMe reads, `STRATA_KV_PREFETCH=1`, lock-free/spin PLE IOCP, zero-event mapped doorbells, `Second-Sight` |
+| **[`looped-transformers-loopcd-and-cvec.md`](techniques/looped-transformers-loopcd-and-cvec.md)** | **All GPUs** | **Looped Qwen4 `T=3` (`72L`, `delta_rms_match`, `419.4 tok/s`, `+18.3 pp` LCB v6)**, **Looped QFN `T=2` (`64L`, `xupremix` `DFlash2-v3`, `146.8 tok/s`)**, `alesha-pro PR #4` GDN vheads LoRA fix, `LoopCD omega=0.15`, runtime `cvec` steering |
+| **[`multimodal-vision-and-zero-idle-vram.md`](techniques/multimodal-vision-and-zero-idle-vram.md)** | **All GPUs** | Zero-idle-VRAM GPU Vision across all 6 engines: lazy BF16 ViT + `ImageEmbedCache`, `VLEND`/`VRECLAIM`, Tensor-Core SigLIP2 + `vcache` regrowth + M-RoPE `pos.delta`, Qwen4 `951 MiB` on-demand `SafeVision` (`526.6 tok/s`) |
+| **[`serving-grammar-tool-safety-and-telemetry.md`](techniques/serving-grammar-tool-safety-and-telemetry.md)** | **All GPUs & OSes** | Live `POST /settings {"reasoning_effort": "off"}` → `none`, stray `<tool_call>` inner-opener rescan, Qwen4 `StormDetector`/`#8215`/`#8073`/`#7546`, UTF-8 Windows streams & UTF-16 surrogate safety, `<tool_call>` penalty exemption, DoS-safe GBNF, `TCP_NODELAY` SSE, 35-profile Go TUI + 7-view Monitor |
+| **[`blackwell-sm120a-pdl-and-zero-spill.md`](techniques/blackwell-sm120a-pdl-and-zero-spill.md)** | **Hopper / Blackwell** | `120a-real` block-scaled MMA, `LOCAL:0` zero-spill, native `STRATA_LFUSE=1`, `RPW=1/2`, `PER=8` `redux.sync` router, 12-bit shared-histogram DSA/QSA top-k, `#1455` `2.09×` TC indexer, `#1545` cooperative-launch deadlock fix, `ik_llama #3102` MMQ, `FreeToken #967` single-read `hc_mixes`, Inkling pigeonhole tile bound, PDL `TF1` coherency |
+| **[`zen5-9950x3d-vcache-and-avx512.md`](techniques/zen5-9950x3d-vcache-and-avx512.md)** | **x86 & ARM CPUs** | Asymmetric CCD0 (`96 MiB` V-Cache) Windows pinning, **Basalt `27dc0beb` Win `SetThreadGroupAffinity` fix**, Strata `#7930` AVX PLE dequant fix, isolated `/arch:AVX512` VBMI/BITALG/VNNI (`0.115 ms/exp`), wait-free pools (`seq_cst`), 1-socket vs dual-Xeon traps |
 
 ---
 
 ## Methodology, Guardrails & Sanitized Templates
 
-- **[`METHODOLOGY.md`](METHODOLOGY.md)** — Verification gates (`LOCAL:0`, KL/unit-test parity, A/B discipline) and the complete **"Do Not Re-Try" / Bisected Regression Ledger** (saves hours of re-testing dead ends on RTX 5090 + 9950X3D).
-- **[`profiles/profiles.template.json`](profiles/profiles.template.json)** — All 46 tuned profile definitions with machine-local paths replaced by `<MODELS_DIR>`, `<STRATA_DATA_DIR>`, `<CACHE_DIR>`, and `<WORK_DIR>`.
-- **[`charts/`](charts/)** — 12 dark-theme benchmark & quality charts (`all-engines-overview.png`, `before-after-speedups.png`, `phase4-gains.png`, `hybrid-tier-breakdown.png`, `q35-qfn-scaling.png`, `maya-1socket-ab.png`, plus `progression.png`, `drafters.png`, `kv-quality.png`, `context-scaling.png`, `kv_256k_chart.png`, `tradeoff_chart.png`).
+- **[`METHODOLOGY.md`](METHODOLOGY.md)** — Verification gates (`LOCAL:0`, KL/unit-test parity, A/B discipline) and the complete **"Do Not Re-Try" / Bisected Regression Ledger** (including BasinKV Qwen4 V4 coding collapse, `--no-prefill-borrow` + `--prefill auto` trap, `--rope-scaling yarn` trap, `#1545` cooperative-launch deadlock, and architectural tradeoffs vs standalone `Qwen4-Basalt-NVFP4` / `loopedqwen` / `BasinKV+llama.cpp`).
+- **[`profiles/profiles.template.json`](profiles/profiles.template.json)** — All **35 verified tuned profiles (`#1–#35`, `5cd8f99`)** with machine-local paths replaced by `<MODELS_DIR>`, `<STRATA_DATA_DIR>`, `<CACHE_DIR>`, and `<WORK_DIR>`.
+- **[`charts/`](charts/)** — **15 dark-theme charts**: 3 new continuous progression showcases (`tunes-hero-progression.png`, `continuous-speed-timeline.png`, `qwen4-basinkv-looped-progression.png`), 6 updated multi-engine charts (`all-engines-overview.png`, `before-after-speedups.png`, `phase4-gains.png`, `hybrid-tier-breakdown.png`, `q35-qfn-scaling.png`, `maya-1socket-ab.png`), plus 6 legacy deep-dive charts (`progression.png`, `drafters.png`, `kv-quality.png`, `context-scaling.png`, `kv_256k_chart.png`, `tradeoff_chart.png`).
 
 ---
 

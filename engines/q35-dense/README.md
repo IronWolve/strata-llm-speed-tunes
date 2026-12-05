@@ -1,7 +1,7 @@
-# Q35 / Q36 Dense Engine (`Qwen3.8-27B` & `DaisyRose-27B`, 256K All-VRAM)
+# Q35 / Q36 Dense Engine (`Qwen3.8-27B`, `#10–#13`, 256K All-VRAM)
 
-**Target Models:** 64-layer dense `Qwen3.8-27B` (`Q6_K` `21.47 GiB`, `UD-Q6_K_XL` `22.64 GiB`) & `DaisyRose-27B` (`Q6_K`) — 48 GDN linear-attention + 16 full-attention (`24Q / 4KV`, `HD=256`) + embedded `blk.64` MTP-4 head  
-**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
+**Target Models:** 64-layer dense `Qwen3.8-27B` (`Q6_K` `21.47 GiB`, `UD-Q6_K_XL` `22.64 GiB`) — 48 GDN linear-attention + 16 full-attention (`24Q / 4KV`, `HD=256`) + embedded `blk.64` MTP-4 head  
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + Dec 4–5 Wave 1–3 (`5cd8f99` / build `a25df6c`)  
 **Binary:** `strata.exe --engine q35`  
 **Spill Status:** `LOCAL:0` (`0` register spills, CUDA 13.5 `120a-real`)
 
@@ -11,10 +11,10 @@
 
 | Profile | Placement | Measured Speed | Key Telemetry |
 | :--- | :--- | :--- | :--- |
-| **`Qwen3.8-27B` `Q6_K`** (`#20`) | `64/64` + `blk.64` all-VRAM, `token_embd` pinned RAM | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding · **`140.3 tok/s`** canonical math (`132.7–142.0` warm, `112.5–122.1` greedy) · **`119.2 tok/s`** @ 256K | `HEAD_Q8` (`+9.4%`), GPU Top-64 (`2.56 KB` D2H), `Q18` (`+3.7%` samp+pen), `Q23` (`+7.0%` cold PP) |
-| **`Qwen3.8-27B` `UD-Q6_K_XL`** (`#21`) | `64/64` all-GPU (`<1.3G` desktop) or NVML auto-DMA | **`110.9+ tok/s`** all-GPU | `HEAD_Q8` saves `~730 MiB` VRAM + NVML WDDM floor prevents `8 tok/s` paging cliff |
-| **`UD-Q6_K_XL` + Vision** (`#22`) | Auto `1,450 MiB` free VRAM + elastic `mmproj-F16` | **`67.1+ tok/s`** text · **`56.2 tok/s`** GPU vision | Zero WDDM eviction during on-demand ViT (`980 MiB`) |
-| **`UD-Q6_K_XL` 2G-Reserve DMA** (`#23`) | **`59/64` VRAM + 5L (`1.66 GiB`) `2x` async PCIe 5.0 DMA** | **`99.4 tok/s`** sampled coding (**`+49%`**) · **`88.3 tok/s`** greedy | `HEAD_Q8` unlocked `59/64` with full `2x` double-buffered DMA + `--mtp 4` |
+| **`Qwen3.8-27B` `Q6_K`** (`#10`) | `64/64` + `blk.64` all-VRAM, `token_embd` pinned RAM | **`169.6 tok/s`** short · **`146.5 tok/s`** sampled coding · **`140.3 tok/s`** canonical math (`132.7–142.0` warm, `112.5–122.1` greedy) · **`119.2 tok/s`** @ 256K | `HEAD_Q8` (`+9.4%`), GPU Top-64 (`2.56 KB` D2H), `Q18` (`+3.7%` samp+pen), `Q23` (`+7.0%` cold PP), **`STRATA_Q36_CHUNK=1024`** (`2×` prefill on `>512`-tok prompts!) |
+| **`Qwen3.8-27B` `UD-Q6_K_XL`** (`#11`) | `64/64` all-GPU (`<1.3G` desktop) or NVML auto-DMA | **`110.9+ tok/s`** all-GPU | `HEAD_Q8` saves `~730 MiB` VRAM + NVML WDDM floor prevents `8 tok/s` paging cliff *(keep default chunk `512` on `#11` due to `839 MiB` free)* |
+| **`UD-Q6_K_XL` + Vision** (`#12`) | Auto `1,450 MiB` free VRAM + elastic `mmproj-F16` | **`67.1+ tok/s`** text · **`56.2 tok/s`** GPU vision | Zero WDDM eviction during on-demand ViT (`980 MiB`) |
+| **`UD-Q6_K_XL` 2G-Reserve DMA** (`#13`) | **`59/64` VRAM + 5L (`1.66 GiB`) `2x` async PCIe 5.0 DMA** | **`99.4 tok/s`** sampled coding (**`+49%`**, **`3.78×`** vs UVA) · **`88.3 tok/s`** greedy | `HEAD_Q8` unlocked `59/64` with full `2x` double-buffered DMA + `--mtp 4` |
 
 <img src="../../charts/q35-qfn-scaling.png" alt="Q35 Dense Qwen3.8-27B Progression and Offload Modes" width="820" />
 

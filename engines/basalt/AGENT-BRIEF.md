@@ -29,7 +29,15 @@ Inkling-2-Mini Cyber v2 (16.48 GiB NVFP4 .basalt, 256K FP8 & 1M Hybrid FP8/NVFP4
      ExpertTier RAM-guard view + WDDM stream flushes (#1040), raw image SHA-256 vision cache
      before PIL normalize + compress_level=1 (#1082), MSVC AVX-512 NVFP4 __mmask64 (#1125),
      single-pass mhc_plain (#1146), and inkling2 SWA visit_row_bytes(true) NVFP4 KV fix (#1175).
-5. Guardrails:
+5. Dec 5 Wave 1-3 Upgrades (a25df6c):
+   - Fix Windows --pool-affinity auto no-op via SetThreadGroupAffinity (27dc0beb, cpu.cpp), unconditional
+     nvml_free on paged WDDM drivers (#1469), 20x cuMemSetAccess retry (pin-vmmretry), DS41 kv_valid_/slot-0
+     restore (51303567), inkling2 routed_ids_ spill-slot bug (a72a49ec) & grid.y=65535 1M split (3a47ccc3),
+     shared CUDA runtime (d3a06b4c), -1.25 GiB DS41 scratch aliasing (fc16f1da), direct RAM-tier NVMe reads
+     (#1356), 1-GPU inter-layer pump (6da1a103), lock-free/spin PLE (cce2964d), lossless drawn_drafts DSpark
+     (#1432), 2.09x SM120a TC indexer (#1455), ik_llama #3102 MMQ, FreeToken #967 single-read hc_mixes + PDL,
+     and wavecut redux.sync router.
+6. Guardrails:
    - Compile with -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120-real (verify LOCAL:0).
    - NEVER leave v0.6.2 default batch_slots=64 (inkling2) or batch_slots=8 (deepseek41) uncapped
      on 32 GiB GPUs: pass --max-running 2 for Inkling Cyber v2 (-46 s startup, -1.33 GiB VRAM)
