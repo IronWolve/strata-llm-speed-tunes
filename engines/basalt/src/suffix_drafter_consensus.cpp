@@ -1,6 +1,7 @@
 // Extracted function: Continuation-Consensus Band Ranking & Ambiguous Short-Match Yield Gate (TF5)
-// Source path: basalt-repo/src/spec/suffix_drafter.cpp (against jesdga95/basalt v0.6.0 + TensorFold #2638)
-// This adaptation retains only the highest-band candidates during collection.
+// Source path: basalt-repo/src/spec/suffix_drafter.cpp (against jesdga95/basalt v0.6.2+ + TensorFold #2638)
+// Retains only the highest-band candidates during collection (PR #1 by Mainkill1) while preserving
+// cross-slot deduplication across band resets via `seen[2 * WAYS]`.
 // Effect: Ranks suffix matches by match-length band (>=32, >=16, >=8, <8) + next-token consensus
 //         votes across WAYS slots, and yields to neural DSpark (`return 0`) when a short match
 //         (len < 5) has < 50% agreement across >= 3 occurrences -> 86-94% coding draft acceptance.
@@ -16,7 +17,8 @@ int SuffixDrafter::propose(int max_k, int32_t* out) {
     };
     struct Cand { size_t end; int len; int32_t next; };
     Cand cands[2 * WAYS];
-    int nc = 0, top_band = -1;
+    size_t seen[2 * WAYS];
+    int nc = 0, nseen = 0, top_band = -1;
     auto band_of = [](int len) { return len >= 32 ? 3 : len >= 16 ? 2 : len >= 8 ? 1 : 0; };
 
     for (const Slot* s : slots) {
@@ -25,9 +27,10 @@ int SuffixDrafter::propose(int max_k, int32_t* out) {
             const size_t p = s->pos[w];
             if (p >= cur) continue;
             bool dup = false;
-            for (int i = 0; i < nc; ++i)
-                if (cands[i].end == p) { dup = true; break; }
+            for (int i = 0; i < nseen; ++i)
+                if (seen[i] == p) { dup = true; break; }
             if (dup) continue;
+            seen[nseen++] = p;
             int len = 0;
             while (len < max_match_ && len <= (int) p && hist_[p - len] == hist_[cur - len]) ++len;
             if (len < min_match_) continue;

@@ -83,3 +83,28 @@ c++ -std=c++17 -O3 -DBEFORE='"/tmp/basalt-before.cpp"' \
 /tmp/basalt-consensus
 /tmp/basalt-consensus --bench
 ```
+
+*(Post-merge note: `engines/basalt/src/suffix_drafter_consensus.cpp` and live `basalt-repo/src/spec/suffix_drafter.cpp` were updated with a 3-line `size_t seen[2 * WAYS]` deduplication guard so resetting `nc = 0` on a higher band never re-scans previously checked lower-band positions across `slots[0]` / `slots[1]`.)*
+
+---
+
+## RTX 5090 CUDA (`sm_120a`) Replication of the Exact `replay.py` Fixtures
+
+To compare against the Radeon 8060S Vulkan MoE measurements from the opposite hardware regime, all five exact `replay.py` source-edit fixtures plus HumanEval/6 (greedy and sampled seeds `23, 41, 79` at `T=0.7, top_p=0.95`) were run live on a single **RTX 5090 (`32 GiB` GDDR7, `sm_120a`)** serving **`strata-basalt.exe` Profile `#10` (`Qwen3.8-27B QUASAR NVFP4 256K`, embedded `DFlash2`, `INT8` KV)** with `--prompt-cache 0 --conversation-cache-disk-mib 0` (`cache_n == 0` verified on every request, medians of 3 trials per speculated arm).
+
+All five source-edit fixtures passed **100% byte-for-byte (`3/3`)** with **identical output token counts (`214, 220, 217, 214, 217`) and bit-identical SHA-256 hashes** to `trials.csv`:
+
+| Fixture (`cache_n = 0`) | Radeon 8060S (`short → two-stage`) | RTX 5090 `--spec 0` | RTX 5090 `--spec 8` DF2 | RTX 5090 `--spec 16` DF2 | RTX 5090 `--spec 16` + Suffix-3 | Wall (`--spec 16 + Sfx3`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `copy` (`214` out, `f54486d9`) | `56.21 → 100.24` (`3.50 s`) | `91.4 tok/s` | `540.5 tok/s` | `889.4 tok/s` | **`959.2 tok/s`** | **`0.318 s`** |
+| `repeat-edit` (`220` out, `078f2261`) | `57.82 → 108.85` (`3.72 s`) | `90.5 tok/s` | `542.5 tok/s` | `871.6 tok/s` | **`998.6 tok/s`** (peak `1,023.7`) | **`0.325 s`** |
+| `one-line-edit` (`217` out, `92344151`) | `53.20 → 76.15` (`4.23 s`) | `90.6 tok/s` | `558.7 tok/s` | `863.2 tok/s` | **`897.4 tok/s`** | **`0.345 s`** |
+| `many-edits` (`214` out, `eeef0708`) | `48.64 → 48.73` (`5.72 s`) | `91.8 tok/s` | `547.3 tok/s` | **`871.0 tok/s`** | `858.4 tok/s` | **`0.342 s`** |
+| `long-edit` (`7.1K` in, `217` out) | `49.98 → 71.87` (`19.56 s`) | `88.4 tok/s` | `521.9 tok/s` | **`805.5 tok/s`** | `748.0 tok/s` | **`0.776 s`** (`423 ms` pf) |
+| HumanEval/6 greedy | `46.39 → 46.53` (`3.52 s`) | — | `507.2 tok/s` | `696.9 tok/s` | **`708.6 tok/s`** | **`0.237 s`** |
+| HumanEval/6 sampled (`23/41/79`) | `46.49 → 46.50` (`1` hash) | — | `496.1` (`3` hashes) | `677.6` (`3` hashes) | **`692.3`** (`3` hashes, `4/4` parity/seed) | **`0.245 s`** |
+
+### Architectural Contrast & Follow-Up Findings
+- **Why Dense 27B Blackwell has no `K=16` valley (while Radeon 8060S MoE does):** On `copy`, Radeon 8060S MoE per-step verify latency climbs from `42.6 ms` (`cap-0`, `1.00×`) → `131.0 ms` (`cap-7`, `3.07×`) → `235–273 ms` (`cap-16`, `5.52×–6.40×`, creating the `56.3 → 53.5 tok/s` valley before flattening at `cap-24..64`). On RTX 5090 Dense 27B Tensor Cores, `T = 1 → 8 → 16` scales only `10.94 → 13.65 → 15.04–15.94 ms` (`1.00× → 1.25× → 1.37–1.46×`), so `--spec 8 → 16` wins unconditionally everywhere (`+37%` to `+59%`!), and adding `--suffix-draft` adds another `+4%–+15%` on copy/repeat/one-line-edit.
+- **Noisy long prompts still validate confirmation gating on CUDA:** On `long-edit`'s 420-line archive, `--suffix-draft 3` proposed 15 extra tokens and dipped `805.5 → 748.0 tok/s` (`-7.1%`). On Sparse MoE (`Inkling-2-Mini` 128×8 `--spec 12`), `--suffix-draft 3` delivered a much larger `+26%–+29%` boost on copy/edit prompts, mirroring the Radeon MoE pattern.
+- **Open follow-up checks noted on PR #1:** (1) Isolate conditional sampler cloning on `IFEval/1000` (which diverged 4 ways across arms) vs benign RADV batch-size FP drift; (2) test sampled parity at higher entropy (`T=0.8, top_p=1.0, top_k=0`) since `sampled-coding` collapsed to identical greedy hash `c249ca04...` across all 30 runs at `T=0.7, top_p=0.95`.

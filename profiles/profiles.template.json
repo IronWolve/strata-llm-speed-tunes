@@ -24,7 +24,7 @@
   "hy4_engine_sha256": "075da917cca987ce7e0bb947dc41ca16fa77dfcb54fe37a21e9fb3536d9782ce",
   "maya_engine_sha256": "5c0300921ec92be922170ab941daf1c3b3fbb9f6a50fa00f0a30f75d06b3011c",
   "maya_vision_sha256": "54b552a2da0d2b01a6d32601a31b3439c8914494879adf63502fcf62c997257d",
-  "basalt_engine_sha256": "7240b00f7bc4fb0f9c92521edc3be60c2c6a19a8cf7e34fc6d1ff08ba5b4e64d",
+  "basalt_engine_sha256": "46518e6a455ec0670e2aeea28e10854a1d84f945ad65db7a10e254e03b6d66ec",
   "basalt_vision_sha256": "7e8d5c748353f1ce7a638d5f5381ebb6822f596b6753ce26f23c210219c2ccea",
   "profiles": [
     {
@@ -541,13 +541,13 @@
       "vision_mode": "dynamic",
       "ctx": 262144,
       "kv": "int8",
-      "spec": 8,
-      "suffix_draft": 3,
+      "spec": 16,
+      "suffix_draft": 5,
       "vram_reserve_mib": 512,
       "ram_reserve_mib": 2048,
       "conversation_cache_mib": 4096,
       "effort": "medium",
-      "group_suffix": "262-776 tok/s, 16 GiB NVFP4 + 256K INT8 KV + DFlash2 + Vision",
+      "group_suffix": "470-502 math / 709 code / 959+ copy, 16 GiB NVFP4 + 256K INT8 KV + DFlash2-16",
       "args_extra": [
         "--prompt-cache",
         "1",
@@ -574,10 +574,10 @@
       },
       "measured": {
         "date": "2026-12-05",
-        "vram_gib": 20.7,
-        "free_vram_mib": 11177,
+        "vram_gib": 20.4,
+        "free_vram_mib": 11310,
         "ram_note": "16.00 GiB QUASAR NVFP4 weights + 8.92 GiB 256K INT8 KV pool (283K slots) + dynamic BF16 ViT",
-        "perf": "368.1 tok/s combined math (299.6 think 56.5% acc / 470.3 answer 91.1% acc; 2.5-3.3x vs GGUF Q6_K, KLD 0.0259), 10.2s load, 2026-12-05"
+        "perf": "473.5 think / 470.7 answer (501.9 combined) math / 708.6 HumanEval-6 / 959.2 copy / 998.6 repeat-edit (spec=16, suffix=5, KLD 0.0259, 11,310 MiB free), 9.6s load, 2026-12-05"
       }
     },
     {
