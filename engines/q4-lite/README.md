@@ -59,3 +59,19 @@
 - **NEVER leave `"STRATA_DF2_HEAD": "native"` in config:** Blocks the 106K subset draft head (`57.2%` more draft GEMV rows for zero quality benefit).
 - **NEVER run Looped Qwen4 `T=3` without `delta_rms_match`:** Breaks hidden-state norm calibration across recurrent passes `p=1..2`.
 - **Why not replace `strata-q4-lite.exe` with standalone `BasinKV+llama.cpp`, `maya-qwen4moe`, or a duplicate `43.1 GiB` `.basalt` pack?** `BasinKV+llama.cpp` lacks Blackwell NVFP4/DFlash2 kernels (`~5–7×` slower decode, Windows Experimental); `maya-qwen4moe` v1.2.0 GPU backend is incomplete preview; `Qwen4-Basalt-NVFP4` is strong on disk-unconstrained rigs (and its dynamic 768-row context vocab is worth porting) but costs `+43.1 GiB` extra disk vs `0 GB` extra disk on `strata-q4-lite.exe`.
+
+
+---
+
+## Dec 6 Phase 6 & Wave 3C / Wave 1 Receipts (`04d3a60`, `3,396` Kernels, `LOCAL:0`)
+
+1. **Full 10-Kernel DFlash2 PDL Chain + Pre-Verdict Context K/V Overlap (`+3.8%` `#16` / `+3.2%` `#19`, `100%` Bit-Exact):**
+   - Wired `launch_pdl` + constant weight preloads before `pdl_wait()` across all 10 `dflash2.cu` kernels and overlapped T-row DF2 context K/V commit under target `lm_head` (`#16` 3-prompt ABBA `514.2 → 533.9 tok/s`, `782.3` math; `#19` Loop `T=3` `296.2 → 305.8 tok/s`, `435.6` math; bit-exact greedy parity).
+2. **`#21` 1M Looped `T=3` Reserve Tuning (`3072 → 2048 MiB`, `+41.0%`):**
+   - Eliminated 593 spilled experts (`9,647 → 10,240/10,240` GPU experts) and restored the zero-doorbell CUDA graph on 1M Looped `T=3` (`212.2 → 299.1 tok/s` weighted, `419.2` math, `2,415 MiB` free, bit-exact with `#19`).
+3. **Wave 3C `STRATA_SELECT_F16=1` (`+5.5%` 110K Prefill, `4/4` Monotonic ABBA):**
+   - Ported 3-term FP16 Tensor Core QSA block scorer (`hi.hi + hi.lo + lo.hi` for `reach >= 2048` blocks) into `qsa_select.cu` (adopted across all QSA profiles `#7–#8, #12, #16–#21`): 110,446-tok single-slot ABBA on `#16` improved **`15,187 → 16,017 tok/s` (`+5.5%`, `-378 ms`, `100%` needle recall)**.
+   - Ported `B2` Win11 `FILE_FLAG_NO_BUFFERING` `SubmitRetry` (`direct_file.cpp`) and kept `STRATA_NVFP4_LDS_NT8=0` (`-4.2%` ABBA due to `64→120` regs/thread) and `STRATA_NVFP4_SCALE_LUT=0` (`-0.5%` neutral) strictly opt-in.
+4. **Wave 1 `Z3–Z4` Mirrored ABBA Rejections (Kept OFF):**
+   - `STRATA_VHEAD_BITPLANE=1`: **`-15.0%` regression** (`447.6 → 380.9 t/s`; `5.42 → 6.56 ms/round` code).
+   - `STRATA_DENSE_I8_TC_MIN_T=2 / 4`: **`+5.0%..+20.7%` slower per verify round** (`7.44 → 7.81/7.94 ms/round` math) + breaks greedy SHA parity → keep default `MIN_T=9`.

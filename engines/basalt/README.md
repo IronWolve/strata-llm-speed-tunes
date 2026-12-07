@@ -61,3 +61,22 @@
 - **Never cherry-pick `c-d5001e12` (batch `ExpertTier` promote):** Upstream PR `#1051` measured `-4%` decode regression.
 - **Never raise `--draft-experts` above `32` on 32 GiB VRAM:** Starves main-model VRAM expert tier.
 - **Never skip Windows Defender exclusions:** `WdFilter.sys` kills 4 KiB overlapped IOCP Engram/expert reads.
+
+
+---
+
+## Dec 6 Waves 1–4 Breakthroughs (`04d3a60`, `6,029` Kernels, `LOCAL:0`)
+
+1. **NEW `#22` `Qwen4-35B-A3B NVFP4` Basalt 256K (`1,167.8 tok/s` Peak Struct / `875.0` Weighted / `34.4K` 16K Prefill):**
+   - Compiled with `-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"`: all `10,240/10,240` NVFP4 experts in VRAM (`16.9 GiB`, 0 spill) + per-row INT8 dense/head + FP8 HC + persistent `mid_chain_a3b` + `10.7 GiB` `IQ4_NL` PLE pinned in DDR5 (`--ple-io ram`, **`+7.3%` weighted / `+5.3%` struct** vs `--ple-io direct`) + embedded DFlash2 (`8,717 MiB` free VRAM).
+2. **NEW `#23` Zero-LoRA `Looped-Qwen4-35B-A3B T=3` in Basalt (`657.7` Struct / `602.9` Math / `484.6` Weighted):**
+   - Ported zero-LoRA `--loop-adapter` (`72` effective layers, `54` GDN + `18` QSA slots) directly into `qwen4exp`: **`+38.4%` faster math (`602.9` vs `#19` `435.6`)**, **`+58.5%` faster weighted (`484.6` vs `305.8`)**, and **`-4.7 GiB` less VRAM (`23.3 GiB`, `8,298 MiB` free)** with `0%` regression on `#22`.
+3. **NEW `#24` `1M` All-VRAM `--kv nvfp4_rk` + Critical Win11 WDDM Deadlock Fix (`1,038.5` Math / `951.5` @ 50K):**
+   - Implemented `--kv nvfp4_rk` (Hadamard-rotated K/Q, **unrotated V** + fused `gated_merge`/`attn_q8`, zero output FWHT): delivers **`100.0%` exact FP16 character parity (`562/562`)** vs `13.0%` for rotated-V `nvfp4`/`nvfp4_qat`, **`+11.4%` faster post-50K decode than INT8 (`951.5` vs `854.2`; `927.1` = `+8.5%` at full 1M cap)**, and **`1,048,576` cells ALL-VRAM + `100%` GPU experts + `8,990 MiB` free**.
+   - Fixed upstream 60s Win11 WDDM CPU–GPU deadlock in `Verifier::run_begin()` (`execution.cpp`) by raising `ar_handoff()` before `taps_hook_()` / `dflash2.commit_after`.
+4. **Wave 3A DeepSeek-V4.1 (`#15`) Layer-Major Multi-Chunk Prefill (`BASALT_LAYER_MAJOR=1` Auto, `0` Extra VRAM):**
+   - Carves `d_out`/`d_xq` out of existing `2.5 GiB` `rows_` buffer and streams off-card NVMe/DDR5 experts once across all chunks: **`pp32768`: `1,006 → 1,377–1,463 t/s` (`+40.9%..+45.4%`)**, **`pp65536`: `1,270 → 1,830–2,019 t/s` (`+44.1%..+59.0%`)**, `pp16384`: `724 → 743 t/s` (no regression), `100%` 23.8K dual-needle + sum recall (`1,251 t/s`).
+5. **`#9` `Qwen3.8-27B` `RecTreeMode` GDN Spill Fix + `B1` Live `inkling2` PDL Race Fix + `B2` Win11 `SubmitRetry`:**
+   - Templated `rec_block` on `RecTreeMode` (`STACK: 192 → 0 B`), lifting `#9` struct `788.4 → 801.6` (`+1.7%`), greedy conv `232.9 → 256.1` (`+10.0%`), and live conv `247.2 → 286.6` (`+15.9%`).
+   - SASS PDL audit (`check_pdl_order.py`) caught and fixed a live hoisted `LDG.E.CONSTANT` of `lat` (`p+16`) above `ACQBULK` in `inkling2::head_step_kernel` (`dspark.cu:434`).
+   - Ported Win11 `FILE_FLAG_NO_BUFFERING` `SubmitRetry` (`direct_file.cpp`/`file.cpp`) and kept L2 persisting window opt-in (`BASALT_L2_PERSIST_MB=0`, measured `-0.6..-2.7%` ON).
