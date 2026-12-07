@@ -1612,7 +1612,7 @@
         "vram_gib": 23.3,
         "free_vram_mib": 8298,
         "ram_note": "10,240/10,240 NVFP4 experts in VRAM (16.9 GiB, 0 spill) + Looped T=3 (72 eff. L, 54 GDN + 18 QSA slots, 0 LoRAs, 652 PDL) + INT8 dense/head + FP8 HC + 256K INT8 KV + IQ4_NL PLE (--ple-io ram) + embedded DFlash2 + dynamic BF16 ViT",
-        "perf": "657.7 tok/s struct (94.1% acc, 6.82 dl) / 288.5 conv / 244.0 prose / 484.6 tok/s community-1 weighted / 17,554 tok/s 16K prefill | Live HTTP: 602.9 tok/s greedy math (89.5% acc, +38.4% vs #19 435.6), 511.0 tok/s JSON, 489.8 tok/s coding, 537.1 tok/s multiturn, 18s load, 8,298 MiB free, 2026-12-06"
+        "perf": "657.7 tok/s struct (94.1% acc, 6.82 dl) / 288.5 conv / 244.0 prose / 484.6 tok/s community-1 weighted / 17,554 tok/s 16K prefill | Live HTTP: 602.9 tok/s greedy math (89.5% acc, +38.4% vs #19 435.6), 511.0 tok/s JSON, 489.8 tok/s coding, 537.1 tok/s multiturn, 230-241 tok/s @ 171K-183K deep ctx (15.5K prefill, 0 evictions), 18s load, 8,298 MiB free, 2026-12-06"
       }
     },
     {
