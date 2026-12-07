@@ -13,7 +13,9 @@ I recommend https://github.com/Niko1221/Strata
 
 ### Live 1.0× Real-Time 8-Agent Parallel Coding Demo (`#22` Qwen4-35B-A3B NVFP4 Basalt on Single RTX 5090)
 
-<video src="https://github.com/IronWolve/strata-llm-speed-tunes/raw/main/media/bench-2k.mp4" controls muted width="940"></video>
+
+https://github.com/user-attachments/assets/8bcc56fb-ed4c-459c-955d-70035714c171
+
 
 *[Direct video: [media/bench-2k.mp4](media/bench-2k.mp4) (`2.3 MB`, H.264/AAC, `1.0×` real-time capture — 8 simultaneous coding agents streaming on `q4-lite-nvfp4-basalt-256k`)]*
 
