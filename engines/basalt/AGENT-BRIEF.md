@@ -41,8 +41,42 @@ DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
      (#1356), 1-GPU inter-layer pump (6da1a103), lock-free/spin PLE (cce2964d), lossless drawn_drafts DSpark
      (#1432), 2.09x SM120a TC indexer (#1455), ik_llama #3102 MMQ, FreeToken #967 single-read hc_mixes + PDL,
      and wavecut redux.sync router.
-6. Guardrails:
-   - Compile with -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120-real (verify LOCAL:0).
+6. Dec 7 Phase 7 Qwen4-35B SM120a / 1M / DFlash2-Graph / Shadow-Suffix Pack (a84355a, 6,039 kernels LOCAL:0):
+   - Zero-patch DFlash2 CUDA graphs (+10.8..14.7% on #22/#24, +5.3..12.3% on #23 Looped T=3, 100% exact parity):
+     add device row_base(r) in src/kernels/cuda/gqa_attn.cu for (r.pos_dev && r.window > 0) across the 4 device
+     uses of r.base; capture solo Dflash2Drafter::draft() (~65 kernels + H2D/D2H) and commit(0, sess, 0, n<=16)
+     per session via cudaStreamBeginCapture + cudaGraphUpload with cell0_dev=pos3 and gs.pos_dev=pos3 (killswitch
+     BASALT_DF2_GRAPH=0).
+   - 1M nvfp4_rk prefill rocket (+44.6..47.1% across 16K-512K; 33.9K@64K, 31.7K@256K, 28.1K@512K, 25.0K@768K):
+     add KvFmt::Fp4 SM120a inline e2m1x2/e4m3x2 dequant + unchanged-max rescale skip to qsa_prompt_union.cu;
+     add 8-way mid_merge_kernel (128 parts = 2M ctx) + hybrid bitmap (<=256K) / warp-synced 512+1 bitonic sort
+     (>256K) to qsa_topk_part.cu; add <=48 MiB L2 compact sel_stride for >256K pools in prefill/qsa.cpp; add
+     block_scores_fp8_kernel (FP8_QT=64, FP8_NB=32, stages/8, STACK:24, auto reach > 40960, BASALT_QSA_SCORE_FP8).
+   - Full-rate Blackwell mxf8f6f4 FP8 HC MMA (gr_up_mix_q_kernel<true>) + pure-FP32 RopeDekker32 (REG:21 STACK:0).
+   - Lazy DiffMirror (+26.3% unified diffs; 1,126.7 tok/s post-Phase 8) + JsonCopy (+62.6% JSON file writes)
+     shadow suffix proposers in src/spec/suffix_drafter.cpp via decoupled ShadowCodec with mutex-guarded encode()
+     and BASALT_SUFFIX_SHADOW=0.
+7. Dec 7 Phase 8 Qwen4-35B SM120a LD256 / 1M QSA Cluster Top-K / DFlash2 NVFP4 MLP + Fused Norm (875cb4c, 6,060 kernels LOCAL:0):
+   - SM120a 256-bit ld.global.nc.L1::evict_first.L2::evict_first.v8.b32 W8A8 LM-head (gemv_kernel_fast2048<T>,
+     XOR-swizzled SMEM, 62-64 regs, LOCAL:0) + PDL overlap from w8a8_quantize + skip wasted hc_up_q8 launch when
+     use_i8_head is true (+3.1% mean on #22, 100% bit-exact; killswitch BASALT_LD256_HEAD=0; see ld256.cuh,
+     i8_gemm.cu, dense_w8a8.cu, record_head.cpp). Keep BASALT_LD256_SK default false (G8-01).
+   - 1M-ctx 8-CTA cluster QSA top-k SMEM cap (kClKeysCap=16384 = 64 KB, fixing silent 131 KB > 99 KB overflow
+     forcing 1-CTA wide fallback) + bit-exact zero-bin-skip (0x80000000u) & __match_any_sync warp aggregation
+     in qsa_select.cu (4.0x QSA q+q-idx 1.35->0.34 ms/win, +19.7% 262K decode bit-exact, +22.2% live 462.2K
+     dual-needle+sum decode 403.4->493.0 tok/s; killswitch BASALT_QSA_TOPK_FAST=0).
+   - On-load in-place NVFP4 DFlash2 MLP (gate/up/down via nvfp4p::from_q8, -87.7 MB/draft, 0 extra VRAM,
+     attention Q8) + fused Epilogue::SwiGLU eliminating 5 swiglu_bf16 launches + fused dyn_conv2_add_norm_pack
+     (REG:62 LOCAL:0, replacing 10 pairs in draft_body/draft_pass): -17.2% draft GPU latency (0.547->0.453 ms),
+     +1.6% fused + +3.4..4.0% prose, 100% exact greedy target parity (BASALT_DF2_MLP_NVFP4=0, BASALT_DF2_FUSE=0).
+   - Targeted .L2::256B cp.async prefetch on contiguous tiles only (head_topk.cu, window_gemm.cuh, and
+     gdn_prompt.cu QkTile/ControlTile; keep strided 64B V rows on plain cp16).
+8. Guardrails:
+   - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0).
+   - NEVER use bt=3 on TMA NVFP4 MoE DOWN (119.8 KiB > 99 KiB SMEM), FP8_NB=64 (STACK:288), stages/4 (2x qa reload),
+     bitonic sort below 256K, <=256K L2 sel_win clamp, BASALT_LD256_SK=1 (G8-01, -2.4%), kVerifySegMaxT=16 /
+     Mega-Graph (G8-02, 36 us gap <0.7%, 2x graph VRAM + spills), or CK=32 GDN prefill (G8-03, REG:137 cliff +
+     BF16 solve/mqk parity fail).
    - NEVER leave v0.6.2 default batch_slots=64 (inkling2) or batch_slots=8 (deepseek41) uncapped
      on 32 GiB GPUs: pass --max-running 2 for Inkling Cyber v2 (-46 s startup, -1.33 GiB VRAM)
      and --max-running 1 for DS41 (+1,415 MiB VRAM, +40.1% coding decode 20.7 -> 29.0 tok/s).

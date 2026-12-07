@@ -1,15 +1,15 @@
 # Basalt `v0.7.0+` (`Qwen4-35B` `#22–#24`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1` `#4`, `Cyber v2` `#5–#6` & `DeepSeek-V4.1-Flash` `#15`)
 
-**Target Models (`-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"`, rebuilt Dec 6 `04d3a60`, `6,029` kernels, `LOCAL:0`, `0` live PDL races):**
+**Target Models (`-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"`, rebuilt Dec 7 `875cb4c`, `6,060` kernels, `LOCAL:0`, `0` live PDL races):**
 - **`Qwen4-35B-A3B NVFP4` `.basalt`** (`#22` 256K INT8, **`#23` Zero-LoRA Looped `T=3` 256K**, **`#24` 1M All-VRAM `--kv nvfp4_rk`** — `10,240/10,240` all-GPU NVFP4 experts + per-row INT8 dense/head + FP8 HC + `10.7 GiB` pinned DDR5 `IQ4_NL` PLE + embedded `DFlash 2` + dynamic `BF16` ViT)
 - **`Qwen3.8-27B QUASAR NVFP4` `.basalt`** (`#9`, `jesdga/Qwen3.8-27B-Basalt`, `basalt_arch=qwen35` — `16.00 GiB` `QUASAR-QAT` NVFP4 + FP8 head + `256K` `INT8` KV + embedded `DFlash 2` (`spec=16`) + `Suffix-5` + `RecTreeMode` zero-stack GDN + dynamic `BF16` ViT)
 - **`Inkling-2-Mini Unbound v3.1 DFlash2` `.basalt`** (`#4`, `Chriserer/Inkling-2-Mini-Unbound-v3.1-DFlash2-Basalt` — `16.57 GiB` ModelOpt NVFP4 + embedded DFlash2 + `B1` `head_step_kernel` PDL fix + `--spec 12 --suffix-draft 3` + dynamic `BF16` ViT)
 - **`Inkling-2-Mini Cyber v2` `.basalt`** (`#5–#6`, `16.48 GiB` `NVFP4` + `Q8_0` all-GPU, `256K` `FP8` & `1M` Hybrid `FP8`/`NVFP4` VMM KV + embedded `DSpark` + `Suffix-3` + dynamic `BF16` ViT)
 - **`DeepSeek-V4.1-Flash-1017` `.basalt`** (`#15` Uncensored `UD-IQ2_XXS` `156 GiB` & historical `242.1 GiB` `UD-IQ1_M` tuning series — 40L MLA + 20L Compressor + 2L Indexer, `40 × 384` routed experts + 2L IOCP Engram + embedded `DSpark` + Wave 3A Layer-Major prefill + dynamic `BF16` ViT)
 
-**Upstream Base:** `jesdga95/basalt` **`v0.7.0+`** (`7e84cb351` + Dec 6 Waves 1–4 `04d3a60`, `-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"`)  
+**Upstream Base:** `jesdga95/basalt` **`v0.7.0+`** (`7e84cb351` + Dec 6–7 Waves 1–4 & Phase 7–8 `875cb4c`, `-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"`)  
 **Binaries:** `strata-basalt.exe` & `basalt-vision.exe`  
-**Spill Status:** **`LOCAL:0`** (`0` register spills across all `6,029` kernels, `0` live PDL races)
+**Spill Status:** **`LOCAL:0`** (`0` register spills across all `6,060` kernels, `0` live PDL races)
 
 ---
 
@@ -17,9 +17,9 @@
 
 | Profile | Model / Mode | Measured Decode Throughput | Key Telemetry & Prompt Prefill |
 | :--- | :--- | :--- | :--- |
-| **`#22` Qwen4-35B NVFP4 256K** (`--ple-io ram`) | `16.9 GiB` GPU experts + `10.7 GiB` DDR5 PLE + `256K` `INT8` KV + `DFlash 2` | **`1,167.8 tok/s`** peak struct (`1,163.4` mean) · **`875.0`** weighted (`893.1` math, `1,129.1` JSON) | **`34,352 tok/s`** 16K W4A4 prefill · `8,717 MiB` free · `17 s` load · `94.8%` DF2 acc |
-| **`#24` Qwen4-35B 1M `nvfp4_rk`** (ALL-VRAM) | Rot-K/Q + unrot-V `nvfp4_rk` KV (`1,048,576` cells ALL-VRAM) | **`1,038.5 tok/s`** live math (`1,021.8` @ 1M, **`100.0%` exact FP16 `562/562`**) · **`951.5`** @ 50K (`+11.4%` vs INT8) | **`8,990 MiB` free VRAM** · `100%` 50K dual-needle recall · Win11 `ar_handoff` deadlock fixed |
-| **`#23` Qwen4-35B Looped `T=3`** (72 eff. L) | Zero-LoRA `--loop-adapter` (`54` GDN + `18` QSA slots) | **`657.7 tok/s`** struct · **`602.9`** live math (**`+38.4%`** vs `#19`) · **`484.6`** wtd (**`+58.5%`**) · `230–241` @ 171K ctx | **`17,554 tok/s`** 16K prefill (`15.5K` @ 169K ctx) · **`-4.7 GiB` VRAM** vs `#19` (`8,298 MiB` free) |
+| **`#22` Qwen4-35B NVFP4 256K** (`--ple-io ram`) | `16.9 GiB` GPU experts + `10.7 GiB` DDR5 PLE + `256K` `INT8` KV + CUDA-graphed `DFlash 2` + P8 `LD256`/DF2 Fast | **`1,228.2 tok/s`** struct · **`510.3`** conv · **`469.7`** prose (`P8 +3.1%` LD256 head, `-17.2%` DF2 draft ms!) | **`33,553`** pp16K · **`32,386`** pp64K · **`31,913`** pp128K · `8,717 MiB` free · `15 s` load |
+| **`#24` Qwen4-35B 1M `nvfp4_rk`** (ALL-VRAM) | Rot-K/Q + unrot-V `nvfp4_rk` (`1M` ALL-VRAM) + `KvFmt::Fp4` union + FP8 QSA + P8 8-CTA 1M Top-K + DF2 Graph/Fast + Shadows | **`1,209.9 tok/s`** struct · **`559.5`** conv · **`493.0`** live @ `462.2K` (**`+22.2%`** P8!) · **`DiffMirror +29.0%`** (`1,126.7`) · **`JsonCopy +62.6%`** (`1,066.6`) | **`33,867`** pp64K (`+46.1%`) · **`33,210`** pp128K · **`31,746`** pp256K (`+44.9%`, **`+43.1%` vs 96G PRO 6000!**) · **`28,070`** pp512K (`+47.1%`) · **`24,971`** pp768K · **`100%` `462.2K` dual-needle recall** · `8,990 MiB` free |
+| **`#23` Qwen4-35B Looped `T=3`** (72 eff. L) | Zero-LoRA `--loop-adapter` (`54` GDN + `18` QSA slots) + CUDA-graphed `DFlash 2` + P8 `LD256`/DF2 Fast | **`691.4 tok/s`** struct · **`332.0`** conv (`+2.1%` P8) · **`265.4`** prose · `602.9` live math (`+38.4%` vs `#19`) | **`17,156`** pp16K · **`16,721`** pp64K · **`15,666`** pp128K (`+1.6%` P8) · **`-4.7 GiB` VRAM** vs `#19` (`8,298 MiB` free) |
 | **`#9` `Qwen3.8-27B` QUASAR NVFP4** (`RecTree`) | `16.0 GiB` NVFP4 + `256K` `INT8` KV + `DFlash 2 (16)` + `Suffix-5` | **`801.6 tok/s`** struct (**`15.4×`** vs `51.9` stock) · **`708.6`** code · **`286.6`** live conv (**`+15.9%`** RecTree) | `STACK: 192 → 0 B` · `11,177 MiB` free VRAM · `KLD 0.0259` · `959–999` copy/repeat |
 | **`#4` Inkling Unbound v3.1 DF2** (`+B1` PDL) | `16.57 GiB` NVFP4 + `256K` `FP8` + `DFlash 2 (12)` | **`456.1 tok/s`** comb math (`640.3` ans `95.1%` acc) · `634.9` `community-1` | `11.7 s` load · `11,715 MiB` free · `B1` `head_step_kernel` PDL race fixed · `-30.7 pp` loops |
 | **`#5–#6` Inkling Cyber v2 `256K` / `1M`** | `16.5 GiB` `NVFP4` + `256K` `FP8` / `1M` Hybrid VMM KV | **`468.5 tok/s`** high-effort math (`#5`) · **`446.8`** math / `445.0` coding (`#6` 1M) | **`21.7–22.1K tok/s`** cold prefill · `99.93%` Turn-2 hit (`7 ms`) · `13.2–13.7 GiB` free |
@@ -82,3 +82,39 @@
    - Templated `rec_block` on `RecTreeMode` (`STACK: 192 → 0 B`), lifting `#9` struct `788.4 → 801.6` (`+1.7%`), greedy conv `232.9 → 256.1` (`+10.0%`), and live conv `247.2 → 286.6` (`+15.9%`).
    - SASS PDL audit (`check_pdl_order.py`) caught and fixed a live hoisted `LDG.E.CONSTANT` of `lat` (`p+16`) above `ACQBULK` in `inkling2::head_step_kernel` (`dspark.cu:434`).
    - Ported Win11 `FILE_FLAG_NO_BUFFERING` `SubmitRetry` (`direct_file.cpp`/`file.cpp`) and kept L2 persisting window opt-in (`BASALT_L2_PERSIST_MB=0`, measured `-0.6..-2.7%` ON).
+
+---
+
+## Dec 7 Phase 7 MiaAI-Lab / TensorFold Audit & SM120a / 1M / DFlash2-Graph / Shadow-Suffix Breakthroughs (`a84355a`, `6,039` Kernels, `LOCAL:0`)
+
+1. **Zero-Patch `DFlash2` CUDA Graphs + Device Sliding-Window `row_base(r)` ([`src/dflash2_cuda_graph_and_row_base.cpp`](src/dflash2_cuda_graph_and_row_base.cpp)):**
+   - Fixed `gqa_attn.cu` hardcoding `r.base = 0` whenever `pos_dev != nullptr` by adding device `row_base(r)`, then captured solo `Dflash2Drafter::draft()` (~65 kernels) and `commit(lane=0, row0=0, n<=16)` into per-session zero-patch CUDA graphs (`BASALT_DF2_GRAPH=0` killswitch).
+   - **Isolated A/B (`BASALT_DF2_GRAPH=1` vs `0`, bit-exact `accept %` & `draft len`, `100.0%` exact char parity past `window=1024`):**
+     - **`#22` (256K INT8):** `tg struct` `1,080.5 →` **`1,228.2` (`+13.7%`)**, `conv` `444.8 →` **`510.3` (`+14.7%`)**, `prose` `410.6 →` **`455.0` (`+10.8%`)**.
+     - **`#24` (1M `nvfp4_rk`):** `tg struct` `1,079.3 →` **`1,209.9` (`+12.1%`)**, `conv` `501.3 →` **`559.5` (`+11.6%`)**, `prose` `386.9 →` **`439.9` (`+13.7%`)**.
+     - **`#23` (Looped `T=3` 72L):** `tg struct` `656.4 →` **`691.4` (`+5.3%`)**, `conv` `307.3 →` **`325.2` (`+5.8%`)**, `prose` `236.4 →` **`265.4` (`+12.3%`)**.
+2. **`KvFmt::Fp4` (`nvfp4_rk`) in `qsa_prompt_union` + 2M-Uncapped `qsa_topk_part` + L2 Compact `sel_stride` + Auto FP8 Blackwell QSA Scorer:**
+   - Added SM120a inline `cvt.rn.f16x2.e2m1x2` + `cvt.rn.f16x2.e4m3x2` `KvFmt::Fp4` path and unchanged-max softmax rescale skip to `qsa_prompt_union.cu`; added 8-way `mid_merge_kernel` (`128` parts = `2M` ctx) + hybrid 2-barrier bitmap (`<=256K`) / warp-synced 512+1 bitonic sort (`>256K`) in `qsa_topk_part.cu`; added `<=48 MiB` L2 compact `sel_stride` for `>256K` pools; added `block_scores_fp8_kernel` (`FP8_QT=64`, `FP8_NB=32`, `REG:128 STACK:24`, auto `reach > 40960` blocks, killswitch `BASALT_QSA_SCORE_FP8=0`).
+   - **`#24` (`1M nvfp4_rk`) Prefill Explosion:** `pp16K` `22.4K →` **`32.4K` (`+44.6%`)**, `pp64K` `23.2K →` **`33.9K` (`+46.1%`)**, `pp128K` `22.8K →` **`33.2K` (`+45.4%`)**, `pp256K` `21.9K →` **`31.7K` (`+44.9%`, `+43.1%` faster than 96G RTX PRO 6000!)**, `pp512K` `19.1K →` **`28.1K` (`+47.1%`)**, **`pp768K`: `25.0K t/s`** (`799K` tok in `32.0s`), with **`100%` dual-needle+sum recall at `98.6K` (`3.28 s`) and `462.2K` (`28.7K` pp, `16.58 s` total!)**.
+3. **Full-Rate Blackwell `mxf8f6f4` FP8 HC MMA + Pure-FP32 `RopeDekker32` ([`src/rope_dekker32.hpp`](src/rope_dekker32.hpp)):**
+   - Fixed half-rate FP8 MMA in `gr_up_mix_q_kernel<true>` to `mma.sync.aligned.kind::mxf8f6f4...m16n8k32` (unit scale `0x7Fu`, `2×` TC rate) and replaced FP64/Payne-Hanek RoPE across prefill/decode/indexer with `RopeDekker32` (`REG:21 STACK:0`, `<5e-7 rad` to `16M`).
+4. **Lazy `DiffMirror` + `JsonCopy` Shadow Suffix Proposers ([`src/suffix_shadow_diff_json.cpp`](src/suffix_shadow_diff_json.cpp)):**
+   - Zero-alloc incremental cue scanner (`0 B`, `<10 ns/tok` on prose) + thread-safe lazy 16K shadow indices with automatic independent backoff (`BASALT_SUFFIX_SHADOW=0` killswitch).
+   - **Live `#24` isolated A/B (`T=0`, `seed=42`, `100%` exact SHA-256 parity):** Unified diff (`1,314` tok): `873.7 →` **`1,103.6 tok/s`** (`+26.3%` P7) → **`1,126.7 tok/s`** (`+29.0%` engine / `wall 953.8 t/s`, `1.38s` with P8); JSON code copy (`1,238` tok): `656.1 →` **`1,066.6 tok/s` (`+62.6%` engine / `+54.8%` wall)**.
+
+---
+
+## Dec 7 Phase 8 `qwen4_fast` + `sylph` Audit & SM120a `LD256` / 1M 8-CTA QSA Top-K / DFlash2 Fast-Path Breakthroughs (`875cb4c`, `6,060` Kernels, `LOCAL:0`)
+
+1. **SM120a 256-Bit `ld_evf_u8` W8A8 LM-Head + PDL Overlap ([`src/ld256_head_pdl.cuh`](src/ld256_head_pdl.cuh)):**
+   - Added `gemv_kernel_fast2048<T>` (`62–64` regs, `LOCAL:0`, XOR-swizzled SMEM `j^((j>>3)&1)`) using SM100+/SM120a `ld.global.nc.L1::evict_first.L2::evict_first.v8.b32` preloaded before `pdl_wait()`, wired `pdl_launch_dependents()` in `w8a8_quantize_kernel`, and eliminated the wasted `hc_up_q8`/`q8_1` launch when `use_i8_head` is active (`BASALT_LD256_HEAD=0` killswitch).
+   - **Isolated 4-arm `#22` A/B (`SK=0, HEAD=1` vs `0`, 100% bit-exact):** **`+3.1%` mean** across `conv/struct/prose` (`688.3 → 709.3`: `483→491`, `1,146→1,188`, `436→449`). Kept `BASALT_LD256_SK=0` opt-in (`G8-01`: `-2.4%` when paired with `HEAD=1`).
+2. **1M-Context 8-CTA Cluster QSA Top-K SMEM Cap + Bit-Exact Zero-Bin-Skip ([`src/qsa_cluster_topk_zero_skip.cu`](src/qsa_cluster_topk_zero_skip.cu)):**
+   - Fixed the silent `131 KB > 99 KB` SMEM overflow on 1M pools (`max_blocks=262,145`) by capping SMEM key caching at `kClKeysCap=16384` (`64 KB`, enabling 8-CTA clusters through `1M+` context), and added bit-exact zero-bin-skip (`k==0x80000000u`) + `__match_any_sync` warp aggregation to both cluster (`REG:62`) and wide (`REG:59`) kernels (`BASALT_QSA_TOPK_FAST=0` killswitch).
+   - **`#24` 1M `nvfp4_rk` isolated A/B (`256/256` bit-exact @ 262K & `100%` exact `462.2K` dual-needle+sum recall):**
+     - `262K` QSA `q+q-idx`: **`1.35 → 0.34 ms/window` (`4.0×` faster!)**, GPU verify `6.12 → 4.99 ms/win` (**`+22.6%`**), `262K` decode **`+19.7%`** (`1,333.4 → 1,113.5 ms`), `262K` prefill **`+5.4%`** (`30.1K → 31.7K`).
+     - **Matched live HTTP `462,244`-tok decode:** `403.4 →` **`493.0 tok/s` (`+22.2%`!)** (`484.2–493.0 t/s`).
+3. **DFlash2 Fast Path: On-Load In-Place NVFP4 MLP + Fused `Epilogue::SwiGLU` + Fused `dyn_conv2_add_norm_pack` ([`src/dflash2_nvfp4_mlp_and_fused_norm.cpp`](src/dflash2_nvfp4_mlp_and_fused_norm.cpp)):**
+   - Converts all 15 DFlash2 MLP `Q8_0` matrices (`gate`/`up`/`down`, keeping attention `q/k/v/o` & `fc_` in `Q8`) to `NVFP4_PLANES` in place (`200.5 → 112.8 MB`, `-87.7 MB/draft`, `0` extra VRAM), fuses `gate+up+SiLU+BF16 pack` into `wg::gemm(Epilogue::SwiGLU, act_out=g_)` (`-5` launches), and fuses all 10 `dyn_conv2_add` + `wg::norm_pack` pairs into 1 PDL kernel (`REG:62 STACK:0 LOCAL:0`, `-10` launches, 100% bitwise-identical).
+   - **RTX 5090 `DecodeEvents` & Mirrored ABBA (`1,024/1,024` exact greedy target parity, `sha 9780a44638803b32`):** Cuts GPU draft latency **`0.547/0.567 → 0.453/0.463 ms/win` (`-17.2%` median / `-18.3%` mean)**; `BASALT_DF2_FUSE=1` adds `+1.6%` bit-exact (`693.0 → 704.3`) and `BASALT_DF2_MLP_NVFP4=1` stacks **`+3.42%` prose** (`438.5 → 453.5`; `+4.0%` matched `#22` P8 ON vs OFF `430→447`, `469.7` peak!).
+4. **Targeted `.L2::256B` `cp.async` Prefetch Upgrades:** Applied to `head_topk.cu`, `window_gemm.cuh`, and contiguous `QkTile`/`ControlTile` in `gdn_prompt.cu` (keeping strided 64B `V` rows on plain `cp16` per `G8-03`).
