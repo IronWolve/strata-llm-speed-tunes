@@ -47,6 +47,8 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 
 ## Dec 6 Waves 1–4 Verified Old → New Speedups (Zero Regressions)
 
+### Decode Throughput (tok/s)
+
 | Profile & Workload | Engine | Old (tok/s) | New (tok/s) | % Increase | Key Optimization & Verification |
 | :--- | :---: | --: | --: | --: | :--- |
 | **`#22` Qwen4-35B NVFP4 256K** (`tg struct`) | `strata-basalt` | `1,104.6` | **`1,163.4`** *(pk `1,167.8`)* | **`+5.3%`** | `--ple-io ram` pinned IQ4_NL PLE (`94.8%` DF2 acc, `6.38 ms/win`, `8,717 MiB` free) |
@@ -60,7 +62,13 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 | **`#16` Qwen4-35B Strata 256K** (3-prompt ABBA) | `strata-q4-lite` | `514.2` | **`533.9`** *(`782.3` math)* | **`+3.8%`** | Full 10-kernel DF2 PDL chain + pre-verdict DF2 KV overlap (`100%` bit-exact) |
 | **`#19` Qwen4-35B Strata Loop T=3 256K** (3-prompt ABBA) | `strata-q4-lite` | `296.2` | **`305.8`** *(`435.6` math)* | **`+3.2%`** | Full DF2 PDL chain + pre-verdict KV overlap (`100%` bit-exact) |
 | **`#14` GLM-5.3-Flash 321B Maya-M** (live math) | `strata-maya` | `35.0` | **`36.2`** | **`+3.4%`** | `B2` Win11 `SubmitRetry` (`94.6%` DF2 acc, `LOCAL:0`) |
-| **`#15` DeepSeek-V4.1 236B** (`pp65536` / `pp32768` prefill) | `strata-basalt` | `1,270` / `1,006` | **`1,900`** *(pk `2,019`)* / **`1,419`** *(pk `1,463`)* | **`+49.6%`** *(pk **`+59.0%`**)* / **`+41.1%`** *(pk **`+45.4%`**)* | Wave 3A `BASALT_LAYER_MAJOR=1` multi-chunk prefill (**`0` extra VRAM**, `100%` 23.8K dual-needle recall) |
+| **`#15` DeepSeek-V4.1-Flash** (32G ABA decode / math) | `strata-basalt` | `28.0` | **`28.1`** *(`35.7` math)* | **`+0.4%`** | `off_card_expert_share()` fix (no decode regression; major win is Prefill below) |
+
+### Long-Context Prompt Prefill Throughput (tok/s — NOT Decode)
+
+| Profile & Prompt Depth | Engine | Old Prefill (tok/s) | New Prefill (tok/s) | % Increase | Key Optimization & Verification |
+| :--- | :---: | --: | --: | --: | :--- |
+| **`#15` DeepSeek-V4.1-Flash** (`pp65536` / `pp32768` prefill) | `strata-basalt` | `1,270` / `1,006` | **`1,900`** *(pk `2,019`)* / **`1,419`** *(pk `1,463`)* | **`+49.6%`** *(pk **`+59.0%`**)* / **`+41.1%`** *(pk **`+45.4%`**)* | Wave 3A `BASALT_LAYER_MAJOR=1`: streams 20L Compressor SSD weights once across 3 chunks (`61,665` tok in `30.5 s` vs `48.6 s`; **`0` extra VRAM**, `100%` 23.8K dual-needle recall) |
 | **`#16` Qwen4-35B Strata 110K Prefill** (`SELECT_F16`) | `strata-q4-lite` | `15,187` | **`16,017`** *(`-378 ms`)* | **`+5.5%`** | `STRATA_SELECT_F16=1` 3-term FP16 TC QSA scorer (`4/4` monotonic ABBA, `100%` needle) |
 | **`#22` Qwen4-35B Basalt 16K Prefill** (W4A4 vs FP16) | `strata-basalt` | `29,378` | **`34,352`** *(pk `34.7K`)* | **`+16.9%`** | Calibrated TMA W4A4 prompt experts + INT8 KV |
 
@@ -105,7 +113,7 @@ Inkling Unbound v3.1 DF2 (#4 + B1 PDL fix)   438.0         -> 456.1 / 640 ans   
 Qwen3.8 Gyro-S v3 (#7) / Looped T=2 (#8)     270.4 /  66.2 -> 322.1 / 161.9     3.81x pf + SELECT_F16 / 2.45x Loop T=2
 Hy4-Flash (SQ64 119B / #13 Uncens 220B)       54.0 /  61.1 ->  75.3 / 88.4 pk   1.39x SQ64 / B2 Win11 I/O bit-exact
 GLM-5.3 Maya 321B (S24 DF2 / #14 Maya-M)       7.5 /  35.0 ->  49.5 / 36.2      6.60x peak / +3.4% #14 (94.6% DF2 acc)
-DeepSeek-V4.1 236B (#15 Layer-Major pp64K)   1,270 / 1,006 -> 2,019 / 1,463 pk  +59.0% pp64K / +45.4% pp32K (0 extra VRAM!)
+DeepSeek-V4.1-Flash (#15 Dec / pp64K pf)      20.3 / 1,270 ->  35.7–50.6 / 2,019 pf  2.30x dec / +59.0% pp64K prefill (0 VRAM!)
 ```
 
 ---
