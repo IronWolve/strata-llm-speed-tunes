@@ -1,4 +1,4 @@
-# Basalt `v0.6.2+` (`Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
+# Basalt `v0.7.0+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
 
 ```text
 Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2;qwen35") on Windows 11 + RTX 5090 (32 GiB)
@@ -71,8 +71,26 @@ DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
      +1.6% fused + +3.4..4.0% prose, 100% exact greedy target parity (BASALT_DF2_MLP_NVFP4=0, BASALT_DF2_FUSE=0).
    - Targeted .L2::256B cp.async prefetch on contiguous tiles only (head_topk.cu, window_gemm.cuh, and
      gdn_prompt.cu QkTile/ControlTile; keep strided 64B V rows on plain cp16).
-8. Guardrails:
+8. Dec 8 Phase 9 Tessera v0.6.5 Audit — Certified hi6 Screened W8A8 Head / Suffix Copy-Streak / DS41 Shortlist (f0fa34f, 6,080 kernels LOCAL:0):
+   - Certified hi6 two-stage screened W8A8 LM head (P9-02, killswitch BASALT_I8_VHEAD=0): pack head_i8 (248,320x2048)
+     once at load into 365.6 MiB (1536 B/row = 75%: 1024 B nibbles via ld_evf_u8 + 512 B top-2-bit via ld_evf_u4 +
+     float2 {w_scale, err_l2}), keeping head_->i8() untouched for dflash2/mtp; hoist hi6 unpack outside NC-col loop,
+     use min(L1, L2) sound interval bounds (1.001x + 32), skip s_act staging on 0-survivor CTAs in Pass 2, and rescore
+     only surviving (row, col) pairs with exact w8a8_i8_value (REG:36/79/74, LOCAL:0; isolated #22 ABBA +3.18% struct,
+     +1.35% conv, +1.14% prose, -11.8% GPU head ms; #24 98.6K 586.0 / 462.2K 529.1 (+31.2% vs pre-P8!), 100% bit-exact).
+   - Self-output min_match+2 gate + full-window hot copy-streak bypass (P9-03, killswitch BASALT_SUFFIX_STREAK=0):
+     require min_match_+2=5 for matches inside model output (p >= prompt_len) while keeping 3 for prompt/shadows; skip
+     GPU DFlash2 when sfx_streak_>=2 && pre_match>=LONG_ORDER(8) && pre_k>=max_window()-1 && lookup_rate>=0.90 (#22
+     struct acc 94.0->94.7%, +2.95% stacked ABBA struct).
+   - DS41 DSpark Top-256 shortlist fused Markov walk (P9-01, killswitch BASALT_DSPARK_SHORTLIST=0): 12-bit histogram +
+     sub-histogram k_dspark_base_topk256 (REG:40) + single-CTA k_dspark_shortlist_walk<false/true> (REG:40/52, fused
+     dconf + exact greedy or FP64 Philox sampling, reuses sample_ws with 0 extra VRAM; 48/48 bit-exact, 25->2 launches).
+9. Guardrails:
    - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0).
+   - NEVER use int4_g32 or hi5 as certified screen for top_k=20 on head_i8 (G9-01: 41-100% survivor collapse); use hi6
+     and leave head_->i8() untouched for dflash2. Use ld_evf_u4 (.nc), NOT __ldcs, for 128-bit top loads on sm_120a
+     and never put .L2::evict_first on .v4.b32 (G9-02). Require full-window pre_k>=max_window()-1 on hot copy-streak
+     bypass so DiffMirror never shrinks T=8->T=5 (G9-03: -1.4% regression if pre_k>=4).
    - NEVER use bt=3 on TMA NVFP4 MoE DOWN (119.8 KiB > 99 KiB SMEM), FP8_NB=64 (STACK:288), stages/4 (2x qa reload),
      bitonic sort below 256K, <=256K L2 sel_win clamp, BASALT_LD256_SK=1 (G8-01, -2.4%), kVerifySegMaxT=16 /
      Mega-Graph (G8-02, 36 us gap <0.7%, 2x graph VRAM + spills), or CK=32 GDN prefill (G8-03, REG:137 cliff +

@@ -1,4 +1,4 @@
-# Basalt `v0.7.0+` (`Qwen4-35B` `#22–#24`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-Flash` `#15`) — Build & Runtime How-To
+# Basalt `v0.7.0+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-Flash` `#15`) — Build & Runtime How-To
 
 ## 1. Build Flags (Windows 11 + MSVC 2022 + CUDA 13.5)
 
@@ -12,9 +12,12 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 ```
 *(Copy `<BASALT_REPO>/data/draft-vocab/inkling2-dflash2.txt` into your runtime `data/draft-vocab/` folder so Basalt's embedded `DFlash 2` draft shortlist activates automatically on `#4` Unbound v3.1!)*
 
-### Phase 7–8 Runtime Killswitches (All Enabled by Default Unless Noted, `LOCAL:0`)
+### Phase 7–9 Runtime Killswitches (All Enabled by Default Unless Noted, `LOCAL:0`)
 | Env Var | Default | Role |
 | :--- | :---: | :--- |
+| `BASALT_I8_VHEAD` | `1` | Phase 9 certified `hi6` two-stage screened W8A8 LM head (`365.6 MiB` proxy, `-11.8%` GPU head ms, `+3.18%` isolated `#22` struct, `+1.50%` `#24` conv, `100%` bit-exact; `0` disables) |
+| `BASALT_SUFFIX_STREAK` | `1` | Phase 9 self-output `min_match+2` gate + full-window hot copy-streak DFlash2 bypass (`#22` struct acc `94.0→94.7%`, `+2.95%` stacked ABBA; `0` disables) |
+| `BASALT_DSPARK_SHORTLIST` | `1` | Phase 9 DS41 DSpark Top-256 shortlist fused Markov walk (`25→2` stochastic launches, `0` extra VRAM, `48/48` bit-exact; `0` disables) |
 | `BASALT_LD256_HEAD` | `1` | Phase 8 SM120a 256-bit `ld_evf_u8` + XOR-swizzled SMEM W8A8 `lm_head` + PDL overlap (`+3.1%` `#22` mean; `0` disables) |
 | `BASALT_QSA_TOPK_FAST` | `1` | Phase 8 1M-context 8-CTA cluster QSA top-k SMEM cap (`64 KB`) + bit-exact zero-bin-skip (`4.0×` `q+q-idx`, `+19.7%` 262K / `+22.2%` 462K decode; `0` disables) |
 | `BASALT_DF2_MLP_NVFP4` | `1` | Phase 8 in-place `Q8_0 → NVFP4_PLANES` conversion of 15 DFlash2 MLP weights + fused `Epilogue::SwiGLU` (`-87.7 MB/draft`, `-15%` draft ms, `+3.4%` prose; `0` keeps Q8 MLP) |
@@ -30,16 +33,18 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 
 ## 2. Optimal Launch Commands (RTX 5090 32 GiB + 9950X3D 64 GiB DDR5 + NVMe)
 
-### 0. Qwen4-35B-A3B NVFP4 (`#22` 256K INT8 / `#23` Looped `T=3` / `#24` 1M ALL-VRAM `nvfp4_rk`)
+### 0. Qwen4-35B-A3B NVFP4 (`#22` 256K INT8 / `#23` Looped `T=3` 256K / `#24` 1M ALL-VRAM `nvfp4_rk` / `#25` Looped `T=3` 1M `nvfp4_rk`)
 ```powershell
-# #24 1M ALL-VRAM nvfp4_rk (1,210 struct / 560 conv / 33.9K pp64K / 28.1K pp512K / 25.0K pp768K, 8.99 GiB free)
+# #24 1M ALL-VRAM nvfp4_rk (1,210 struct / 586 @ 98.6K / 529 @ 462K (+31.2%!) / 33.9K pp64K / 28.1K pp512K / 25.0K pp768K, 9.07 GiB free)
 basalt.exe serve <MODELS_DIR>/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt `
   --host 127.0.0.1 --port 18185 --gpu 0 --max-running 1 --prompt-cache 2 `
   --max-context 1048576 --kv nvfp4_rk --ple-io ram --vision dynamic `
   --spec 8 --suffix-draft 3 --vram-reserve-mib 700 --ram-reserve-mib 2048 --conversation-cache-mib 4096
 
-# #22 256K INT8 (1,228 struct / 455 prose / 33.6K pp16K): swap --max-context 262144 --kv int8 --max-running 2
-# #23 Looped T=3 72L (691 struct / 603 math): add --loop-adapter <MODELS_DIR>/sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors --loop-passes 3
+# #25 Looped T=3 1M ALL-VRAM nvfp4_rk (72 eff. L, 667 struct / 310-324 @ 462K / 17.2K pp128K / 14.2K pp512K, 8.82 GiB free):
+#   add --loop-adapter <MODELS_DIR>/sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors --loop-passes 3
+# #22 256K INT8 (1,228 struct / 470 prose / 33.6K pp16K): swap --max-context 262144 --kv int8 --max-running 2
+# #23 Looped T=3 256K (691 struct / 603 math): #22 + --loop-adapter ... --loop-passes 3
 ```
 
 ### A. NEW Qwen3.8-27B QUASAR NVFP4 (`#10` — `368.1` comb / `470.3` ans, `256K` INT8 KV, `11.2 GiB` free!)
