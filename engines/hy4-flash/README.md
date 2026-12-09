@@ -1,11 +1,11 @@
 # Hy4-Flash (`119B SQ-64` & `220B Uncensored IQ2_XXS`, Hybrid `sm_120a` + Zen 5 AVX-512)
 
 **Target Models:**
-- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#17–#18`, `maya-hy4f.exe` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
+- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#13`, `maya-hy4f.exe` `8f4276a0aa57`, `2,067` kernels `LOCAL:0` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
 - **`Hy4-Flash 119B-A6.6B SQ-64`** (historical `strata-hy4.exe` receipt series — `63.1 GB` `S2_K..S6_K` `.strata` pack, `56` MoE layers × `384` experts, 128K elastic `Q8` MLA + `DFly2` Tree-8 + `Splash` Suffix Automaton + SigLIP2 ViT)
 
-**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Dec 4–5 Wave 1–3 (`de5ea33`, 36 profiles)  
-**Binaries:** `maya-hy4f.exe` (`#17–#18`) & `strata-hy4.exe`  
+**Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Phases 10–11 (`c69c6aa`)  
+**Binaries:** `maya-hy4f.exe` (`#13`, `8f4276a0aa57`, `2,067` kernels) & `strata-hy4.exe`  
 **Spill Status:** **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
 
 ---
@@ -51,6 +51,9 @@
    - **Single-Pass 12-Bit Shared-Histogram DSA Top-K (`kindlingai-tessera 0fa6f99`):** Replaces uncoalesced 6-pass / 20-barrier `select_top_pools` in `dsa_topk.cuh`.
    - **Single-Read `x` `k_hc_mix` (`FreeToken #967`):** Eliminates redundant `24×` input reads in `hy4f_kern.cuh`.
    - **Win32 & Serve Hardening:** Shared CUDA runtime (`basalt d3a06b4c`), graceful `QUIT` reload (`bc3b273d`), stray `<tool_call>` inner-opener rescan (`TensorFold 339665212`), lone UTF-16 surrogates/CRLF (`7035440f`), and UTF-8 streams (`647054a8`).
+6. **Dec 8–9 Phases 10–11 (`maya-hy4f.exe` `8f4276a0aa57`, `2,067` Kernels, `LOCAL:0`):**
+   - **CUDA 13.5 `sm_120` `ptxas` FP16 Scale Byte-Store Miscompile Fix (`d6712de45`):** Replaced byte-sliced `uint16_t` FP16 scale writes in `s2_expert_grouped.cu` with native 16-bit `uint16_t`/`__half_raw` stores so Blackwell CUDA 13.5 `ptxas` never corrupts scale bytes.
+   - **Track 11D-2 2 KiB SMEM `iq2xxs_grid` Staging (`iq_kernels.cu`):** Stages the 2 KiB `iq2xxs_grid` (`256 × uint2`) into `__shared__ uint2 s_grid[256]` once per CTA in `hy4_iq_grouped_kernel<16, Rows>` before the persistent tile loop, replacing divergent constant/L1 LUT lookups with 1-cycle SMEM reads at `0` occupancy loss (`LOCAL:0`, live `#13` smoke `54.6 tok/s`, exact `1610`).
 
 ---
 

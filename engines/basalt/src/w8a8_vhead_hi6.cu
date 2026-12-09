@@ -119,5 +119,21 @@ __device__ __forceinline__ void unpack_hi6_16(uint32_t nib0, uint32_t nib1, uint
 //   - Returns immediately WITHOUT staging s_act if a CTA has 0 survivors.
 //   - For surviving rows, loads full int8 row via ld_evf_u8 and rescores ONLY the columns with bit (m >> t) & 1 set
 //     using exact __dp4a + w8a8_i8_value(acc, sa, ws) -- bit-identical to full w8a8_head.
+//
+// Phase 11 (T07 Part A) Upgrades: Exact-Seed-1 + Certified min_p (BASALT_I8_VHEAD=1, 100.000% bit-exact):
+//   - Exact-Seed-1: Each CTA tracks the highest hi6 lower-bound row via atomicMax on vs->seed_best[c] = (ord << 32) | row.
+//     The last CTA evaluates the exact int8 __dp4a dot product of that single seed_row using s_act already in SMEM and sets
+//     hist_thr = fmaxf(hist_thr, exact_val), collapsing the 0.125-logit histogram quantization slack on greedy (k=1) and min_p.
+//   - Certified min_p (top_p >= 1.0 && min_p > 0, no grammar mask): Encodes keep = 64 + ceil(-log(min_p) * 16) in 65..255
+//     so Pass 1 computes exact_max via Exact-Seed-1 and sets thr = exact_max - (keep - 64) * 0.0625f, screening out >99% of
+//     vocab rows while guaranteeing every token with p >= min_p * p_max survives bit-identically (5/5 HTTP SHA parity!).
+//   - Phase 11 RTX 5090 #24 ABA (VHEAD=1 vs 0): struct 1,319.0 -> 1,335.9 (+1.28%, pk 1,337.4), conv 625.8 -> 628.9 (+0.50%),
+//     prose 485.7 -> 490.3 (+0.95%), DiffMirror 1,249.5 -> 1,273.4 (+1.91%), JsonCopy 1,173.3 -> 1,196.1 (+1.94%).
+//
+// CUDA Graph Replay Note (head_exact_again() for grammar resample_row / logprobs / copy_logits):
+//   - Because w8a8_quantize() runs inside captured CUDA graphs exec_[1..8], host-side Plane::ncols stays at the last
+//     *captured* width (e.g., 8) when a shorter window (T=2/4/5/6) replays. In head_exact_again(), always call
+//     w8a8_quantize(head_mixed_, xq_, n_embd, last_t_, cs_) before w8a8_head(...) (~3 us) so both the GPU int8 plane
+//     and host metadata match last_t_ unconditionally.
 
 }  // namespace basalt::kernels

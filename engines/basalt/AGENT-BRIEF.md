@@ -1,4 +1,4 @@
-# Basalt `v0.7.0+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
+# Basalt `v0.7.2+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
 
 ```text
 Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2;qwen35") on Windows 11 + RTX 5090 (32 GiB)
@@ -85,8 +85,39 @@ DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
    - DS41 DSpark Top-256 shortlist fused Markov walk (P9-01, killswitch BASALT_DSPARK_SHORTLIST=0): 12-bit histogram +
      sub-histogram k_dspark_base_topk256 (REG:40) + single-CTA k_dspark_shortlist_walk<false/true> (REG:40/52, fused
      dconf + exact greedy or FP64 Philox sampling, reuses sample_ws with 0 extra VRAM; 48/48 bit-exact, 25->2 launches).
-9. Guardrails:
+9. Dec 8 Phase 10, 10.1 & 10.2 Multi-Slot 64-Agent Hardening, ld.global.cg PDL Preload & Pipelined union_attn (6,167 kernels LOCAL:0):
+   - Segmented 4-bit KV batched verify (attn_chunk_v2<6, true>, REG:122 LOCAL:0) + kSoloSets=min(max(4,batch),16) +
+     P10-01 batch gap opt (cm_ commit graphs, early_ DF2 commit, 1-pass zero-patch draft_batch_graphs_[1..64],
+     draft-before-emit + single fflush; -32.7% gap 2.26->1.52 ms, 1,955 wall / 2,278 live pk at 8 slots; BASALT_BATCH_GAP_OPT=0).
+   - Phase 10.1/10.2 64-slot Win11 WDDM hardening (zero solo impact): call ver.refresh_residency() after res_upload(),
+     yield kv_fit() to idle-park/preemption while resident_peers(s)>0 (preserving 10,240/10,240 experts), remove kPassRows=320
+     cap for 1-pass 64-slot graphed DF2 (draft launch 0.74->0.07 ms), 4-pass batch trim loop (0 mid-run captures), batch-only
+     Win11 WDDM headroom (+512 MiB hard floor / +512 MiB cushion + 1 s post-wave reclaim), and per-idle-spell disk_spilled
+     flag eliminating infinite idle disk-cache livelock (Wave 1/2 64x8192: 2,889->2,919 tok/s wall [+56%], 3,988 live pk, +0 MiB shr).
+   - P10-02a ld.global.cg.v4.u32 PDL preload in dense_sk.cu (LOAD_MODE=2 ahead of pdl_wait; +1.40% conv / +0.73% struct;
+     BASALT_PDL_CG_LOAD=0) + P10-03 kf[2]/vf[2] pipelined union_attn_kernel (+2.42% pp64K, keep split_d PIPE=false; BASALT_UNION_PIPE=0).
+10. Dec 9 Phase 11 Solo #24 Kernel Breakthroughs & #15 DS4.1 SM120 Upgrades (c69c6aa / 22757273eb9a, 6,173 kernels LOCAL:0):
+   - T01 NVFP4 MoE GateUpSmall512 + L2::evict_first on streaming expert weights ONLY (expert_tma.cuh cp_async16_evf +
+     moe_tile.cu GateUpSmall512 KS=512 NS=2 + 3-CTA/SM DownEvf KS=256 NS=2; +1.87% ABBA struct, 100% bit-exact moe_ffn_parity;
+     killswitch BASALT_MOE_KS512=0).
+   - T02 Step 2 Blackwell FP16 TC verify_attn<KV_MODE=6> for nvfp4_rk QSA decode (qsa_dec_attn_body.inc, 2-stage async
+     VSTG_WIDE_FP4=2 in 35.8 KB SMEM = 2 CTAs/SM; 98.6K gen 586.0->671.7 [+14.6%], 462.2K gen 529.1->598.4 [+13.1%, +48.3%
+     vs pre-P8], 100% 462K recall; killswitch BASALT_QSA_FP4_TC=0).
+   - T07 Part A Exact-Seed-1 (atomicMax seed_best[8] + exact int8 dot on 1 seed_row in last CTA) + certified min_p (1-byte
+     keep 65..255) on hi6 W8A8 LM head (5/5 100% bit-exact HTTP SHA parity; #24 solo 1,336.1 struct [+8.2%], 628.1 conv [+10.3%],
+     490.0 prose [+9.6%], 36,252 pp16K record, DiffMirror 1,273.4, JsonCopy 1,196.1).
+   - T07 Part B CUDA-graphed lossless Leviathan DFlash2 rejection (const CandidateDraw* draw_dev in candidate_walk_kernel so
+     both solo and batch graphs stay 100% captured; sampler_parity --drawn PASS all 8 configs, +4.5% sampled conv 591.0->617.6;
+     killswitch --exp df2_draw_temp=0).
+   - Track 11D-1 DS4.1 SM120 MXFP4 TC sparse indexer (basalt#1800 mma.m16n8k64.ue8m0, 1.0000 overlap, 78.3 us Full / 52.2 us L2),
+     Split-K FP16 TC sparse decode MQA (d3b5198ac, 14.8 us T=4, rms_rel 3.16e-4), zero-slot-loss 2-bank fetch_scratch +
+     kBusShareMax=0.85 (5e3506f9e), and B14c window_cold()/window_capture_ms().
+11. Guardrails:
    - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0).
+   - G11-01..G11-03: NEVER use DownBulk4/Down512 (loses 3 CTAs/SM vs DownEvf), GateUpBulk1/2/K4 (2 warps/SM or breaks 1-ULP
+     batch invariance), window_gemm SM120 DSMEM cluster split-K (flat/negative on RTX 5090's 96 MiB L2), or BASALT_I8_RASTER=8/16.
+   - G10-01..G10-03: Keep split_d_kernel at PIPE=false in qsa_prompt_union.cu; skip head_topk 56->32 trim; COMP_GENERIC=1
+     works on Win11 WDDM (1.27x-4.03x) only for future unquantized BF16 tiers.
    - NEVER use int4_g32 or hi5 as certified screen for top_k=20 on head_i8 (G9-01: 41-100% survivor collapse); use hi6
      and leave head_->i8() untouched for dflash2. Use ld_evf_u4 (.nc), NOT __ldcs, for 128-bit top loads on sm_120a
      and never put .L2::evict_first on .v4.b32 (G9-02). Require full-window pre_k>=max_window()-1 on hot copy-streak

@@ -33,9 +33,13 @@ Optimize Hy4-Flash (119B-A6.6B SQ-64, 56 MoE x 384 experts, 128K Q8 MLA + Engram
    - Pin physical cores sorted descending by L3 CacheSize (CCD0 96 MiB first, leaving CCD1/SMT free).
    - Keep persistent 4096-aligned Engram page buffers and thread_local overlapped Win32 HANDLE +
      RAII event (never double-CloseHandle on ColdStore::read_chunk).
-4. Multimodal Vision fixes (V25-V28):
+4. Multimodal Vision fixes (V25-V28) & Phases 10-11 maya-hy4f upgrades (8f4276a0aa57, 2,067 kernels LOCAL:0):
    - Call vcache_regrow_vram() immediately after venc.unload(); pass scalar rope_delta to DFly2
      and Tree-8 when p0 >= vis->tab_n so post-image generation stays in CUDA graphs; route
      VisionEncoder::gemm through cuBLAS FP16 Tensor Cores; fix Hy4OutputParser </think:opensource>.
+   - CUDA 13.5 sm_120 ptxas FP16 scale byte-store fix (d6712de45): use 16-bit uint16_t/__half_raw
+     writes instead of byte-sliced stores in s2_expert_grouped.cu.
+   - Stage 2 KiB iq2xxs_grid (256 x uint2) into __shared__ uint2 s_grid[256] once per CTA in
+     hy4_iq_grouped_kernel<16, Rows> before the persistent tile loop (1-cycle SMEM, 0 occupancy loss).
 5. Verify cuobjdump LOCAL:0 across 100% of kernels and never transcode DFly2 lm_head to FMT_Q8ROW.
 ```

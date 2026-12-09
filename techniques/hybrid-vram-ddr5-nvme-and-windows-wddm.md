@@ -63,3 +63,11 @@ Running `63 GB`–`242 GiB` MoE models at `30–74 tok/s` on a single **32 GiB R
   Add-MpPreference -ExclusionPath "<MODELS_DIR>", "<WORK_DIR>", "<CACHE_DIR>"
   Add-MpPreference -ExclusionProcess "strata.exe", "strata-q4-lite.exe", "strata-inkling.exe", "strata-hy4.exe", "maya-hy4f.exe", "strata-maya.exe", "strata-basalt.exe"
   ```
+
+### Fix F — Win11 WDDM 64-Slot Batch Headroom, Idle VRAM Reclaim & Disk-Cache Livelock Fix (`basalt` Phase 10.1–10.2, `+56%` Wall, `0` Solo Impact)
+- **Win11 WDDM Shared-RAM Paging Cliff (`~31,435 MiB` on 32 GiB RTX 5090):** Under heavy `--max-running 32..64` batch waves, crossing `~31.4 GiB` dedicated VRAM spills a `256 MiB` slab into WDDM shared system RAM (`+1.4–2.7 GiB` `shr`), slowing batch verify windows `3–4×` (`17–22 → 76–94 ms`). Guard strictly for `o.batch > 1 && gpu_memory_pages()` (zero impact on `--max-running 1` or Linux):
+  1. Reserve `+512 MiB` hard WDDM batch headroom (`BASALT_BATCH_WDDM_HEADROOM_MIB`, hard floor `1,324 MiB`) + `+512 MiB` soft idle-eviction cushion (`BASALT_BATCH_WDDM_CUSHION_MIB`, `1,836 MiB` soft floor) + 1 s post-wave idle reclaim (keeps newest `>=4` slots hot, evicts oldest extra slots back to `reserve + 5 GiB` free in `~540–650 ms`).
+  2. Never shrink an all-VRAM expert cache (`10,240 → 10,239`) while `resident_peers(s) > 0`: return `kv_short = true` in `kv_fit()` so idle-conversation parking and swap preemption run cleanly without breaking `zero_doorbell()`, and always call `ver.refresh_residency()` after `res_upload()`.
+  3. **Fix Infinite Idle Disk-Cache Livelock:** Track a per-idle-spell `disk_spilled` bit per slot and sort batch idle spills newest-first capped to `disk.budget()` so excess idle slots (`> 4 GiB` disk budget) stop endlessly LRU-evicting each other at `22%` idle GPU / `76 W`.
+- **Impact (`#24 --max-running 64`, back-to-back `64×8192`):** Wave 1 **`2,888.6`** → Wave 2 **`2,919.3 tok/s`** sustained wall (`+56%` vs `1,849` pre-fix), **`3,988 tok/s`** live peak (`4,013–5,499` active GPU rate), **`+0 MiB` WDDM `shr` spill**, `10,240/10,240` experts preserved 100%, GPU settles to `1%` idle.
+- **DS4.1 Zero-Slot-Loss 2-Bank `fetch_scratch` (`basalt` Phase 11D-1, `5e3506f9e`):** Carves 2-way overlapped PCIe H2D `fetch_scratch` without shrinking VRAM expert slot count, pairs with `T>=4/lv>0` LRU guard and `kBusShareMax=0.85`.

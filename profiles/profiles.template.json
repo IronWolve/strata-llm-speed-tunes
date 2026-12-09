@@ -12,19 +12,19 @@
     "14: GLM-5.3-Flash Abliterated Maya-M 128K DFlash2 Vision (run\\strata-maya.exe, 321B-A18B MoE) - DFlash2 + VLEND/VRECLAIM Vision.",
     "15: DeepSeek-V4.1-Flash-1017 Uncensored UD-IQ2_XXS 128K Fast Vision (run\\strata-basalt.exe) - DSpark + Suffix + Engram + dynamic Vision.",
     "16-21: Qwen4-35B-A3B NVFP4 Vision (run\\strata-q4-lite.exe) - All-GPU 10,240 NVFP4 experts + FP8 PLE + DFlash2 + rotated INT8 KV (256K/512K/1M + Looped T=3 256K/512K/1M).",
-    "22-25: Qwen4-35B-A3B NVFP4 Basalt Vision (run\\strata-basalt.exe, f0fa34fffdef) - #22 256K INT8 KV (1,228 peak / P9 +2.95% ABBA struct 1,194 / 94.7% acc / 33.6K pp16K), #23 Looped T=3 256K (691 struct / 332 conv / 603 math), #24 1M all-VRAM nvfp4_rk KV (1,210 peak / P9 +2.28% struct +1.50% conv +0.86% prose / 586 gen @ 98.6K / 529 gen @ 462K (+31.2% vs pre-P8!) / 33.9K pp64K / 31.7K pp256K / 28.1K pp512K / 25.0K pp768K, 100% 462K recall, DiffMirror +29.0% / JsonCopy +62.6%), #25 Looped T=3 1M all-VRAM nvfp4_rk KV (72 eff. L, 667 struct / 310-324 gen @ 462K / 17.2K pp128K / 14.2K pp512K, 100% 462K recall, 8,823 MiB free)."
+    "22-25: Qwen4-35B-A3B NVFP4 Basalt Vision (run\\strata-basalt.exe, 22757273eb9a, LOCAL:0) - #22 256K INT8 KV (1,228 peak / 1,191 struct / 511 conv / 466 prose / 35.4K pp16K), #23 Looped T=3 256K (691 struct / 332 conv / 603 math), #24 1M all-VRAM nvfp4_rk KV (Phase 11 --max-running 1: 1,336.1 struct [+8.2%] / 628.1 conv [+10.3%] / 490.0 prose [+9.6%] / 36.3K pp16K / 35.4K pp64K / 33.2K pp256K / 671.7 gen @ 98.6K [34.7K pp] / 598.4 gen @ 462.2K [30.2K pp, +48.3% vs pre-P8, 100% 462K recall] / DiffMirror 1,273.4 / JsonCopy 1,196.1 / 8-slot batched 1,955 wall & 2,278 live peak / 64-slot stress 3,988 live pk & 2,919 wall), #25 Looped T=3 1M all-VRAM nvfp4_rk KV (72 eff. L, 667 struct / 310-324 gen @ 462K / 17.2K pp128K / 14.2K pp512K, 100% 462K recall, 8,823 MiB free)."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
   "engine_sha256": "70dc35ca067a2b007200f652f0e9566280b88cad0df0c9d8d287860073817751",
-  "strata_engine_sha256": "5b3e28655bdcd75c7a3b98652d7623c7917f6ba7c7c005a1b974ce8c64654dc7",
-  "q4_lite_engine_sha256": "c12b40e58836167c087bb1a7c8b1cdea940a84a353fab7c1039e70b2b7ca6801",
-  "hy4_engine_sha256": "bc1d0ff7bd77da81c9a3a2400898d28d3097dac9afa449fae2801c3f17729b6c",
-  "maya_engine_sha256": "c3d6207c70064f463069f0fa9b5d311b3595408e142d4839cc7b1b20d6715620",
-  "maya_vision_sha256": "d8f072b3870ea5bbfa81cb8fe7166b3d8a05f964077d3b32f8e11a6d00ce94dd",
-  "basalt_engine_sha256": "f0fa34fffdef229e5629b02acd9f3a9d80855181597ef0afe1b96f075a49627b",
-  "basalt_vision_sha256": "e5b6348d0356a690353480aac91baa40f094881b5ba3c5ce6e87824e4221d21e",
+  "strata_engine_sha256": "3f972076700c6ef69d18a08362eb7d46a0f24701fc74490dd78b4e35a34984a4",
+  "q4_lite_engine_sha256": "5323e1017508831617aa7f86effd50774aee4a3da37a0a4a65a29519f91ea644",
+  "hy4_engine_sha256": "8f4276a0aa57263898961a44be475c04639ede74438920bba206fdc3d7f5280b",
+  "maya_engine_sha256": "714461813057d593aadb84df5bec686486aac42871488fbffb0229373ff44984",
+  "maya_vision_sha256": "30f359ff4be83f9c0db40858078fb35ef408de722ee27437479d76748776aaab",
+  "basalt_engine_sha256": "22757273eb9a3a14c015d1fa1b259e639ffa80543d8a3310f83c04182fcae075",
+  "basalt_vision_sha256": "81bae966418dc38c13aa0a609cd902bc870d95ab96f8ed55a7c3b1e8fc588740",
   "profiles": [
     {
       "id": 1,
@@ -838,11 +838,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-06",
+        "date": "2026-12-09",
         "vram_gib": 28.3,
         "free_vram_mib": 3234,
-        "ram_note": "Auto VRAM experts (10.5G reserve incl. BF16 mmproj ViT) + ~45 GiB DDR5 (15-thread AVX-512 CPU lane w/ Win32 50ms spin fix) + Win32 O_DIRECT QD=64 NVMe Engram + HY4F_ABLATE",
-        "perf": "60.8-61.6 tok/s math / 61.1 tok/s coding / 52.4 tok/s Vision (73-75% MTP acc, 98.9 tok/s img prefill; Dec 6 B2 Win11 SubmitRetry + opt-in HY4F_L2_PERSIST_MB=0, LOCAL:0 bit-exact), 43s load, 2026-12-06"
+        "ram_note": "Auto VRAM experts (10.5G reserve incl. BF16 mmproj ViT) + ~45 GiB DDR5 (15-thread AVX-512 CPU lane w/ Win32 50ms spin fix) + Win32 O_DIRECT QD=64 NVMe Engram + HY4F_ABLATE + Phase 11D 2 KiB SMEM iq2xxs_grid staging in hy4_iq_grouped_kernel<16>",
+        "perf": "60.8-61.6 tok/s math / 61.1 tok/s coding / 52.4 tok/s Vision (73-75% MTP acc, 98.9 tok/s img prefill; Phase 11D 8f4276a0aa57 LOCAL:0 2,067 kernels, SMEM iq2xxs_grid smoke 54.6 tok/s cold exact 1610), 44s load, 2026-12-09"
       }
     },
     {
@@ -981,11 +981,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-08",
+        "date": "2026-12-09",
         "vram_gib": 27.6,
         "free_vram_mib": 3879,
-        "ram_note": "7.18 GiB dense + 2.44 GiB DSpark (P9-01 Top-256 shortlist fused Markov walk, BASALT_DSPARK_SHORTLIST=1, 0 extra VRAM) + 44/384 experts/layer in VRAM + 32.0 GiB pinned DDR5 (84/384) + IOCP direct NVMe + dynamic BF16 ViT + Wave 3A Layer-Major Multi-Chunk Prefill (BASALT_LAYER_MAJOR=1 auto, 0 extra VRAM) + B1 PDL fix",
-        "perf": "35.7 tok/s math (71.0% DSpark acc) / 21.3 tok/s Vision | P9-01 DSpark Top-256 shortlist: 48/48 deterministic bit-exact parity (32/75 drafts), 1.59->1.56 ms draft block, fuses 25->2 stochastic launches | Layer-Major prefill: pp16K 743 t/s, pp32K 1,377-1,463 t/s (+40.9-45.4% vs 1,006), pp64K 1,830-2,019 t/s (+44.1-59.0% vs 1,270), live 23.8K 1,251 t/s 100% dual-needle recall, 22s load, f0fa34fffdef LOCAL:0, 2026-12-08"
+        "ram_note": "7.18 GiB dense + 2.44 GiB DSpark (P9-01 Top-256 shortlist fused Markov walk, BASALT_DSPARK_SHORTLIST=1, 0 extra VRAM) + 44/384 experts/layer in VRAM + 32.0 GiB pinned DDR5 (84/384) + IOCP direct NVMe + dynamic BF16 ViT + Wave 3A Layer-Major Multi-Chunk Prefill + Phase 11D SM120 MXFP4 TC indexer (#1800) + Split-K FP16 TC decode MQA (d3b5198ac) + zero-slot-loss 2-bank fetch_scratch & kBusShareMax=0.85 (5e3506f9e) + window_cold/capture_ms (B14c)",
+        "perf": "35.7-38.2 tok/s math (71.0-94.1% DSpark acc) / 21.3 tok/s Vision | Phase 11D (22757273eb9a LOCAL:0): SM120 MXFP4 TC indexer 78.3us Full / 52.2us L2 (overlap 1.0000), Split-K FP16 TC MQA 14.8us T=4, 17s load, exact smoke 1610 | Layer-Major prefill: pp16K 743 t/s, pp32K 1,377-1,463 t/s, pp64K 1,830-2,019 t/s, live 23.8K 1,251 t/s 100% dual-needle recall, 2026-12-09"
       }
     },
     {
@@ -1551,8 +1551,8 @@
         "date": "2026-12-08",
         "vram_gib": 23.3,
         "free_vram_mib": 8351,
-        "ram_note": "10,240/10,240 NVFP4 experts in VRAM (16.9 GiB, 0 spill) + INT8 dense/head (P9-02 certified hi6 two-stage screened W8A8 LM head, 365.6 MiB proxy, BASALT_I8_VHEAD=1, -11.8% head ms + P8 LD256 PDL exact pass) + FP8 HC (mxf8f6f4 2x TC) + 256K INT8 KV + IQ4_NL PLE pinned in DDR5 (--ple-io ram) + zero-patch DFlash2 CUDA graphs + in-place NVFP4 DF2 MLP/SwiGLU & fused dyn_conv2_add_norm_pack (-17.2% draft ms) + DiffMirror/JsonCopy shadows + P9-03 self-output min_match+2 gate & full-window copy-streak bypass (BASALT_SUFFIX_STREAK=1) + Dekker32 RoPE + dynamic BF16 ViT",
-        "perf": "1,228.2 tok/s struct peak | Phase 9 (f0fa34fffdef LOCAL:0): isolated P9-02 hi6 vhead ABBA +3.18% struct (1,139.2->1,175.5), +1.35% conv (479.8->486.3), +1.14% prose (443.2->448.2), GPU head 0.34->0.30 ms (-11.8%); stacked P9-02+P9-03 ABBA +2.95% struct (1,159.8->1,194.0, acc 94.0->94.7%) & +0.39% prose (445.4->447.1) | 33,553 pp16K / 32,386 pp64K / 31,913 pp128K | Dec 6 HTTP: 1,129.1 JSON, 893.1 greedy math, 15s load, 2026-12-08"
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM (16.9 GiB, 0 spill) + INT8 dense/head (P9-02 certified hi6 screened W8A8 LM head, 365.6 MiB proxy, BASALT_I8_VHEAD=1 + P10-02a ld.global.cg PDL preload BASALT_PDL_CG_LOAD=1 + P8 LD256 PDL exact pass) + FP8 HC (mxf8f6f4 2x TC) + 256K INT8 KV (P10-03 pipelined union_attn BASALT_UNION_PIPE=1) + IQ4_NL PLE pinned in DDR5 (--ple-io ram) + zero-patch DFlash2 solo+batch CUDA graphs + P10-01 batch gap opt (BASALT_BATCH_GAP_OPT=1) + in-place NVFP4 DF2 MLP/SwiGLU & fused norm (-17.2% draft ms) + DiffMirror/JsonCopy + P9-03 SuffixStreak + Dekker32 RoPE + dynamic BF16 ViT",
+        "perf": "1,228.2 tok/s struct peak | Phase 10 (c265080ac2b3 LOCAL:0): 1,190.7 struct (94.7% acc, 6.80 dl) / 511.3 conv (+5.1% vs P9 486.3) / 465.8 prose (+3.9% vs P9 448.2) / 35,406 pp16K (+5.5% vs P9 33,553) | Phase 9 ABBA: P9-02 hi6 vhead +3.18% struct (1,139.2->1,175.5), GPU head 0.34->0.30 ms (-11.8%); stacked P9-02+P9-03 +2.95% struct (1,159.8->1,194.0) | 32,386 pp64K / 31,913 pp128K | Dec 6 HTTP: 1,129.1 JSON, 893.1 greedy math, 15s load, 2026-12-08"
       }
     },
     {
@@ -1621,7 +1621,7 @@
       "basalt_arch": "qwen4exp",
       "draft_mode": "dflash2",
       "family": "Qwen4-35B-A3B NVFP4 Basalt",
-      "group_suffix": "1M all-VRAM nvfp4_rk KV (1,210 peak / P9 +2.28% struct +1.50% conv / 586 gen @ 98.6K / 529 gen @ 462K (+31.2%!) / 33.9K pp64K / 31.7K pp256K / 28.1K pp512K / 25.0K pp768K, 100% 462K recall), 9,074 MiB free",
+      "group_suffix": "1M all-VRAM nvfp4_rk KV (Phase 11 --max-running 1: 1,336 struct / 628 conv / 490 prose / 36.3K pp16K / 672 gen @ 98.6K / 598 gen @ 462K, 100% 462K recall / DiffMirror 1,273 / JsonCopy 1,196), 9,074 MiB free",
       "name": "Qwen4-35B-A3B NVFP4 Basalt 1M (nvfp4_rk) DFlash2 Vision",
       "short_name": "1M Basalt nvfp4_rk",
       "alias": "q4-lite-nvfp4-basalt-1m",
@@ -1665,11 +1665,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-08",
+        "date": "2026-12-09",
         "vram_gib": 23.2,
         "free_vram_mib": 9074,
-        "ram_note": "10,240/10,240 NVFP4 experts in VRAM (0 spill) + 1,048,576-cell ALL-VRAM nvfp4_rk KV (KvFmt::Fp4 block-union + 2M qsa_topk_part + L2 compact sel_stride + auto FP8 QSA scorer + P8 8-CTA 1M cluster top-k SMEM cap & zero-bin-skip 4.0x QSA top-k + Dekker32 RoPE) + P9-02 certified hi6 two-stage screened W8A8 LM head (365.6 MiB proxy, BASALT_I8_VHEAD=1) + P8 LD256 PDL exact pass + zero-patch DFlash2 CUDA graphs + in-place NVFP4 DF2 MLP/SwiGLU & fused norm (-17.2% draft ms) + DiffMirror/JsonCopy + P9-03 SuffixStreak + IQ4_NL PLE (--ple-io ram) + dynamic BF16 ViT",
-        "perf": "1,209.9 tok/s struct peak | Phase 9 matched (f0fa34fffdef LOCAL:0, seed=42): struct 1,129.8->1,155.6 (+2.28%), conv 525.0->532.9 (+1.50%), prose 417.6->421.2 (+0.86%); isolated P9-02 HTTP PARITY +1.24% (954.2->966.0), DiffMirror +1.55% (1,115.8->1,133.1), JsonCopy +0.86% (1,029.5->1,038.4), sampled_k20 +0.63% (458.6->461.5) | Deep-Ctx Live HTTP Dual-Needle+Sum (100% exact): 98.6K -> 32,628 pp / 586.0 gen (+12.7% vs P8 520.0, 3.32s), 462.2K -> 28,257 pp / 529.1 gen (+7.3% vs P8 493.0, +31.2% vs pre-P8 403.4!, 16.79s) | Prefill: 32,444 pp16K (+44.6%), 33,867 pp64K (+46.1%), 33,210 pp128K (+45.4%), 31,746 pp256K (+44.9%), 28,070 pp512K (+47.1%), 24,971 pp768K | 100.0% bit-exact SHA parity ON vs OFF across all 5 HTTP modes (greedy_k1/sampled_k20/sampled_k0/PARITY/DiffMirror/JsonCopy), 17s load, 9,074 MiB free, 2026-12-08"
+        "ram_note": "10,240/10,240 NVFP4 experts in VRAM (0 spill; Phase 11 T01 GateUpSmall512 KS=512 + cp.async.cg L2::evict_first on expert weights ONLY + 3-CTA/SM DownEvf BASALT_MOE_KS512=1) + 1,048,576-cell ALL-VRAM nvfp4_rk KV (7.09 GiB full 1M growth -> ~1.8 GiB still free at 1M solo; Phase 11 T02 verify_attn<6> TC nvfp4_rk QSA decode BASALT_QSA_FP4_TC=1; segmented 4-bit batched verify up to 64 slots, P10-01/P10.1/P10.2 batch gap opt & Win11 WDDM batch headroom/idle reclaim/disk-livelock fix [0 effect on solo], P10-03 pipelined union_attn + 2M qsa_topk_part + auto FP8 QSA scorer + 8-CTA 1M cluster top-k + Dekker32 RoPE) + Phase 11 T07 Exact-Seed-1 & certified min_p hi6 W8A8 LM head (BASALT_I8_VHEAD=1) + graphed lossless Leviathan DFlash2 rejection sampling + P10-02a ld.global.cg PDL preload + zero-patch DFlash2 CUDA graphs + in-place NVFP4 DF2 MLP/SwiGLU & fused norm + DiffMirror/JsonCopy + P9-03 SuffixStreak + IQ4_NL PLE (--ple-io ram) + dynamic BF16 ViT",
+        "perf": "Phase 11 (22757273eb9a LOCAL:0, 6,173 kernels, --max-running 1): 1,336.1 tok/s struct (+8.2% vs P10.2 1,234.8; 94.2% acc, 6.81 dl; 1,337.4 pk) / 628.1 conv (+8.8-10.3%, 631.3 pk) / 490.0 prose (+7.8-9.6%, 494.8 pk) | Prefill: 36,252 pp16K (+1.5% all-time record), 35,435 pp64K, 33,153 pp256K, 28,070 pp512K, 24,971 pp768K | Live HTTP Shadows & Parity (5/5 100.0% bit-exact SHA VHEAD=1 vs 0 incl. certified min_p): DiffMirror 1,273.4 gen / 1,142.9 wall (1.155s), JsonCopy 1,196.1 gen / 1,086.4 wall (1.140s), greedy_k1 1,067.1 (+1.87%), sampled_k20 445.1 (+2.11%), Leviathan conv +4.5% (591.0->617.6) | Deep-Ctx Live HTTP Dual-Needle+Sum (100% exact): 98.6K -> 34,721 pp / 671.7 gen (+14.6% vs P9, 3.04s), 462.2K -> 30,232 pp / 598.4 gen (+13.1% vs P9, +48.3% vs pre-P8, 15.58s) | Batched (P10.1/P10.2): 8-slot 1,955.1 wall / 2,278 live pk, 64-slot 2,919.3 wall / 3,988 live pk (+0 MiB WDDM shr spill) | 20s load, 9,074 MiB free, 2026-12-09"
       }
     },
     {

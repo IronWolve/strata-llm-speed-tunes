@@ -1,4 +1,4 @@
-# Basalt `v0.7.0+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-Flash` `#15`) — Build & Runtime How-To
+# Basalt `v0.7.2+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-Flash` `#15`) — Build & Runtime How-To
 
 ## 1. Build Flags (Windows 11 + MSVC 2022 + CUDA 13.5)
 
@@ -12,10 +12,18 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 ```
 *(Copy `<BASALT_REPO>/data/draft-vocab/inkling2-dflash2.txt` into your runtime `data/draft-vocab/` folder so Basalt's embedded `DFlash 2` draft shortlist activates automatically on `#4` Unbound v3.1!)*
 
-### Phase 7–9 Runtime Killswitches (All Enabled by Default Unless Noted, `LOCAL:0`)
-| Env Var | Default | Role |
+### Phase 7–11 Runtime Killswitches (All Enabled by Default Unless Noted, `LOCAL:0`)
+| Env Var / Flag | Default | Role |
 | :--- | :---: | :--- |
-| `BASALT_I8_VHEAD` | `1` | Phase 9 certified `hi6` two-stage screened W8A8 LM head (`365.6 MiB` proxy, `-11.8%` GPU head ms, `+3.18%` isolated `#22` struct, `+1.50%` `#24` conv, `100%` bit-exact; `0` disables) |
+| `BASALT_MOE_KS512` | `1` | Phase 11 `T01` NVFP4 MoE `GateUpSmall512` (`KS=512, NS=2`) + `L2::evict_first` on streaming expert weights ONLY + 3-CTA/SM `DownEvf` (`+1.87%` ABBA struct, 100% bit-exact; `0` disables) |
+| `BASALT_QSA_FP4_TC` | `1` | Phase 11 `T02` Blackwell FP16 TC `verify_attn<KV_MODE=6>` for `nvfp4_rk` QSA decode (`2` CTAs/SM in `35.8 KB` SMEM; **`+14.6%` @ 98.6K `671.7`**, **`+13.1%` @ 462.2K `598.4`** [`+48.3%` vs pre-P8]; `0` disables) |
+| `BASALT_I8_VHEAD` | `1` | Phase 9 + Phase 11 `T07` certified `hi6` two-stage screened W8A8 LM head with **`Exact-Seed-1` + certified `min_p`** (`365.6 MiB` proxy, `+1.28–2.11%` live HTTP, 5/5 100% bit-exact SHA parity; `0` disables) |
+| `--exp df2_draw_temp=<f>` | `0.4` *(opt-in)* | Phase 11 `T07` Part B CUDA-graphed lossless Leviathan speculative rejection sampling for DFlash2 (`+4.5%` sampled `T=1.0, k=20` conv `591.0→617.6`, TV `0.0008–0.0027`; `0` uses greedy draft) |
+| `BASALT_PDL_CG_LOAD` | `1` | Phase 10 `P10-02a` `ld.global.cg` L2-cached PDL weight preload in `dense_sk.cu` (`+1.40%` conv / `+0.73%` struct; `0` disables) |
+| `BASALT_UNION_PIPE` | `1` | Phase 10 `P10-03` double-buffered `kf[2]/vf[2]` software-pipelined `union_attn_kernel` (`+2.42%` `pp64K`, `36.3K` `pp16K` record; `0` disables) |
+| `BASALT_BATCH_GAP_OPT` | `1` | Phase 10/10.1 multi-slot batch gap elimination (`cm_` commit graphs + `early_` DF2 commit + 1-pass zero-patch `draft_batch_graphs_[1..64]` + draft-before-emit; `-32.7%` gap, `~10×` draft launch; `0` disables) |
+| `BASALT_BATCH_WDDM_HEADROOM_MIB` | `512` | Phase 10.2 Win11 WDDM batch-only (`--max-running > 1`) hard VRAM headroom (`1,324 MiB` floor, `+0 MiB` `shr` spill, `2,919` wall / `3,988` live pk at 64 slots; zero effect on `--max-running 1`) |
+| `BASALT_BATCH_WDDM_CUSHION_MIB` | `512` | Phase 10.2 Win11 WDDM batch-only soft idle-eviction cushion (`1,836 MiB` soft floor + 1 s post-wave VRAM reclaim; zero effect on `--max-running 1`) |
 | `BASALT_SUFFIX_STREAK` | `1` | Phase 9 self-output `min_match+2` gate + full-window hot copy-streak DFlash2 bypass (`#22` struct acc `94.0→94.7%`, `+2.95%` stacked ABBA; `0` disables) |
 | `BASALT_DSPARK_SHORTLIST` | `1` | Phase 9 DS41 DSpark Top-256 shortlist fused Markov walk (`25→2` stochastic launches, `0` extra VRAM, `48/48` bit-exact; `0` disables) |
 | `BASALT_LD256_HEAD` | `1` | Phase 8 SM120a 256-bit `ld_evf_u8` + XOR-swizzled SMEM W8A8 `lm_head` + PDL overlap (`+3.1%` `#22` mean; `0` disables) |
@@ -24,7 +32,7 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 | `BASALT_DF2_FUSE` | `1` | Phase 8 bit-exact fused `dyn_conv2_add_norm_pack` in DFlash2 (`-10` launches/draft, `+1.6%` `#22`; `0` disables) |
 | `BASALT_DF2_GRAPH` | `1` | Phase 7 per-session zero-patch `DFlash2` `draft()` + `commit()` CUDA graphs (`+10.8%..+14.7%` `#22/#24`, `+5.3%..+12.3%` `#23`; `0` disables) |
 | `BASALT_QSA_SCORE_FP8` | `1` | Phase 7 Blackwell `sm_120a` FP8 QSA scorer (`0`=BF16, `1`=auto `reach > 40960` blocks / `>164K` ctx (`+6.7%` @ 512K), `2`=force all lengths) |
-| `BASALT_SUFFIX_SHADOW` | `1` | Phase 7 lazy `DiffMirror` (`+29.0%` unified diffs) + `JsonCopy` (`+62.6%` JSON file writes) shadow suffix indices (`0` disables) |
+| `BASALT_SUFFIX_SHADOW` | `1` | Phase 7 lazy `DiffMirror` (`1,273.4` gen in P11) + `JsonCopy` (`1,196.1` gen in P11) shadow suffix indices (`0` disables) |
 | `BASALT_LAYER_MAJOR` | `1` | Wave 3A auto Layer-Major multi-chunk prefill on offloaded `#15` DeepSeek-V4.1 (`+45..59%` pp32K–64K, `0` extra VRAM) |
 | `BASALT_LD256_SK` | `0` | Opt-in 256-bit `evict_first` on `dense_sk_kernel` (keep `0` default per `G8-01`; `-2.4%` when paired with `BASALT_LD256_HEAD=1`) |
 | `BASALT_L2_PERSIST_MB` | `0` | Opt-in L2 persisting window (keep `0` default on RTX 5090; measured `-0.6%..-2.7%` ON) |
@@ -35,7 +43,7 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 
 ### 0. Qwen4-35B-A3B NVFP4 (`#22` 256K INT8 / `#23` Looped `T=3` 256K / `#24` 1M ALL-VRAM `nvfp4_rk` / `#25` Looped `T=3` 1M `nvfp4_rk`)
 ```powershell
-# #24 1M ALL-VRAM nvfp4_rk (1,210 struct / 586 @ 98.6K / 529 @ 462K (+31.2%!) / 33.9K pp64K / 28.1K pp512K / 25.0K pp768K, 9.07 GiB free)
+# #24 1M ALL-VRAM nvfp4_rk (Phase 11 solo --max-running 1: 1,336.1 struct / 628.1 conv / 490.0 prose / 671.7 @ 98.6K / 598.4 @ 462K [+48.3%!] / 36.3K pp16K / 35.4K pp64K / 33.2K pp256K / 28.1K pp512K / 25.0K pp768K, 9.07 GiB free; override --max-running 8 -> 1,955 wall / 2,278 live pk, or --max-running 64 -> 2,919 wall / 3,988 live pk!)
 basalt.exe serve <MODELS_DIR>/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt `
   --host 127.0.0.1 --port 18185 --gpu 0 --max-running 1 --prompt-cache 2 `
   --max-context 1048576 --kv nvfp4_rk --ple-io ram --vision dynamic `
