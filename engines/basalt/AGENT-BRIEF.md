@@ -112,8 +112,29 @@ DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
    - Track 11D-1 DS4.1 SM120 MXFP4 TC sparse indexer (basalt#1800 mma.m16n8k64.ue8m0, 1.0000 overlap, 78.3 us Full / 52.2 us L2),
      Split-K FP16 TC sparse decode MQA (d3b5198ac, 14.8 us T=4, rms_rel 3.16e-4), zero-slot-loss 2-bank fetch_scratch +
      kBusShareMax=0.85 (5e3506f9e), and B14c window_cold()/window_capture_ms().
-11. Guardrails:
+11. Dec 9 Phase 12 Basalt Deep Gap Sync (Tracks 12A-12D, cdceb91 / 58861a06e292, 6,246 kernels LOCAL:0):
+   - Track 12A core & serve correctness: commit_settle on slot save/restore/copy, zero_slot solo_bound_ PLE clear,
+     slot_cancel race fix, shared finite q8_group_quant, Win32 pipe_eof/UTF-8, serve/ thinking-budget wrap &
+     passage_loop.py (36/36 CTests + 1,897/1,897 Python serve/tests PASS).
+   - Track 12B #24 1M VRAM, #2004 default cs_prio=0 & opt-in --indexer-fp8: host-mapped DFlash2 codebooks (242.5 MiB
+     pinned RAM, 40,282 shortlist rows VRAM) + host-mapped Q8_0 token embeddings (515 MiB RAM, 8,192 rows VRAM) +
+     incremental ConvCache segment reuse + park_prefault (+690..+971 MiB free VRAM -> 9,764-10,045 MiB); default
+     BASALT_MAIN_DEFAULT_PRIO=1 in lifecycle.cpp (+ o.batch > 1 in verify.cpp) fixing Win11 WDDM stream-priority beat
+     stalls (+3.7-10.1% solo, +2.7% 8-slot, clean med struct 1,346.8, T=8 ver 5.027 ms, 5/5 bit-exact SHA); opt-in
+     --indexer-fp8 (#1739/#1753) cutting 1M KV 7.09->6.16 GiB (-0.93 GiB) and lifting 462.2K decode to 643.7 tok/s
+     (+59.6% vs pre-P8, 100% recall).
+   - Track 12C multi-slot batch upgrades: #1514 bucketed zero-doorbell batch graphs (64->36 graphs, 316->178 MiB = -44%
+     VRAM, 0.2s warm, +917 MiB free at 8 slots -> 9,178 MiB), #1397 8192-row chunked prefill between decode windows
+     (read_pause + prefill_between_min_rows=16384; verified 8/8 = 24/24 needles @ 188K KV, 0 leaks), #1479 short-prompt
+     folding, and zero-drain KvArena::unmap_bytes.
+   - Track 12D secondary models: #9 Qwen3.8-27B decode-only scratch sizing (241012701: +947 MiB free -> 12,257 MiB,
+     316,792 KV slots), #4 Inkling2 dense arena packing (+523 MiB free -> 12,238 MiB), #15 DS4.1 fused QKV/prefill
+     scratch reuse + FP8/INT8 KV fix (b23b8ec28).
+12. Guardrails:
    - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0).
+   - G12-01..G12-03: Keep BASALT_MAIN_DEFAULT_PRIO=1 default on Win11 (promoting cs_ to -5 starves side/early streams and
+     adds ~55 ms WDDM beat stalls); keep FP32 indexer default on #24 and offer --indexer-fp8 as opt-in for >256K sessions;
+     NEVER run nvidia-smi -l 1 during timed Win11 WDDM benchmarks (adds 6-10 ms GPU poll stalls/sec).
    - G11-01..G11-03: NEVER use DownBulk4/Down512 (loses 3 CTAs/SM vs DownEvf), GateUpBulk1/2/K4 (2 warps/SM or breaks 1-ULP
      batch invariance), window_gemm SM120 DSMEM cluster split-K (flat/negative on RTX 5090's 96 MiB L2), or BASALT_I8_RASTER=8/16.
    - G10-01..G10-03: Keep split_d_kernel at PIPE=false in qsa_prompt_union.cu; skip head_topk 56->32 trim; COMP_GENERIC=1

@@ -12,9 +12,11 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 ```
 *(Copy `<BASALT_REPO>/data/draft-vocab/inkling2-dflash2.txt` into your runtime `data/draft-vocab/` folder so Basalt's embedded `DFlash 2` draft shortlist activates automatically on `#4` Unbound v3.1!)*
 
-### Phase 7–11 Runtime Killswitches (All Enabled by Default Unless Noted, `LOCAL:0`)
+### Phase 7–12 Runtime Killswitches & Opt-In Flags (All Enabled by Default Unless Noted, `LOCAL:0`)
 | Env Var / Flag | Default | Role |
 | :--- | :---: | :--- |
+| `BASALT_MAIN_DEFAULT_PRIO` | `1` | Phase 12 `#2004` Win11 WDDM stream-priority fix: keeps `cs_`/`cm_`/`lz_s_` at default `prio=0` so `-5` side streams (`sh_hi_`/`qs_`/`ring_hi_`) preserve separation and `dflash2::early_` avoids beat stalls (`+3.7–10.1%` solo, `+2.7%` 8-slot; `0` restores legacy promoted `cs_`) |
+| `--indexer-fp8` | *opt-in* | Phase 12 `#1739`/`#1753` FP8 QSA sparse indexer for heavy `>256K` sessions: shrinks 1M `nvfp4_rk` KV **`7.09 → 6.16 GiB` (`-0.93 GiB`)** and boosts **462.2K decode to `643.7 tok/s` (`+7.6%` vs P11, `+59.6%` vs pre-P8, `100%` recall)**; keep off by default for peak short-context acceptance (`G12-02`) |
 | `BASALT_MOE_KS512` | `1` | Phase 11 `T01` NVFP4 MoE `GateUpSmall512` (`KS=512, NS=2`) + `L2::evict_first` on streaming expert weights ONLY + 3-CTA/SM `DownEvf` (`+1.87%` ABBA struct, 100% bit-exact; `0` disables) |
 | `BASALT_QSA_FP4_TC` | `1` | Phase 11 `T02` Blackwell FP16 TC `verify_attn<KV_MODE=6>` for `nvfp4_rk` QSA decode (`2` CTAs/SM in `35.8 KB` SMEM; **`+14.6%` @ 98.6K `671.7`**, **`+13.1%` @ 462.2K `598.4`** [`+48.3%` vs pre-P8]; `0` disables) |
 | `BASALT_I8_VHEAD` | `1` | Phase 9 + Phase 11 `T07` certified `hi6` two-stage screened W8A8 LM head with **`Exact-Seed-1` + certified `min_p`** (`365.6 MiB` proxy, `+1.28–2.11%` live HTTP, 5/5 100% bit-exact SHA parity; `0` disables) |
@@ -43,7 +45,7 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 
 ### 0. Qwen4-35B-A3B NVFP4 (`#22` 256K INT8 / `#23` Looped `T=3` 256K / `#24` 1M ALL-VRAM `nvfp4_rk` / `#25` Looped `T=3` 1M `nvfp4_rk`)
 ```powershell
-# #24 1M ALL-VRAM nvfp4_rk (Phase 11 solo --max-running 1: 1,336.1 struct / 628.1 conv / 490.0 prose / 671.7 @ 98.6K / 598.4 @ 462K [+48.3%!] / 36.3K pp16K / 35.4K pp64K / 33.2K pp256K / 28.1K pp512K / 25.0K pp768K, 9.07 GiB free; override --max-running 8 -> 1,955 wall / 2,278 live pk, or --max-running 64 -> 2,919 wall / 3,988 live pk!)
+# #24 1M ALL-VRAM nvfp4_rk (Phase 12 solo --max-running 1: 9.76–10.05 GiB free [+690..+971 MiB!], 1,336.1 E2E / 1,346.8 clean med struct / 628.1 conv / 490.0 prose / 671.7 @ 98.6K / 598.4 @ 462K / 36.3K pp16K; add --indexer-fp8 for heavy >256K -> 6.16 GiB 1M KV [-0.93 GiB] & 643.7 tok/s @ 462K [+59.6% vs pre-P8!]; --max-running 8 -> 178 MiB bucketed graphs [-44%], #1397 8192-row chunked prefill, 1,955 wall / 2,278 pk; --max-running 64 -> 2,919 wall / 3,988 pk!)
 basalt.exe serve <MODELS_DIR>/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt `
   --host 127.0.0.1 --port 18185 --gpu 0 --max-running 1 --prompt-cache 2 `
   --max-context 1048576 --kv nvfp4_rk --ple-io ram --vision dynamic `
@@ -55,7 +57,7 @@ basalt.exe serve <MODELS_DIR>/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.ba
 # #23 Looped T=3 256K (691 struct / 603 math): #22 + --loop-adapter ... --loop-passes 3
 ```
 
-### A. NEW Qwen3.8-27B QUASAR NVFP4 (`#10` — `368.1` comb / `470.3` ans, `256K` INT8 KV, `11.2 GiB` free!)
+### A. NEW Qwen3.8-27B QUASAR NVFP4 (`#9` — `801.6` struct / `708.6` code / `286.6` conv, `256K` INT8 KV, `12.3 GiB` free!)
 ```powershell
 basalt.exe serve <MODELS_DIR>/Qwen3.8-27B-QUASAR-NVFP4.basalt `
   --host 127.0.0.1 --port 18185 `
@@ -72,7 +74,7 @@ basalt.exe serve <MODELS_DIR>/Qwen3.8-27B-QUASAR-NVFP4.basalt `
 ```
 *(2.5×–3.3× faster than GGUF Q6_K MTP-4 `110–146 tok/s` and `7.09×` over stock no-MTP `51.9 tok/s`, with full `256K` INT8 KV and `KLD 0.0259` vs BF16!)*
 
-### B. UPGRADED Inkling-2-Mini Unbound v3.1 DFlash2 (`#7` — `456.1` comb / `640.3` ans, `-30.7 pp` loops!)
+### B. UPGRADED Inkling-2-Mini Unbound v3.1 DFlash2 (`#4` — `456.1` comb / `640.3` ans, `12.2 GiB` free, `-30.7 pp` loops!)
 ```powershell
 basalt.exe serve <MODELS_DIR>/Inkling-2-Mini-Unbound-v3.1-DFlash2.basalt `
   --host 127.0.0.1 --port 18185 `
