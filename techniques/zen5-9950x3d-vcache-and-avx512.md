@@ -61,3 +61,12 @@ Hybrid MoE decode calls the CPU worker pool **40–56 times per token** (every `
 Multi-socket server recipes (e.g., 256 GB dual-Xeon) often split verify-window CPU work into **2 concurrent lanes** (`MAYA_GLM_WIN_LANES=1` = 24 threads across NUMA nodes). On a single-socket 16-core 9950X3D + 64 GB DDR5:
 - Two concurrent lanes caused SMT contention across 24 threads and consumed `635` pinned DDR5 expert slots in extra scratch (`34.8 tok/s`).
 - Setting **`MAYA_GLM_WIN_LANES=0` + `MAYA_GLM_WIN_CPU_MERGE=1` + `MAYA_GLM_WIN_ALLCPU_MAX_T=16`** deduplicates shared experts across all `T=9` verify tokens and executes them on the single 16-physical-core pinned pool (`0.151 ms/exp`), jumping live C++20 coding throughput **`34.8 -> 41.4 tok/s` (`+19.0%`)**!
+
+---
+
+## 5. Phases 13–16 Zen 5 AVX-512 & Windows CPU Scheduler Upgrades (`fde35bb`)
+
+- **Barrier-Free CPU Lane Flow (`maya-hy4f` P13, `HY4F_LANE_FLOW=1` + `8b0c4937` QPC spin throttle + `ik_llama 3fb19c5` parallel prefault):** Eliminates redundant CPU barriers between routed expert chunks on `#13` Hy4-Flash 220B (`100%` bit-exact SHA; cold math **`21.4 → 44.2 tok/s` [`+106%`]** in P13 ABBA, rising to **`61.8` cold / `103.2` warm math** in P16).
+- **Restored AVX-512 `_mm512_dpbusd_epi32` + Shift-and-Mask IQ Kernels (`maya`/`hy4f` P15 PR `#1719` + `ik_llama #3155`):** Restores VNNI `_mm512_dpbusd_epi32` with templated `FA` and non-volatile `mul_exact` in `iq1v_rows.cpp`, paired with shift-and-mask `IQ1_S/IQ2_S/IQ3_S` dequant across both `strata-maya` and `maya-hy4f`.
+- **8-Token AVX-VNNI IQ/IQ4_NL/MXFP4/EXL3 + Persistent AVX2 Vision Pool (`basalt` P15 `#2249/#2268/#2270`):** Biased `+12` `vpdpbusd` MXFP4, `kq_avx2_vnni`, `exl3_avx2_vnni`, and a persistent CPU worker pool with fused FFN bias+GELU & AVX2 bicubic resampler for `basalt-vision.exe`.
+- **Windows Task Scheduler Background Priority Opt-Out (`basalt` P16 PR `#2618` `leave_background_priority()`):** Prevents Windows Task Scheduler or background launcher sessions from silently pinning inference workers into `PROCESS_MODE_BACKGROUND_BEGIN` / low-I/O priority.

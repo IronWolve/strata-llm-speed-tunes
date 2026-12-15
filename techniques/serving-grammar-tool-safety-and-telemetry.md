@@ -34,6 +34,13 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
    - **Qwen4 & Inkling Parser Fixes (`strata #8215/#8073/#7636/#7671/#7747/#7748`, `project-maya 1f4b7ed0`):** `QWEN4_EFFORT_SWAPS` loop recovery, inline `</think><tool_call>` recovery, Qwen4 `StormDetector` & `answer_salad`, Inkling extra-`}` `raw_decode`, and `PR #7546` (`tool_choice: "none"` no longer wipes KV cache to `0%` reuse!).
    - **Windows UTF-8 & Surrogate Safety (`project-maya 7035440f`, `basalt 647054a8`):** Sanitizes lone UTF-16 surrogates + `\r\n` CRLF tool params and reconfigures Windows `stdout`/`stderr` to UTF-8 (eliminating `cp1252` encoding crashes).
    - **Graceful `QUIT` Reload (`project-maya bc3b273d`) + Basalt `#1465`/`#1474`:** Uses `engine.close()` (`QUIT`) on context resize so persisted conversations save cleanly, and fixes code-fence/cancelled-slot/nested-JSON grammar edge cases.
+5. **Phases 13–16 Serving, Tool-Call & Cache-Continuity Hardening (`fde35bb`):**
+   - **Stripped-`<think>` Multi-Turn Cache Hits (`basalt` PR `#2470` + `#2471`):** `PMATCH ...:turn` + `respell_cap` (`clip=1`) matches multi-turn histories even when clients strip `<think>...</think>` blocks from earlier assistant turns (live-verified `COBALT-7741` / `ZEBRA-7491` recall PASS) without disabling thinking.
+   - **Live Cache Reset Endpoint (`basalt #2576`):** `CACHE CLEAR` + `POST /v1/cache/clear` clears KV/prompt caches on demand without restarting the server.
+   - **Malformed Tool-Call & Structured Output Recovery (`Tessera #3102`, `basalt 54a12eadb` / `39b6b0540` / `d0392782e` / `26ce5808f`, `ninfer 10fed7e8`):** Recovers `{`-prefixed malformed replayed tool-call JSON (`qwen4_encoding.py` & `ernie55.py`), retries Hermes trailing broken `<tool_call>` blocks, drops truncated Qwen4 `<tool_call>` outputs cleanly, fixes Qwen3.8 `#9` tool wrapping, supports bare-type `anyOf`/`oneOf` schema unions, and handles GLM nullable-string bare `null`.
+   - **Inkling-2 Thinking-Budget & Cancel/Resume Fixes (`basalt` PR `#2519`, `#2491`, 5 `RESUME` fixes):** Eliminates empty answers when `reasoning_budget_tokens` expires under `--max-running 2` (live PASS on `#4`), fixes `BYIELD`+cancel hangs, and fixes 5 post-merge `RESUME` effective-cap bugs.
+   - **O(N) Streaming, Windows Socket Hygiene & Responses API (`#2540–#2542`, `9bbf4e386`, `51746b7db`, `0b46683ff`, `b4e2f205f`):** Replaces quadratic string buffers + deep-copied tool dicts, short-circuits inactive grammar checks, adds Win32 TCP RST drain and `_watch_client` `DefaultSelector` busy-spin fix, adds Responses API reasoning summaries, and speeds up host BPE tokenization (`StringIdMap`) + SWAR JSON scanning + parallel XXH64.
+   - **Atomic Prompt-Cache & Short-Prompt Checkpoints (`strata` PR `#9486` & `#9729`):** Makes `ConversationCache::put` atomic (`1,120` cases PASS) and adds `<8K` system-prompt checkpointing (`root_boundary.hpp`).
 
 ---
 
@@ -48,7 +55,7 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
 
 ## 4. Observability: Go TUI Launcher & 7-View Live Monitor
 
-- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all **36 verified live-measured profiles (`#1–#36`, `de5ea33`, `0` unmeasured)**, live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
+- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all **28 consolidated Vision-ready live-measured profiles (`#1–#28`, `fde35bb`, `0` unmeasured)**, live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, load-time `--lora` alias support (`hermes`/`omp`), and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
 - **7-View Strata Monitor (`<0.1 s` launch, headless `-Once` / `-Json` supported):**
   1. `Overview` (hero `tok/s` sparkline, TTFT/TPOT, 4-tier expert residency bar, GPU/CPU/PCIe strip)
   2. `Engine` · 3. `Speculative` (`DFly2`/`DFlash2`/`MTP-4`/`Suffix` acceptance & tokens/step) · 4. `Memory` (VRAM trunk + `vcache` + pinned DDR5 + KV + SSD) · 5. `Requests` · 6. `Benchmark` · 7. `Hardware` (NVML clocks/power/temp + live **PCIe Gen5 x16 MB/s**).

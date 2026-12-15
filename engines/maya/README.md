@@ -62,3 +62,16 @@
 - **`MAYA_GLM_DECODE_CHUNK=4096`:** `-12%` to `-14%` prefill regression on Blackwell L2 (keep `256`).
 - **`117.7 KB` dynamic smem `moe_gate_up_kernel` (`#1337`):** Exceeds Blackwell's `99 KB` hardware limit.
 - **`DSpine` over `DFlash 2`:** `-14%` to `-19%` regression on RTX 5090.
+- **Never force-kill mid-load on Win11 (`G15-03`):** Allow generous startup timeouts and stop gracefully.
+
+---
+
+## Dec 11–14 Phases 13–16 Receipts (`fde35bb` / `4dcfdfbdb12a`, `3,437` Kernels, `LOCAL:0, STACK:0`)
+
+1. **Win11 WDDM `cudaSetDevice` Skip (`#1547`) & Constant-Param Small-H2D Kernel (`#1717`):**
+   - Replaced 202 redundant single-GPU `cudaSetDevice` calls with `glm_set_device()` (Phase 14: cold math **`23.8 → 30.3 tok/s`, `+27.3%`**, C++20 coding **`27.6 → 30.1`, `+9.1%`**) and added `__grid_constant__` `write_ints512_kernel` in `glm_prefill.cu` + DS4 IOCP/direct I/O (Phase 16) to avoid Win11 WDDM small-H2D Copy-Engine overhead.
+2. **Zen 5 AVX-512 VNNI & Shift-Mask IQ (`PR #1719` + `ik_llama #3155`, Phase 15):**
+   - Restored `_mm512_dpbusd_epi32` with templated `FA` and non-volatile `mul_exact` in `iq1v_rows.cpp`, paired with shift-and-mask `IQ1_S/IQ2_S/IQ3_S`, FP64 `inv_freq` + `2π` wrap in `glm_dflash.cu`, opt-in `#1166` `MAYA_GLM_LOOKUP=1/2` (`311→120` rounds), and `#1148` `MAYA_GLM_POOL_FILL=1`.
+3. **Decode-Only Expert Hotness & Safety (`exllamav3 #764`, `#1720`, `#1715`, `#1716`, `TensorFold #7868`, Phase 16):**
+   - Excluded prefill from GLM-5.3 decode expert hotness by default (`exllamav3 #764`), fixed `ds4_iq.cuh` implicit struct padding (`#1720` + `static_assert`), compact grow/shrink `SuffixDrafter` (`#1715`), size-classed `ds4_store.hpp` + opt-in `DS4_STORE_PIN=1` (`#1716`), and `MAYA_GLM_NO_MTP` guard on `MAYA_GLM_MTP_GGUF`.
+   - **Phase 16 Live Receipt (`#14` GLM-5.3-Flash 321B, busy desktop GPU):** `31s` load, math `26.5` cold / **`47.1 tok/s` warm (`94.7%` acc, exact `1591`)**, coding `22.1 tok/s` (`85.3%` acc).

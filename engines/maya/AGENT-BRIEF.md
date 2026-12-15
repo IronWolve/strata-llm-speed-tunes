@@ -37,7 +37,14 @@ for single RTX 5090 (32 GiB, sm_120a) + 1-socket Ryzen 9 9950X3D (64 GiB DDR5) +
      single-pass 12-bit 4096-bin shared-histogram DSA top-k (tessera 0fa6f99), warp-ballot top-16
      DFlash2 + dflash.logit_scale/transposed codebook compat, lift V100-only gate in glm_window.cu,
      shared CUDA runtime, and opt-in MAYA_GLM_ROLE_STOP=1 (99285227) + MAYA_GLM_REPLY_REUSE=1 (#1526).
-5. Guardrails:
+5. Phases 13-16 Sync (fde35bb / 4dcfdfbdb12a, 3,437 kernels LOCAL:0):
+   - Port #1547 Win11 single-GPU glm_set_device() skip (202 call sites; +27.3% cold math, +9.1% coding), FP64
+     inv_freq + 2pi wrap in glm_dflash.cu, opt-in #1166 MAYA_GLM_LOOKUP=1/2, PR #1148 MAYA_GLM_POOL_FILL=1,
+     PR #1719 AVX-512 _mm512_dpbusd_epi32 iq1v_rows + ik_llama #3155 shift-mask IQ1_S/IQ2_S/IQ3_S.
+   - Port PR #1717 Win11 WDDM small-H2D write_ints512_kernel (__grid_constant__) in glm_prefill.cu + DS4 IOCP,
+     exllamav3 #764 default exclude prefill from GLM-5.3 decode expert hotness, PR #1720 ds4_iq.cuh struct-padding
+     fix, PR #1715 compact SuffixDrafter, PR #1716 size-classed ds4_store + DS4_STORE_PIN=1, and MAYA_GLM_NO_MTP guard.
+6. Guardrails:
    - Verify cuobjdump LOCAL:0; NEVER port 117.7 KB dynamic smem moe_gate_up_kernel (sm_120a max
      is 99 KB), MAYA_GLM_DECODE_CHUNK=4096, or MAYA_GLM_RAM_RESIDENT=1 on 64 GB RAM.
    - NEVER call cudaStreamQuery(F->cs) from Maya's concurrent fast_service background thread on

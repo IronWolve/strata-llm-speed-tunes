@@ -41,8 +41,11 @@ __device__ __forceinline__ uint64_t evict_first_policy() {
 }
 
 // Streaming weight copy ONLY: evicts cold MoE expert weights first from L2 while leaving activations on normal L2 policy.
+// Explicit volatile cvta prevents ptxas 13.x Blackwell UR folding into LDGSTS desc[UR] (TensorFold 4cec39c18, Phase 16 G16-02).
 __device__ __forceinline__ void cp_async16_evf(void* dst, const void* src, uint64_t pol) {
-    const uint32_t s = static_cast<uint32_t>(__cvta_generic_to_shared(dst));
+    uint64_t d64;
+    asm volatile("cvta.to.shared.u64 %0, %1;\n" : "=l"(d64) : "l"(dst));
+    const uint32_t s = static_cast<uint32_t>(d64);
 #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
     asm volatile("cp.async.cg.shared.global.L2::cache_hint [%0], [%1], 16, %2;"
                  :: "r"(s), "l"(src), "l"(pol) : "memory");

@@ -75,3 +75,14 @@
 4. **Wave 1 `Z3–Z4` Mirrored ABBA Rejections (Kept OFF):**
    - `STRATA_VHEAD_BITPLANE=1`: **`-15.0%` regression** (`447.6 → 380.9 t/s`; `5.42 → 6.56 ms/round` code).
    - `STRATA_DENSE_I8_TC_MIN_T=2 / 4`: **`+5.0%..+20.7%` slower per verify round** (`7.44 → 7.81/7.94 ms/round` math) + breaks greedy SHA parity → keep default `MIN_T=9`.
+
+---
+
+## Dec 11–14 Phases 13–16 Receipts (`fde35bb` / `2890690cb301`, `3,491` Kernels, `LOCAL:0, STACK:0`)
+
+1. **CUDA 13.5 cuBLAS Bug `6854729` Guard & Safety (`G16-02`):** Added runtime `cublas_beta_bug_6854729()` fallback (`prefill/{gemm.cu,gemm_mxfp8.cuh}`), `Niko1221 PR #9291` `bitplane_gen_` UAF fix, `RustingStrata 5673d5d` `~ExpertPool()` deadlock fix, DXGI `shared_system` WDDM pin ceiling (`STRATA_PIN_CEILING`), `#9445` `vhead_bitplane` fix, `#9485` `sampler_temperature_greedy`, and `#9486` atomic `ConversationCache::put` (`1,120` cases PASS).
+2. **Prefill, Decode & Startup Upgrades (`PR #9681`, `#8738`, `#9798`, `#9395`, `#9729`, `#9748`):**
+   - **Opt-In `STRATA_GDN_FUSE_QK=1` (P15 PR `#9681`, `64` regs `LOCAL:0`):** Separate `gdn_tc_prep_fused_qk_kernel` lifted `#16` 4,201-tok prompt prefill **`9,534.7 → 9,997.6 tok/s` (`+4.9%`, 100% bit-exact SHA)**; paired with opt-in `STRATA_PREFILL_EQUAL_TAIL=N` (`#6249`) and `STRATA_PA_I8_TR=1` + `STRATA_DRAFT_PROBE_FULL=1` (`701.0` math `+15.6%` / `519.1` code `+5.8%`).
+   - **Phase 16 (`2890690cb301`, `3,491` kernels `LOCAL:0`):** PR `#9798` Win32 unbuffered overlapped whole-layer startup fill (with 4 upstream MSVC/race fixes), PR `#9395` selective contiguous DFlash2 VRAM arena (`vram_arena.hpp`), PR `#9729` `<8K` sys-prompt checkpoint (`root_boundary.hpp`), PR `#8738` INT8 TC prompt kernels for 6 i-quant `down` projections, and PR `#9748` opt-in batched DFlash2/GDN slots.
+   - **Phase 16 Live Receipt (`#16`, busy desktop GPU):** `24s` load, **`734.8–775.1 tok/s` math** (`88.6%` acc, exact `1591`), **`14,499 tok/s`** 6.5K prefill (`Blackwell sm_120a` exact).
+3. **Additional Guardrails (`G13-01`, `G15-02`):** Keep `STRATA_NVFP4_DEC_SM120`, `STRATA_QSA_VERIFY_SHARE`, and `STRATA_GDN_WY_BF16_TC` default `0` (`-28%` when enabled together on `#16`), and skip spilling `Niko1221` PR `#8516` `STRATA_SELECT_LONG` (`LOCAL:8`).

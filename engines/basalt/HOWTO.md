@@ -1,4 +1,4 @@
-# Basalt `v0.7.2+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-Flash` `#15`) — Build & Runtime How-To
+# Basalt `v0.7.3+` (`Qwen4-35B` `#22–#25`, `Swift-Qwen4 + --lora hermes` `#26–#28`, `Qwen3.8-27B QUASAR` `#9`, `Inkling Unbound v3.1 / Cyber v2` `#4–#6` & `DeepSeek-V4.1-1214 Uncensored` `#15`) — Build & Runtime How-To
 
 ## 1. Build Flags (Windows 11 + MSVC 2022 + CUDA 13.5)
 
@@ -12,9 +12,16 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 ```
 *(Copy `<BASALT_REPO>/data/draft-vocab/inkling2-dflash2.txt` into your runtime `data/draft-vocab/` folder so Basalt's embedded `DFlash 2` draft shortlist activates automatically on `#4` Unbound v3.1!)*
 
-### Phase 7–12 Runtime Killswitches & Opt-In Flags (All Enabled by Default Unless Noted, `LOCAL:0`)
+### Phases 7–16 Runtime Killswitches & Opt-In Flags (All Enabled by Default Unless Noted, `LOCAL:0, STACK:0`)
 | Env Var / Flag | Default | Role |
 | :--- | :---: | :--- |
+| `--lora <path\|alias>` | *opt-in* | Phase 13–16 load-time PEFT LoRA merge into `dense_i8` in-place (`521 ms`, **`0 MiB` VRAM delta, `0%` speed penalty**; e.g. `--lora <MODELS_DIR>/loras/hermes` on `#26–#28` Swift-Qwen4 or `#22/#24`) |
+| `--kv k8v5` | *opt-in* | Phase 13 lossless/near-lossless 1M all-VRAM KV option (`10.52 GiB` vs `7.09 GiB` `nvfp4_rk`, `1,103` med struct, `24.7K` pp16K) |
+| `BASALT_SOLO_DF2_RULE` | `1` | Phase 13–15 (`#2323`, `G13-02`/`G14-02`/`G15-01`) solo DFlash2 drafting rule (`+8.0%` conv on solo `#24`; `0` disables) |
+| `BASALT_DF2_BLOCK_KEEP` | `0.7` | Phase 15 (`1692f0b80`) `DraftCumAdapt` block keep factor (`#22` `+4.5%` conv on multi-slot and `RULE=0` fallback) |
+| `BASALT_NO_PREFETCH` | `0` | Phase 16 (`#2685`) killswitch (`=1`) to disable DeepSeek-V4.1 1-layer lookahead SSD prefetch if debugging NVMe bandwidth |
+| `BASALT_QSA_UDEPTH32K` | `0` | Phase 14 (`G14-01`) opt-in (`=1`) for one-shot cold `64K–141K+` `nvfp4_rk` prefills (`+2.6–5.1%` cold TTFT; keep `0` default to avoid `+17.5%` cached follow-up TTFT) |
+| `POST /v1/cache/clear` | *endpoint* | Phase 15 (`#2576`) live KV/prompt-cache reset without restarting the server |
 | `BASALT_MAIN_DEFAULT_PRIO` | `1` | Phase 12 `#2004` Win11 WDDM stream-priority fix: keeps `cs_`/`cm_`/`lz_s_` at default `prio=0` so `-5` side streams (`sh_hi_`/`qs_`/`ring_hi_`) preserve separation and `dflash2::early_` avoids beat stalls (`+3.7–10.1%` solo, `+2.7%` 8-slot; `0` restores legacy promoted `cs_`) |
 | `--indexer-fp8` | *opt-in* | Phase 12 `#1739`/`#1753` FP8 QSA sparse indexer for heavy `>256K` sessions: shrinks 1M `nvfp4_rk` KV **`7.09 → 6.16 GiB` (`-0.93 GiB`)** and boosts **462.2K decode to `643.7 tok/s` (`+7.6%` vs P11, `+59.6%` vs pre-P8, `100%` recall)**; keep off by default for peak short-context acceptance (`G12-02`) |
 | `BASALT_MOE_KS512` | `1` | Phase 11 `T01` NVFP4 MoE `GateUpSmall512` (`KS=512, NS=2`) + `L2::evict_first` on streaming expert weights ONLY + 3-CTA/SM `DownEvf` (`+1.87%` ABBA struct, 100% bit-exact; `0` disables) |
@@ -55,6 +62,11 @@ basalt.exe serve <MODELS_DIR>/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.ba
 #   add --loop-adapter <MODELS_DIR>/sliderforthewin/Looped-Qwen4-35B-A3B/ckpt_best_alesha_v3.safetensors --loop-passes 3
 # #22 256K INT8 (1,228 struct / 470 prose / 33.6K pp16K): swap --max-context 262144 --kv int8 --max-running 2
 # #23 Looped T=3 256K (691 struct / 603 math): #22 + --loop-adapter ... --loop-passes 3
+# #28 Swift-Qwen4 1M ALL-VRAM nvfp4_rk + --lora hermes (12s load, 37.2K [pk 38.5K] pp64K, 867 live code, 0 MiB LoRA VRAM):
+basalt.exe serve <MODELS_DIR>/ukisai/Swift-Qwen4-35B-A3B-Basalt/Swift-Qwen4-35B-A3B-NVFP4.basalt `
+  --host 127.0.0.1 --port 18185 --gpu 0 --max-running 1 --prompt-cache 2 `
+  --max-context 1048576 --kv nvfp4_rk --ple-io ram --vision dynamic `
+  --lora <MODELS_DIR>/loras/hermes --spec 8 --suffix-draft 3 --vram-reserve-mib 700 --ram-reserve-mib 2048 --conversation-cache-mib 4096
 ```
 
 ### A. NEW Qwen3.8-27B QUASAR NVFP4 (`#9` — `801.6` struct / `708.6` code / `286.6` conv, `256K` INT8 KV, `12.3 GiB` free!)

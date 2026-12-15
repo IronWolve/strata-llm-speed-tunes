@@ -41,5 +41,13 @@ Optimize Hy4-Flash (119B-A6.6B SQ-64, 56 MoE x 384 experts, 128K Q8 MLA + Engram
      writes instead of byte-sliced stores in s2_expert_grouped.cu.
    - Stage 2 KiB iq2xxs_grid (256 x uint2) into __shared__ uint2 s_grid[256] once per CTA in
      hy4_iq_grouped_kernel<16, Rows> before the persistent tile loop (1-cycle SMEM, 0 occupancy loss).
-5. Verify cuobjdump LOCAL:0 across 100% of kernels and never transcode DFly2 lm_head to FMT_Q8ROW.
+5. Phases 13-16 maya-hy4f upgrades (fde35bb / 64746fa69433, 2,068 kernels LOCAL:0):
+   - Port HY4F_LANE_FLOW=1 barrier-free AVX-512 CPU lane + QPC spin throttle + parallel prefault + #1547 Win11
+     hy4f_set_device() skip (50 call sites) + PR #1719 AVX-512 _mm512_dpbusd_epi32 iq1v_rows + ik_llama #3155
+     shift-mask IQ1_S/IQ2_S/IQ3_S.
+   - Fix hy4f_vision.cu cuBLAS beta=1.0f via k_add_f32 (NVIDIA Bug 6854729, G16-02); port PR #1720 ds4_iq.cuh
+     struct-padding fix, PR #1715 compact SuffixDrafter, ik_llama cbccaf3 Win32 batched PrefetchVirtualMemory
+     (load 53.0s->45s, -15.1%), and opt-in HY4F_HOST_HUGE=1 Win32 large pages (exllamav3 #684).
+6. Verify cuobjdump LOCAL:0 across 100% of kernels; never transcode DFly2 lm_head to FMT_Q8ROW; never force-kill
+   maya-hy4f.exe mid-load on Win11 (G15-03).
 ```

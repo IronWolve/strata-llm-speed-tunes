@@ -61,3 +61,14 @@
 
 - **NEVER lower `STRATA_HY4_WDDM_FLOOR_GB` from its `1.074 GB` (`1.00 GiB`) default to `0.4` on Windows 11 RTX 5090 (`#28`):** Dropping free VRAM below `1 GiB` triggers WDDM eviction/DMA contention (`miss_dma 4.18 → 5.81 ms`, `gpu_spin 11.01 → 14.33 ms`), regressing `#28` coding **`59.1 → 48.6 tok/s` (`-17.8%`)** and math **`71.0 → 63.0 tok/s` (`-11.3%`)**. Keep the `1.074 GB` default (and note legacy `HY4_PIN_FLOOR_GIB` is a dead/ignored env var).
 - **Never transcode `DFly2` shortlist `lm_head` to `FMT_Q8ROW`:** Falls back to scalar `linear_h_ref`; keep `HY4_INT8_MMA=2` native `m16n8k32` Tensor Core path.
+- **Never force-kill `maya-hy4f.exe` mid-load on Win11 (`G15-03`):** Can leave a spin thread holding ~28 GiB VRAM and locking the binary; allow generous startup timeouts and stop gracefully.
+
+---
+
+## Dec 11–14 Phases 13–16 Receipts (`fde35bb` / `64746fa69433`, `2,068` Kernels, `LOCAL:0, STACK:0`)
+
+1. **Barrier-Free AVX-512 CPU Lane Flow (`HY4F_LANE_FLOW=1`, P13) & Win11 `hy4f_set_device` Skip (`#1547`, P14):**
+   - Added barrier-free CPU lane flow + QPC spin throttle + parallel prefault + NaN-safe ReLU (P13 ABBA: **100% bit-exact SHA**, cold math **`21.4 → 44.2 tok/s` [`+106%`]**, code **`+2.5%`**) and `#1547` Win11 `cudaSetDevice` skip across 50 sites (P14 ABBA: **100% bit-exact SHA**, math **`+3.05%`**, coding **`61.9 → 64.6 tok/s`, `+4.36%`**).
+2. **AVX-512 VNNI + CUDA 13.5 Vision Fix + Batched `PrefetchVirtualMemory` (P15–P16):**
+   - Ported PR `#1719` AVX-512 `_mm512_dpbusd_epi32` `iq1v_rows` + `ik_llama #3155` shift-mask `IQ1_S/IQ2_S/IQ3_S`, fixed **`hy4f_vision.cu` cuBLAS `beta=1.0f`** (`k_add_f32`, NVIDIA Bug `6854729`), PR `#1720` `ds4_iq.cuh` struct-padding fix, PR `#1715` compact `SuffixDrafter`, **`ik_llama cbccaf3` Win32 batched `PrefetchVirtualMemory`**, and opt-in **`HY4F_HOST_HUGE=1`** Win32 large pages (`exllamav3 #684`).
+   - **Phase 16 Live Receipt (`#13` Hy4-Flash 220B Uncensored, busy desktop GPU):** **load dropped `53.0s → 45s` (`-15.1%`)**, math **`61.8` cold / `103.2 tok/s` warm** (`78–81%` acc, exact `1591`), coding `45.3 tok/s` (`79.6%` acc).

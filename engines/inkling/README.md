@@ -3,7 +3,7 @@
 **Target Model:** `Inkling-2-Mini` (`SQ-20`, 26.4B total / 5.4B active, 24 physical layers × 3-pass looped core = `48` attention/MoE visits, `128×8` MoE, `20` SWA-1024 + `4` Global attention layers, native `1M` context, 23-layer BF16 Vision Encoder)  
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
 **Reference Cross-Pollinations:** `satellitedown/ingine` / `atlas-ingine` (`187148e`), `Niko1221.Strata` (`8c758f80d`), `inkling-2-mini-abliterated-ingine` (`226aa2e`)  
-**Spill Status:** `546` compiled CUDA kernels, **`LOCAL:0`** (`0` register spills)
+**Spill Status:** `547` compiled CUDA kernels (`65df81333ea8`, Phase 16 `fde35bb`), **`LOCAL:0, STACK:0`** (`0` register spills)
 
 ---
 
@@ -61,3 +61,9 @@
 - **Reverted Phase 9 regressions:** `CONV_U=6` on `wo_ud`, target dense PDL, `Keys=64` SWA verify tile, SWA `L2::evict_first`, and BF16 prefill loop controllers.
 - **NEVER apply `Evict::first` (`L1::no_allocate.L2::256B.L2::cache_hint`) to hot SWA / drafter KV rings (`InkDFlash2` `SWA-2048`, `DSpark`, verify `cp.async`):** Phase 5 A/B measured `-6.7%` to `-10.0%` short-context regression (`470 → 423 tok/s`) and `-2.6%` math (`711 → 692`). Reserve `Evict::first` strictly for cold global sweeps exceeding L2 (`> 96 MiB`).
 - **Never prune MoE experts (`128 → 96`) on drafter-paired checkpoints or run coding agents at `temp=0`:** Pruning breaks `DFlash 2` alignment (`-13.3%`, `729.6 → 632.5 tok/s`), and greedy `temp=0` loops on coding agents.
+
+---
+
+## Dec 11–14 Phases 13–16 Upgrades (`fde35bb` / `65df81333ea8`, `547` Kernels, `LOCAL:0, STACK:0`)
+- **Warp-Parallel `k_ink_attn_res_mix` (`Infernix af86116b9`, P13):** Rebuilt cleanly (`#1` live smoke `11.8s` load, `411.0` math / `450.1` coding, `7,250 MiB` free).
+- **`ptxas 13.x` `cvta.to.shared.u64` Safety & 0-ULP Write Gating (P16):** Added explicit `asm volatile("cvta.to.shared.u64 ...")` before `cp.async...L2::cache_hint` in `ink_attn_verify.cuh` and `ink_dense_l2.cuh` (`G16-02`), and 0-ULP `ink_runner.cuh` gating skipping 48 wasted BF16 writes/tok on non-TC Inkling decode.

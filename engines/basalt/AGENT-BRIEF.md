@@ -1,4 +1,4 @@
-# Basalt `v0.7.2+` (`Qwen4-35B` `#22–#25`, `Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-Flash`) — Coding-Agent Porting Brief
+# Basalt `v0.7.3+` (`Qwen4-35B` `#22–#25`, `Swift-Qwen4` `#26–#28`, `Qwen3.8-27B QUASAR`, `Inkling Unbound v3.1 / Cyber v2` & `DeepSeek-V4.1-1214 Uncensored`) — Coding-Agent Porting Brief
 
 ```text
 Optimize Basalt v0.6.2+ (-DBASALT_MODELS="deepseek41;inkling2;qwen35") on Windows 11 + RTX 5090 (32 GiB)
@@ -130,8 +130,31 @@ DeepSeek-V4.1-Flash-1017 (Uncensored UD-IQ2_XXS & 242.1 GiB UD-IQ1_M .basalt):
    - Track 12D secondary models: #9 Qwen3.8-27B decode-only scratch sizing (241012701: +947 MiB free -> 12,257 MiB,
      316,792 KV slots), #4 Inkling2 dense arena packing (+523 MiB free -> 12,238 MiB), #15 DS4.1 fused QKV/prefill
      scratch reuse + FP8/INT8 KV fix (b23b8ec28).
-12. Guardrails:
-   - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0).
+12. Dec 11-14 Phases 13-16 Sync, CUDA 13.5 Safety, PEFT --lora, Qwen4 #2605+#2606 & DS4.1 #2685 (fde35bb, 6,266 kernels LOCAL:0):
+   - CUDA 13.5 safety (G16-02): replace cublasSgemm beta=1.0f in loop_adapter.cu (NVIDIA Bug 6854729) with doubled
+     d_tmp + add_f32_inplace_kernel; emit explicit asm volatile("cvta.to.shared.u64 ...") in expert_tma.cuh
+     cp_async16_evf (ptxas 13.x UR-folding hazard, TensorFold 4cec39c18).
+   - In-place bit-plane i8p_head (-365 MiB proxy) + 80-reg 3-CTA/SM head_topk + min_p unlocked (top_k<=64) +
+     load-time PEFT --lora (dense_i8 in-place merge in 521 ms, 0 MiB VRAM delta, 0% speed penalty) + opt-in --kv k8v5.
+   - Qwen4 #2605+#2606 direct-decode NVFP4 prefill + BF16 QSA layout + fused BF16->FWHT->NVFP4 KV append + 4-CTA/SM
+     zero-bank-conflict verify_attn_nvfp4 (full ROT_K/ROT_V parity for nvfp4/nvfp4_rk/nvfp4_qat; #24 pp16K 38,235 [pk 39,238]
+     +10.0%, #28 Swift 1M pp64K 37,163 [pk 38,529] & load 19.8s->12s), #2646 zero-spill setmaxnreg double-buffered i8_gemm
+     (preserve G11-03 raster=4), #2649 gdn_prompt, #2650 uint4 moe_fp4, #2682 72-line suffix cursor, Doc #1 min(LONG_ORDER,W-1)=7
+     suffix bypass (DiffMirror 1,460-1,485 [pk 1,500], 89% DF2 skipped), BASALT_SOLO_DF2_RULE=1 + BASALT_DF2_BLOCK_KEEP=0.7
+     + single-launch commit_window + coalesced gr_up_mix_q.
+   - DeepSeek-V4.1 (#15): #2468 Q8_0 planes (wo_a 3.0-4.9x), PR #2685 whole-blob aligned NVMe demand reads + per-expert CPU
+     overlap (run_reading_cpu) + decay RAM LRU + 1-layer lookahead SSD prefetch (BASALT_NO_PREFETCH=1), PR #2704 8-way
+     set-local LRU lazy-slab PleReader, PR #2672 pageable-RAM H2D guard (load 25s->17s [-32%], warm coding 32.1 [+17.6%],
+     warm math 37.2, 0.0-0.1% SSD).
+   - Serve/Win32 correctness: PR #2519 Inkling-2 thinking-budget empty-answer fix under --max-running 2 (#4 500.2 coding),
+     PR #2491 BYIELD+cancel hang fix, 5 RESUME effective-cap fixes, #2395 cumulative 50% WDDM pin cap, #2576 POST /v1/cache/clear,
+     PR #2470/#2471 stripped-<think> multi-turn cache hits, Tessera #3102 malformed tool-call JSON recovery, #2540-#2542 O(N)
+     streaming, Win32 TCP RST drain + _watch_client DefaultSelector fix + VirtualLock 0-byte guard + multi-round PCIe Gen5 ramp
+     probe + flat StringIdMap BPE + SWAR JSON + parallel XXH64 + PR #2618 leave_background_priority().
+13. Guardrails:
+   - Compile with -DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp" -DBASALT_NATIVE_HOST_AVX2=ON -DCMAKE_CUDA_ARCHITECTURES=120a-real (verify LOCAL:0, STACK:0).
+   - G13-02/G14-02/G15-01/G16-01/G16-02: Keep BASALT_SOLO_DF2_RULE=1 default on solo #24; keep BASALT_QSA_UDEPTH32K=0 opt-in (G14-01);
+     keep Gumbel coupling OFF (G16-01, -101.7 RealMark); zero beta!=0 cuBLAS calls & explicit cvta.to.shared.u64 on CUDA 13.5 sm_120 (G16-02).
    - G12-01..G12-03: Keep BASALT_MAIN_DEFAULT_PRIO=1 default on Win11 (promoting cs_ to -5 starves side/early streams and
      adds ~55 ms WDDM beat stalls); keep FP32 indexer default on #24 and offer --indexer-fp8 as opt-in for >256K sessions;
      NEVER run nvidia-smi -l 1 during timed Win11 WDDM benchmarks (adds 6-10 ms GPU poll stalls/sec).

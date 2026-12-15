@@ -8,7 +8,7 @@
 
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + Dec 3–5 Wave 1–3 (`de5ea33`, 36 profiles)  
 **Binary:** `strata.exe --engine qfn` (+ on-demand `strata-vision.exe` subprocess)  
-**Spill Status:** `LOCAL:0` (`0` register spills, CUDA 13.5 `120a-real`)
+**Spill Status:** `LOCAL:0, STACK:0` (`3,505` kernels, `d9a90e5990a1`, Phase 16 `fde35bb`, CUDA 13.5 `120a-real`)
 
 ---
 
@@ -59,3 +59,8 @@
 - **`--spec 8` on ISTA `IQ3_S`:** `-7.2%` slower than `--spec 6`.
 - **NEVER blindly enable `STRATA_GDN_TC=1` / `STRATA_GDN_CONVL2=2` / `STRATA_DMA_BATCH=1` on `IQ3_S` Looped QFN (`#40–#44` historical):** Live 3-way A/B regressed `IQ3_S` Looped decode/prefill; however, on Hadamard-folded **`TQ1_0` Gyro-S v3 Looped `T=2` (`#36`)** paired with `xupremix looped-v3-uncal`, enabling `GDN_TC`/`CONVL2`/`CHUNKED`/`DMA_BATCH` **boosted** decode to **`161.9 tok/s`** (`+10.3%`, `81.2%` acc). Still do **NOT** set `STRATA_PREFILL_STREAM_MIN=64` on `IQ3_S` DFlash2 models.
 - **`STRATA_PROMPT_ATTN_IMMA=1`**, **`STRATA_DF2_HEAD=native`**, **`STRATA_DF_PDL=1`**, **`STRATA_L2_PF=1`**. *(Note: `STRATA_ROUTER_FAST=1` was updated in Wave 3 to the 1-warp `redux.sync` router and is now verified enabled on Gyro-S v3 `#8–#9` & `#36`!)*
+
+---
+
+## Dec 11–14 Phases 13–16 Upgrades (`fde35bb` / `d9a90e5990a1`, `3,505` Kernels, `LOCAL:0, STACK:0`)
+- Shares all `repo/engine/` Phase 13–16 upgrades: runtime **CUDA 13.5 cuBLAS `6854729` guard**, **PR `#8738` INT8 TC prompt kernels for 6 i-quant `down` projections** (accelerating `#12` Swift `IQ3_S`), **PR `#9798` Win32 unbuffered overlapped whole-layer startup fill**, **PR `#9395` contiguous DFlash2 VRAM arena**, **PR `#9729` `<8K` sys-prompt checkpoint**, opt-in `STRATA_GDN_FUSE_QK=1` (`#9681`), DXGI `shared_system` WDDM pin ceiling, and atomic `ConversationCache::put` (`#9486`).

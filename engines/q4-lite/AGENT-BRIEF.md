@@ -37,6 +37,13 @@ Optimize Strata's Qwen4-35B-A3B NVFP4 CUDA backend (-DSTRATA_GEOMETRY=q4_lite, 4
    - Support v4 delta_rms_match / rms_match / sparse-mixer (mixers=4/16) / zero-LoRA loop_adapter.cu on
      core L12..27 with per-pass isolated GDN/QSA states and shared NVFP4 experts.
 
-5. Verify cuobjdump LOCAL:0 (0 spills); never enable --rope-scaling yarn on native 1M Qwen4; reject
-   mixed-per-expert-K SAGE-REXL3-4.65bpw (hard-refused by Basalt, worse KLD 0.0290 vs 0.0196 NVFP4).
+5. Phases 13-16 Sync (fde35bb / 2890690cb301, 3,491 kernels LOCAL:0):
+   - Add runtime cublas_beta_bug_6854729() fallback in prefill/{gemm.cu,gemm_mxfp8.cuh} (G16-02).
+   - Port DXGI shared_system WDDM pin ceiling (STRATA_PIN_CEILING), PR #9291 bitplane_gen_ UAF fix, ~ExpertPool()
+     deadlock fix, PR #9486 atomic ConversationCache::put, PR #9681 opt-in STRATA_GDN_FUSE_QK=1 (64 regs LOCAL:0,
+     +4.9% bit-exact pp), PR #9798 Win32 overlapped whole-layer startup fill, PR #9395 contiguous DFlash2 VRAM arena
+     (vram_arena.hpp), PR #9729 <8K sys-prompt checkpoint (root_boundary.hpp), PR #8738 INT8 TC i-quant down kernels,
+     and PR #9748 opt-in batched DF2/GDN.
+   - Verify cuobjdump LOCAL:0 (0 spills; skip PR #8516 STRATA_SELECT_LONG due to LOCAL:8); keep STRATA_NVFP4_DEC_SM120 /
+     STRATA_QSA_VERIFY_SHARE / STRATA_GDN_WY_BF16_TC default 0 (G13-01, -28% on #16); never enable --rope-scaling yarn.
 ```
