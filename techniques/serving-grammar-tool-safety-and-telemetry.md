@@ -41,6 +41,11 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
    - **Inkling-2 Thinking-Budget & Cancel/Resume Fixes (`basalt` PR `#2519`, `#2491`, 5 `RESUME` fixes):** Eliminates empty answers when `reasoning_budget_tokens` expires under `--max-running 2` (live PASS on `#4`), fixes `BYIELD`+cancel hangs, and fixes 5 post-merge `RESUME` effective-cap bugs.
    - **O(N) Streaming, Windows Socket Hygiene & Responses API (`#2540–#2542`, `9bbf4e386`, `51746b7db`, `0b46683ff`, `b4e2f205f`):** Replaces quadratic string buffers + deep-copied tool dicts, short-circuits inactive grammar checks, adds Win32 TCP RST drain and `_watch_client` `DefaultSelector` busy-spin fix, adds Responses API reasoning summaries, and speeds up host BPE tokenization (`StringIdMap`) + SWAR JSON scanning + parallel XXH64.
    - **Atomic Prompt-Cache & Short-Prompt Checkpoints (`strata` PR `#9486` & `#9729`):** Makes `ConversationCache::put` atomic (`1,120` cases PASS) and adds `<8K` system-prompt checkpointing (`root_boundary.hpp`).
+6. **Phase 17 Track 0 & Audit Waves 1–2 Serving Hardening (`e6023ac`, `100/100` patch hunks, `23/23` `test_wave2_fixes.py` + `18/18` `test_phase17_fixes.py` PASS):**
+   - **DS4.1 Unclosed `</｜DSML｜invoke>` Flush (`0.1`, `vllm #71698`):** Flushes active tool calls when `</｜DSML｜calls>` or a new `invoke` arrives without a closing tag, stopping silently dropped DS4.1 `#15` tool calls.
+   - **Hy4-Flash Bare `</think>` Fallback Close (`0.2`, `wavecut`):** Accepts bare `</think>` in `Hy4Rewriter` so answers/tool calls never stay trapped inside `reasoning_content` on `#13`.
+   - **PNG `eXIf` Orientation (`0.3`) + SSE Error/`[DONE]` Flush (`0.4`, `basalt #2764`) + Atomic `_SPAWN_LOCK`/`_ENDING` Latch (`0.5`, `project-maya 97d1222f`):** Fixes sideways PNGs sent to ViT, prevents truncated/hanging SSE streams on errors, and stops Maya/Hy4 shutdown-vs-restart races from orphaning 30 GiB VRAM engines.
+   - **Eliminated `O(N²)` Streaming Rescans (`0.6`, `basalt #2532`) + Ecosystem Endpoints (`0.7`):** Linear-time `StopMatcher`/`CodeTracker`/`ToolMarkupHold`, media token counting in Anthropic `/v1/messages/count_tokens`, Anthropic `thinking.display`, Responses `agent_message`, `/v1/models` `supported_efforts`, `--reasoning-wrap-up bare`, and `>4 GiB` disk convcache streaming (`#22–#28`).
 
 ---
 
@@ -55,7 +60,7 @@ These host-side and serving optimizations are **100% hardware-agnostic** (work o
 
 ## 4. Observability: Go TUI Launcher & 7-View Live Monitor
 
-- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all **28 consolidated Vision-ready live-measured profiles (`#1–#28`, `fde35bb`, `0` unmeasured)**, live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, load-time `--lora` alias support (`hermes`/`omp`), and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
+- **Cross-Compiled Go TUI (`tui/llm-tui.exe`):** Single-key profile switching across all **28 consolidated Vision-ready live-measured profiles (`#1–#28`, `e6023ac`, `0` unmeasured)**, live GPU VRAM/temp/power/`tok/s`/draft-acceptance header, exact PID/path-isolated shutdown, load-time `--lora` alias support (`hermes`/`omp`), and `FileStream`-polled live log tailing (works cleanly over UNC/network shares).
 - **7-View Strata Monitor (`<0.1 s` launch, headless `-Once` / `-Json` supported):**
   1. `Overview` (hero `tok/s` sparkline, TTFT/TPOT, 4-tier expert residency bar, GPU/CPU/PCIe strip)
   2. `Engine` · 3. `Speculative` (`DFly2`/`DFlash2`/`MTP-4`/`Suffix` acceptance & tokens/step) · 4. `Memory` (VRAM trunk + `vcache` + pinned DDR5 + KV + SSD) · 5. `Requests` · 6. `Benchmark` · 7. `Hardware` (NVML clocks/power/temp + live **PCIe Gen5 x16 MB/s**).

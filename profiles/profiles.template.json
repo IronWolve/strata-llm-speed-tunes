@@ -18,14 +18,14 @@
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
-  "engine_sha256": "65df81333ea827324167526928d9da95f09c65a8a00d0b3d07b8fe2e3c6128e3",
-  "strata_engine_sha256": "d9a90e5990a128a8048d2b1752ef2878268d20871ba178374707b365b160a15e",
-  "q4_lite_engine_sha256": "2890690cb30177bf99f45da9ff96fa0dae7568cd1106c12528f4bdc2556bb470",
-  "hy4_engine_sha256": "64746fa694337c193e0892b4d123ceab0a889eda9115dbafd717718198ae25d7",
-  "maya_engine_sha256": "4dcfdfbdb12a5833d2f1c252136b37a4bbacee2ea6ca94adda2ae525b97e4c35",
-  "maya_vision_sha256": "03f7b0fdd29a3f77831772c7f7c7d8a657acd7e9266f840ca4137ef33ac08fcf",
-  "basalt_engine_sha256": "88c01d3e2a2a380521ebc5e27c93b55b13f91df63ed269df4ff5688b2509d77f",
-  "basalt_vision_sha256": "cb668a8d5150d2d25aeac0c25d357e7e092e21b0ed93592e48485bb07d9c3700",
+  "engine_sha256": "195af3b6c0659d9d66f151e82797cae0e84b80b392903eb35791f86ccac59f22",
+  "strata_engine_sha256": "21d4c37dd870dd999e2736d0bcf414cc9883065bdf186ae79716ea6608bfa60c",
+  "q4_lite_engine_sha256": "9ecf127d5770e5d32b33a967624a8d6a78095e3d7945aded8980eda7fb9d1b2d",
+  "hy4_engine_sha256": "1277620509a748dfcdc64cbc7db4917d38a35b8e9fb8cf4556c6cdb5d047bd13",
+  "maya_engine_sha256": "aec63ceb19bc8a6dc8a5160ff5a236301ae6be0180c6d643fd082b7a1af904c3",
+  "maya_vision_sha256": "5505e6d259b731151872ebebd20d2dbfa0577acf8de0a11e24f8053d9ea9ae7d",
+  "basalt_engine_sha256": "bb8ca0f50526f40eb22ad8b85edc115b97906c180db4f23b964edff6c0b9a3cf",
+  "basalt_vision_sha256": "d4197682029efb7700b131ec4913475556421fe495832f7a36b64347f04fc47a",
   "profiles": [
     {
       "id": 1,
@@ -384,7 +384,15 @@
         "STRATA_PREFILL_STREAM_MIN": "64",
         "STRATA_DF_PLE": "1",
         "STRATA_ROUTER_FAST": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_QSA_SPLIT_ATTN": "1",
+        "STRATA_QSA_SPLIT_FUSE_Q8": "1",
+        "STRATA_CUDA_STACK_BYTES": "256"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
@@ -459,7 +467,15 @@
         "STRATA_GDN_CONVL2": "2",
         "STRATA_GDN_CHUNKED": "1",
         "STRATA_DMA_BATCH": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_QSA_SPLIT_ATTN": "1",
+        "STRATA_QSA_SPLIT_FUSE_Q8": "1",
+        "STRATA_CUDA_STACK_BYTES": "256"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF",
@@ -571,7 +587,9 @@
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
         "STRATA_Q36_HEAD_Q8": "1",
-        "STRATA_Q36_CHUNK": "1024"
+        "STRATA_Q36_CHUNK": "1024",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_CUDA_STACK_BYTES": "256"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/DavidAU/Qwen3.8-27B-Turbo-Brilliance-50X-Reasoning-Instruct-NEO-MAX-MTP-GGUF",
@@ -618,7 +636,9 @@
         "STRATA_Q36_MTP_SAMPLED": "1",
         "STRATA_MMVQ_IL_WIDE": "1",
         "STRATA_Q36_HEAD_Q8": "1",
-        "STRATA_Q36_CHUNK": "1024"
+        "STRATA_Q36_CHUNK": "1024",
+        "STRATA_PLE_COMPACT": "1",
+        "STRATA_CUDA_STACK_BYTES": "256"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/QuaduxIT/Qwen3.8-27B-Whitehat-GGUF",
@@ -691,7 +711,14 @@
         "STRATA_DF_PLE": "1",
         "STRATA_ROUTER_FAST": "1",
         "STRATA_PREFILL_STREAM_MIN": "64",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_MTP_COND_GRAPH": "1",
+        "STRATA_QSA_SPLIT_ATTN": "1",
+        "STRATA_QSA_SPLIT_FUSE_Q8": "1",
+        "STRATA_CUDA_STACK_BYTES": "256"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/ahlabijohn/Swift-1.5-Flash-Next-Heretic-ReverseEngineer",
@@ -925,7 +952,7 @@
         "vram_gib": 30.4,
         "free_vram_mib": 1007,
         "ram_note": "6.86 GiB dense + 717 MiB DFlash2 + 18.67 GiB VRAM experts + 40.95 GiB pinned DDR5 + direct NVMe + VLEND/VRECLAIM F16 ViT + 45L refusal vector + #1547 Win11 glm_set_device skip + FP64 DFlash RoPE + opt-in #1166 MAYA_GLM_LOOKUP + Phase 15 PR #1148 MAYA_GLM_POOL_FILL + #1688 Ampere/safety opt-outs + PR #1719 AVX-512 _mm512_dpbusd_epi32 iq1v_rows + ik_llama #3155 shift-mask IQ + Phase 16 PR #1717 Win11 WDDM small-H2D write_ints512_kernel (__grid_constant__) + exllamav3 #764 decode-only expert hotness + PR #1720/#1715/#1716 + TensorFold #7868 MAYA_GLM_NO_MTP guard",
-        "perf": "36.19 tok/s warm math | Phase 14 (a29ce211ff9f): cold math 23.8 -> 30.3 (+27.3%, 30.6 w/ LOOKUP=1), C++20 coding 27.6 -> 30.1 (+9.1%) | Phase 15 (cab5cdb10539): 30.8s load, 29.4-29.6 tok/s | Phase 16 (4dcfdfbdb12a LOCAL:0 3,437 kernels, busy PC): 31s load, math 26.5 cold / 47.1 tok/s warm (94.7% acc, exact 1591), coding 22.1 tok/s (85.3% acc), 2026-12-14"
+        "perf": "36.19 tok/s warm math | Phase 14 (a29ce211ff9f): cold math 23.8 -> 30.3 (+27.3%, 30.6 w/ LOOKUP=1), C++20 coding 27.6 -> 30.1 (+9.1%) | Phase 15 (cab5cdb10539): 30.8s load, 29.4-29.6 tok/s | Phase 16 (4dcfdfbdb12a LOCAL:0 3,437 kernels): fresh AVX-512 glm-cpu-cal (0.197 ms CPU vs 0.225 ms PCIe, 0 0 1 2 2 3 3 4 4), 28s load, math 29.3 cold / 56.0 tok/s warm (+18.9% vs stale cal, 93.2% acc, exact 1591), coding 24.8 tok/s (+12.2%, 87.4% acc), 2026-12-14"
       },
       "mmproj": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
       "vision_vocab": "vision/GLM-5.3-Flash-vocab.gguf",
@@ -961,6 +988,8 @@
         "0.1",
         "--route-tail-skip",
         "3",
+        "--resident-budget-gib",
+        "22",
         "--max-running",
         "1"
       ],
@@ -975,7 +1004,7 @@
       },
       "sampling": {
         "temperature": 1.0,
-        "top_p": 0.95,
+        "top_p": 1.0,
         "top_k": null,
         "min_p": 0,
         "presence_penalty": 0,
@@ -985,8 +1014,8 @@
         "date": "2026-12-14",
         "vram_gib": 29.9,
         "free_vram_mib": 1607,
-        "ram_note": "5.46 GiB dense + 2.41 GiB Q8_0 DSpark (32/128 experts/stage) + 56/384 elastic VRAM experts/layer + 25.9-28.2 GiB pinned DDR5 (81-88/384 experts/layer; scales with free RAM) + IOCP direct NVMe (240.8 GiB pack) + dynamic BF16 ViT (0 idle VRAM; 3,352 MiB free idle) + Phase 16 PR #2685 whole-blob aligned NVMe demand reads + per-expert CPU overlap (run_reading_cpu) + decay RAM LRU + 1-layer lookahead SSD prefetch (BASALT_NO_PREFETCH=1 killswitch) + PR #2704 8-way set-local LRU lazy-slab PleReader + PR #2672 pageable-RAM H2D guard",
-        "perf": "Pre-P16: 27.3 tok/s warm coding (46.3 code phase, 87% acc, 68.3% hit, 0.2% SSD) / 19.2-24.3 math / 25s load | Phase 16 (88c01d3e2a2a LOCAL:0 6,266 kernels, busy PC): load 25s -> 17s (-32%), warm coding 32.1 tok/s (+17.6% vs 27.3, 89% DSpark acc, 75.8% hit, 0.1% SSD even w/ 4.1 GiB less free RAM), warm math 37.2 tok/s (exact 1591, 80% acc, 0.0% SSD), 2.7K prefill 252 tok/s / warm reply 36.5 tok/s, 2026-12-14"
+        "ram_note": "5.46 GiB dense + 3.61 GiB Q8_0 DSpark (32/128 experts/stage) + 58/384 elastic VRAM experts/layer + --resident-budget-gib 22 (22.15 GiB 100% CUDA-pinned DDR5, 68/384 experts/layer, 0 unpinned layers, 15 page-locked checkpoints) + IOCP direct NVMe (240.8 GiB pack) + dynamic BF16 ViT (0 idle VRAM; 3,392 MiB free idle) + Phase 16 PR #2685 whole-blob aligned NVMe demand reads + per-expert CPU overlap (run_reading_cpu) + decay RAM LRU + 1-layer lookahead SSD prefetch (BASALT_NO_PREFETCH=1 killswitch) + PR #2704 8-way set-local LRU lazy-slab PleReader + PR #2672 pageable-RAM H2D guard",
+        "perf": "Pre-P16: 27.3 tok/s warm coding (46.3 code phase, 87% acc, 68.3% hit, 0.2% SSD) / 19.2-24.3 math / 25s load | Phase 16 (88c01d3e2a2a LOCAL:0 6,266 kernels): load 18s, warm coding 32.1 tok/s (+17.6% vs 27.3, 89% DSpark acc, 75.8% hit, 0.1% SSD), --resident-budget-gib 22: 22.2 cold / 41.4 tok/s warm math (49.5 answer, 92% acc, 0.1% SSD, exact 1591), 2.7K prefill 252 tok/s / warm reply 36.5 tok/s, 2026-12-14"
       }
     },
     {
@@ -1041,7 +1070,16 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_DF_PLE": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
@@ -1125,7 +1163,18 @@
         "STRATA_DF_PLE": "1",
         "STRATA_KV_PREFETCH": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_KV_STREAM_FAST": "1",
+        "STRATA_KV_GROW_VRAM_FIRST": "1",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
@@ -1209,7 +1258,18 @@
         "STRATA_DF_PLE": "1",
         "STRATA_KV_PREFETCH": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_KV_STREAM_FAST": "1",
+        "STRATA_KV_GROW_VRAM_FIRST": "1",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
@@ -1292,7 +1352,16 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_DF_PLE": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
@@ -1378,7 +1447,18 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_DF_PLE": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_KV_STREAM_FAST": "1",
+        "STRATA_KV_GROW_VRAM_FIRST": "1",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
@@ -1465,7 +1545,18 @@
         "STRATA_PREFILL_RAM_RESERVE_MIB": "2048",
         "STRATA_DF_PLE": "1",
         "STRATA_BATCH_QSA_STREAM_OPT": "1",
-        "STRATA_SELECT_F16": "1"
+        "STRATA_SELECT_F16": "1",
+        "STRATA_HC_SOA128": "1",
+        "STRATA_GDN_PIPE_T8": "1",
+        "STRATA_DENSE_I8_TC_K512": "1",
+        "STRATA_DENSE_I8_TC_FUSE": "1",
+        "STRATA_DF2_KV_FUSE": "1",
+        "STRATA_DF2_ATTN_SPLIT": "1",
+        "STRATA_PROMPT_ATTN_P2": "3",
+        "STRATA_KV_STREAM_FAST": "1",
+        "STRATA_KV_GROW_VRAM_FIRST": "1",
+        "STRATA_CUDA_STACK_BYTES": "256",
+        "STRATA_AUTO_NOBORROW": "1"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",

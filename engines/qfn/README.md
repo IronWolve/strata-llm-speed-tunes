@@ -8,7 +8,7 @@
 
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + Dec 3–5 Wave 1–3 (`de5ea33`, 36 profiles)  
 **Binary:** `strata.exe --engine qfn` (+ on-demand `strata-vision.exe` subprocess)  
-**Spill Status:** `LOCAL:0, STACK:0` (`3,505` kernels, `d9a90e5990a1`, Phase 16 `fde35bb`, CUDA 13.5 `120a-real`)
+**Spill Status:** `LOCAL:0, STACK:0` (`3,612` kernels, `21d4c37dd870`, Phase 17 `e6023ac`, CUDA 13.5 `120a-real`)
 
 ---
 
@@ -62,5 +62,8 @@
 
 ---
 
-## Dec 11–14 Phases 13–16 Upgrades (`fde35bb` / `d9a90e5990a1`, `3,505` Kernels, `LOCAL:0, STACK:0`)
-- Shares all `repo/engine/` Phase 13–16 upgrades: runtime **CUDA 13.5 cuBLAS `6854729` guard**, **PR `#8738` INT8 TC prompt kernels for 6 i-quant `down` projections** (accelerating `#12` Swift `IQ3_S`), **PR `#9798` Win32 unbuffered overlapped whole-layer startup fill**, **PR `#9395` contiguous DFlash2 VRAM arena**, **PR `#9729` `<8K` sys-prompt checkpoint**, opt-in `STRATA_GDN_FUSE_QK=1` (`#9681`), DXGI `shared_system` WDDM pin ceiling, and atomic `ConversationCache::put` (`#9486`).
+## Dec 11–16 Phases 13–17 & Audit Wave 5 Upgrades (`e6023ac` / `21d4c37dd870`, `3,612` Kernels, `LOCAL:0, STACK:0`)
+- **Phases 13–16 & Wave 5:** Runtime **CUDA 13.5 cuBLAS `6854729` guard**, **PR `#8738` INT8 TC prompt kernels for 6 i-quant `down` projections** (`#12` Swift `IQ3_S`), **PR `#9798` Win32 overlapped startup** + `W5-04` single-pass QFN NVMe load (`19.4s` on `#7`), `W5-01` `sm_120a` cluster barrier release fix, **PR `#9395` contiguous DFlash2 VRAM arena**, **PR `#9729` `<8K` sys-prompt checkpoint**, and atomic `ConversationCache::put` (`#9486`).
+- **Phase 17 Track 3 Live `#7` QFN Breakthrough (Same-Session A/B + Beats W7 Idle!):**
+  - Enabling `STRATA_DENSE_I8_TC_K512=1`, `STRATA_DENSE_I8_TC_FUSE=1`, `STRATA_GDN_PIPE_T8=1`, `STRATA_DF2_KV_FUSE=1`, `STRATA_DF2_ATTN_SPLIT=1`, **`STRATA_QSA_SPLIT_ATTN=1`**, **`STRATA_QSA_FUSE_Q8=1`**, and `STRATA_CUDA_STACK_BYTES=256` jumped `#7` Qwen3.8-Flash-Next Gyro-S v3 in same-session A/B from `245.8 / 397.4 / 223.2` to **`269.2` cold math (`+9.5%`) / `439.5` warm math (`+10.6%`) / `239.9 tok/s` coding (`+7.5%`)** — beating even Wave 7 idle (`435.2 / 231.5`) while freeing **`+280 MiB` VRAM (`4,526 MiB` free)**!
+  - Also adds `<think>`-gated `LoopCD` + per-request `loop_passes=1` bypass (`#8`), CUDA Green Contexts (`-40.4%` max freeze), opt-in `--kv e8`, and `verify.cpp` stack overflow / `fused_gr` CUDA 13.5 1-ULP contraction fixes.

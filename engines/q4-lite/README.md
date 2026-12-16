@@ -6,8 +6,8 @@
 
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + Dec 3–5 Wave 1–3 Blackwell & cross-engine ports (`de5ea33`, 36 profiles, `0` unmeasured)  
 **Reference Cross-Pollinations:** `Niko1221.Strata` (`bd90b8c52`, `c1b6a2cb8`, `ba384c847`, `#7810/#7812/#7816/#7817/#7835/#7924/#7927/#7929/#7930/#7936/#7961/#8076/#8212/#8213`), `zellige-ai/basinkv` (`1c80405`), `wavecut-ninfer-all` (`b1501da`, `cf79f18`), `Noir-Lime.Strata` (`#7834/#7961`), `Strata-DS` (`b63b3720`), `kindlingai-tessera` (`0fa6f99`), `TensorFold` (`9c4a30abc`, `889b58843`, `abd66432d`), `basalt` (`891bfb62`, `cce2964d`), `alesha-pro/Strata` (`0d42d69f1`), `ggml-llama.cpp` (`3bf4119`)  
-**Binary:** `strata-q4-lite.exe` (`-DSTRATA_GEOMETRY=q4_lite`)  
-**Spill Status:** **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real`)
+**Binary:** `strata-q4-lite.exe` (`-DSTRATA_GEOMETRY=q4_lite`, `9ecf127d5770`, Phase 17 `e6023ac`)  
+**Spill Status:** **`LOCAL:0, STACK:0`** (`3,701` kernels, `0` register spills, CUDA 13.5 `120a-real`)
 
 ---
 
@@ -86,3 +86,15 @@
    - **Phase 16 (`2890690cb301`, `3,491` kernels `LOCAL:0`):** PR `#9798` Win32 unbuffered overlapped whole-layer startup fill (with 4 upstream MSVC/race fixes), PR `#9395` selective contiguous DFlash2 VRAM arena (`vram_arena.hpp`), PR `#9729` `<8K` sys-prompt checkpoint (`root_boundary.hpp`), PR `#8738` INT8 TC prompt kernels for 6 i-quant `down` projections, and PR `#9748` opt-in batched DFlash2/GDN slots.
    - **Phase 16 Live Receipt (`#16`, busy desktop GPU):** `24s` load, **`734.8–775.1 tok/s` math** (`88.6%` acc, exact `1591`), **`14,499 tok/s`** 6.5K prefill (`Blackwell sm_120a` exact).
 3. **Additional Guardrails (`G13-01`, `G15-02`):** Keep `STRATA_NVFP4_DEC_SM120`, `STRATA_QSA_VERIFY_SHARE`, and `STRATA_GDN_WY_BF16_TC` default `0` (`-28%` when enabled together on `#16`), and skip spilling `Niko1221` PR `#8516` `STRATA_SELECT_LONG` (`LOCAL:8`).
+
+---
+
+## Dec 15–16 Audit Waves 5 & 7 + Phase 17 Receipts (`e6023ac` / `9ecf127d5770`, `3,701` Kernels, `LOCAL:0, STACK:0`)
+
+1. **Wave 5 `sm_120a` Safety & Idle Receipt (`ea6743e`):** Fixed `gdn_step_norm_cluster_kernel` `sm_120a` SMEM RAW race (`barrier.cluster.arrive.release.aligned`, `W5-01`), propagated Win11 WDDM 1.2s spin-wait timeout error flags (`W5-02`), and hoisted `O(S^2)` batch penalties (`W5-04`) — hitting **`788.0–825.4 tok/s` math / `581.2` coding / `15,594` 6.5K prefill** (`4,228 MiB` free) at idle.
+2. **Phase 17 Track 3 Strictly 0-ULP Decode Stack + Free-Half `P2=3` + `-6.80 GiB` Auto-Cache Cap (`e6023ac`):**
+   - **Verified Live `#16` Gains (6-Arm Ablated, Busy Desktop GPU):**
+     - **Coding (512 tok):** `581.2 →` **`628.7–658.4 tok/s` (`+8.2%` to `+13.3%` vs W7, strictly 0-ULP exact!)** + **`+178 MiB` free VRAM** via `STRATA_HC_SOA128=1`, `STRATA_GDN_PIPE_T8=1`, `STRATA_DENSE_I8_TC_K512=1`, `STRATA_DENSE_I8_TC_FUSE=1`, `STRATA_DF2_KV_FUSE=1`, `STRATA_DF2_ATTN_SPLIT=1`, `STRATA_CUDA_STACK_BYTES=256`, and `STRATA_AUTO_NOBORROW=1`.
+     - **6.5K Prefill (`pp6k`):** `15,594 →` **`16,512–16,660 tok/s` (`+5.9%` to `+6.8%` vs W7, `+14.9%` vs P16)** via Free-Half **`STRATA_PROMPT_ATTN_P2=3`** (`109×–152×` lower FP64 error!), while busy warm math holds **`767.2–774.3 tok/s`** (`86.1%` acc).
+   - **VRAM, Correctness & Optional Resident $E_8$ Lattice KV:** Fixed live `verify.cpp` `rows_ok` stack overflow (`affc7f6d0`) & CUDA 13.5 1-ULP `fused_gr` contraction drift (`8f9a4a315`), added `cap_auto_cache_slots` (reclaiming up to **`6.80 GiB`** of phantom expert slots on auto cache), defaulted `--draft-tap block-input`, and ported opt-in **`--kv e8` / `e8_asym`** (`alesha-pro PR #31`, `104 B/head/cell` = **`4.92×` smaller than FP16**).
+   - **Bisected Guardrail (`G17-03`):** Do **NOT** enable `STRATA_QSA_SPLIT_ATTN=2` on Q4-Lite `#16–#21` — 6-arm ablation proved it drops coding DFlash2 acceptance by **`-9.4 pp`** (`76.7% → 67.3%`, `643.9 → 572.5 t/s`). Keep `STRATA_PROMPT_ATTN_P2=3` + the strictly 0-ULP stack above.

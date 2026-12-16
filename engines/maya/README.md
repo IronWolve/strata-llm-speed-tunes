@@ -5,8 +5,8 @@
 - **`GLM-5.3-Flash Maya-S24`** (`94.7 GB` `Q4_K` trunk + `IQ2_XXS_S`/`IQ3_XXS`, historical A/B tuning series `7.5 → 49.5 tok/s` peak)
 
 **Upstream Base:** `project-maya` `v1.1.86+` + `glm53-dflash-opt-v2/v3` + Dec 4–5 Wave 1–3 (`#1545` coop-launch deadlock fix, `c19311d5` Win11 pin-cap margin, `99285227` role-stop, `kindlingai-tessera 0fa6f99` 12-bit DSA top-k, `wavecut cf79f18` warp-ballot DFlash2, `de5ea33`, 36 profiles)  
-**Binaries:** `strata-maya.exe` & `strata-maya-vision.exe`  
-**Spill Status:** **`LOCAL:0`** (`0` register spills)
+**Binaries:** `strata-maya.exe` (`aec63ceb19bc`, Phase 17 `e6023ac`) & `strata-maya-vision.exe`  
+**Spill Status:** **`LOCAL:0, STACK:0`** (`3,439` kernels, `0` register spills)
 
 ---
 
@@ -66,12 +66,10 @@
 
 ---
 
-## Dec 11–14 Phases 13–16 Receipts (`fde35bb` / `4dcfdfbdb12a`, `3,437` Kernels, `LOCAL:0, STACK:0`)
+## Dec 11–16 Phases 13–17 & Audit Wave 6 Receipts (`e6023ac` / `aec63ceb19bc`, `3,439` Kernels, `LOCAL:0, STACK:0`)
 
-1. **Win11 WDDM `cudaSetDevice` Skip (`#1547`) & Constant-Param Small-H2D Kernel (`#1717`):**
-   - Replaced 202 redundant single-GPU `cudaSetDevice` calls with `glm_set_device()` (Phase 14: cold math **`23.8 → 30.3 tok/s`, `+27.3%`**, C++20 coding **`27.6 → 30.1`, `+9.1%`**) and added `__grid_constant__` `write_ints512_kernel` in `glm_prefill.cu` + DS4 IOCP/direct I/O (Phase 16) to avoid Win11 WDDM small-H2D Copy-Engine overhead.
-2. **Zen 5 AVX-512 VNNI & Shift-Mask IQ (`PR #1719` + `ik_llama #3155`, Phase 15):**
-   - Restored `_mm512_dpbusd_epi32` with templated `FA` and non-volatile `mul_exact` in `iq1v_rows.cpp`, paired with shift-and-mask `IQ1_S/IQ2_S/IQ3_S`, FP64 `inv_freq` + `2π` wrap in `glm_dflash.cu`, opt-in `#1166` `MAYA_GLM_LOOKUP=1/2` (`311→120` rounds), and `#1148` `MAYA_GLM_POOL_FILL=1`.
-3. **Decode-Only Expert Hotness & Safety (`exllamav3 #764`, `#1720`, `#1715`, `#1716`, `TensorFold #7868`, Phase 16):**
-   - Excluded prefill from GLM-5.3 decode expert hotness by default (`exllamav3 #764`), fixed `ds4_iq.cuh` implicit struct padding (`#1720` + `static_assert`), compact grow/shrink `SuffixDrafter` (`#1715`), size-classed `ds4_store.hpp` + opt-in `DS4_STORE_PIN=1` (`#1716`), and `MAYA_GLM_NO_MTP` guard on `MAYA_GLM_MTP_GGUF`.
-   - **Phase 16 Live Receipt (`#14` GLM-5.3-Flash 321B, busy desktop GPU):** `31s` load, math `26.5` cold / **`47.1 tok/s` warm (`94.7%` acc, exact `1591`)**, coding `22.1 tok/s` (`85.3%` acc).
+1. **Phases 13–16 (`#1547`, `#1717`, `#1719`, `exllamav3 #764`):** Replaced 202 single-GPU `cudaSetDevice` calls with `glm_set_device()` (cold math `23.8 → 30.3`), added `__grid_constant__` `write_ints512_kernel` small-H2D elimination (`#1717`), restored AVX-512 `_mm512_dpbusd_epi32` VNNI (`#1719` + `ik_llama #3155`), and excluded prefill from decode expert hotness (`exllamav3 #764`).
+2. **Audit Wave 6 (`W6-05/06`) Hardening (`ea6743e`):** Fixed Win32 IOCP `DirectFile` UAF (`CancelIoEx`/drain on close + `kNudgeKey` loop), `min_p > 1.0` OOB & `sample_verify` empty-history crash, capped `LayerGraphs` LRU (`512` entries, fixing unbounded `cudaGraphExec_t` VRAM leaks), and fixed quadratic `buf.find('\n')` stdin scanning — jumping `#14` to **`31.6` cold / `59.0 tok/s` warm math**.
+3. **Phase 17 Track 2 Zen5 Dual-CCD Barrier, LPT MoE, FMA RoPE & Atomic Shutdown (`e6023ac`):**
+   - Ported `ik_llama #2988/#3000` **2-level CCD-grouped barrier + LPT largest-expert-first CPU MoE** for Ryzen 9 9950X3D, `wavecut b665e8700` exact FMA RoPE in `native_rope.cu`, and Track 0 atomic `_SPAWN_LOCK`/`_ENDING` shutdown latch (`0.5`), lifting `#14` to **`32.9` cold math (`+4.1%` vs W7, `+38.2%` vs P13) / `63.1 tok/s` warm math (`+6.9%` vs W7, `+80.3%` vs P13, `96.6%` acc!) / `42.2 tok/s` warm coding**!
+   - Also implemented opt-in Windows unpinned overflow RAM tier (`MAYA_GLM_UNPIN_RAM_GB`), early-layer `disk_skip` exemption + weight renorm (`MAYA_GLM_DISK_SKIP_LAYER`), and demand-preempted NVMe lookahead — kept **opt-in (`0` default)** on 64 GiB DDR5 per guardrail **`G17-02`** (enabling them together by default regressed cold math `31.6 → 15.8 t/s`).

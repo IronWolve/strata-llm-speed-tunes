@@ -64,9 +64,11 @@ Multi-socket server recipes (e.g., 256 GB dual-Xeon) often split verify-window C
 
 ---
 
-## 5. Phases 13–16 Zen 5 AVX-512 & Windows CPU Scheduler Upgrades (`fde35bb`)
+## 5. Phases 13–17 & Audit Wave 6 Zen 5 AVX-512 & Windows CPU Scheduler Upgrades (`e6023ac`)
 
-- **Barrier-Free CPU Lane Flow (`maya-hy4f` P13, `HY4F_LANE_FLOW=1` + `8b0c4937` QPC spin throttle + `ik_llama 3fb19c5` parallel prefault):** Eliminates redundant CPU barriers between routed expert chunks on `#13` Hy4-Flash 220B (`100%` bit-exact SHA; cold math **`21.4 → 44.2 tok/s` [`+106%`]** in P13 ABBA, rising to **`61.8` cold / `103.2` warm math** in P16).
+- **Zen 5 2-Level CCD-Grouped Barrier + LPT CPU MoE (`ik_llama #2988/#3000`, P17):** Replaced flat cross-CCD atomic barriers in `ExpertPool` with a 2-level CCD-grouped barrier tailored to the 9950X3D's dual-CCD topology + LPT largest-expert-first CPU MoE scheduling across both `strata-maya` (`#14` **`32.9` cold / `63.1` warm math, `42.2` warm coding**) and `maya-hy4f` (`#13` **`92.6` warm math `+30.1%` / `98.7` warm coding `+15.2%`**).
+- **MSVC x64 AVX2 8-Wide SIMD Sparse Sampling (`W6-01`, `ea6743e`):** Fixed MSVC x64 never defining `__SSE2__` (which previously silently compiled out SIMD sparse sampling across all 131,072 vocab logits in `maya-hy4f`), upgrading to AVX2 8-wide SIMD sparse sampling (`#13` sampled coding `T=0.7` jumped `45.3 → 85.7` in W6 → **`98.7 tok/s`** in P17!).
+- **Barrier-Free CPU Lane Flow (`maya-hy4f` P13, `HY4F_LANE_FLOW=1` + `8b0c4937` QPC spin throttle + `ik_llama 3fb19c5` parallel prefault):** Eliminates redundant CPU barriers between routed expert chunks on `#13` Hy4-Flash 220B (`100%` bit-exact SHA; cold math `21.4 → 44.2 tok/s` in P13 ABBA, rising to `92.6–103.2` warm math in P16–17).
 - **Restored AVX-512 `_mm512_dpbusd_epi32` + Shift-and-Mask IQ Kernels (`maya`/`hy4f` P15 PR `#1719` + `ik_llama #3155`):** Restores VNNI `_mm512_dpbusd_epi32` with templated `FA` and non-volatile `mul_exact` in `iq1v_rows.cpp`, paired with shift-and-mask `IQ1_S/IQ2_S/IQ3_S` dequant across both `strata-maya` and `maya-hy4f`.
 - **8-Token AVX-VNNI IQ/IQ4_NL/MXFP4/EXL3 + Persistent AVX2 Vision Pool (`basalt` P15 `#2249/#2268/#2270`):** Biased `+12` `vpdpbusd` MXFP4, `kq_avx2_vnni`, `exl3_avx2_vnni`, and a persistent CPU worker pool with fused FFN bias+GELU & AVX2 bicubic resampler for `basalt-vision.exe`.
 - **Windows Task Scheduler Background Priority Opt-Out (`basalt` P16 PR `#2618` `leave_background_priority()`):** Prevents Windows Task Scheduler or background launcher sessions from silently pinning inference workers into `PROCESS_MODE_BACKGROUND_BEGIN` / low-I/O priority.

@@ -6,7 +6,7 @@
 
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + Basalt `v0.6.2+` (`qwen35`) + Dec 4–5 Wave 1–3 (`de5ea33`, 36 profiles)  
 **Binaries:** `strata-basalt.exe` (`#10`) & `strata.exe --engine q35` (`#11–#14`)  
-**Spill Status:** `LOCAL:0` (`0` register spills, CUDA 13.5 `120a-real`)
+**Spill Status:** `LOCAL:0, STACK:0` (`3,612` kernels in `strata.exe` `21d4c37dd870`, `6,285` kernels in `strata-basalt.exe` `bb8ca0f50526`, Phase 17 `e6023ac`, CUDA 13.5 `120a-real`)
 
 ---
 
@@ -55,3 +55,10 @@
 - **1-buffer DMA staging (`STRATA_Q36_STAGE_BUFS=1`) + `--mtp 6`:** Regressed to `68.0 tok/s` vs `99.4 tok/s` (`59/64` `2x` DMA + `--mtp 4`).
 - **Side-stream L2 weight prefetch:** `-3.5%` decode regression.
 - **IEEE `e2m1x2` unpack on `KV_Q4`:** Wrong format (`q36` `KV_Q4` is Hadamard-rotated signed `INT4 [-8..+7]`).
+
+---
+
+## Dec 15–16 Audit Wave 5 & Phase 17 Upgrades (`e6023ac` / `21d4c37dd870`, `LOCAL:0, STACK:0`)
+
+- **Wave 5 (`W5-03`) Q35 Safety & `+371 MiB` Free VRAM:** Fixed `STOP` TOCTOU race (`Q02`), bare `BGEN` OOB (`Q01`), tight-VRAM shortlist escape (`Q04`), `top_k <= 256` vs `> 256` `min_p` softmax discontinuity (`S06`, verified `141.7 tok/s` at `top_k=300`), and skipped unfinished EAGLE3 allocs (**`+371 MiB` free VRAM**, `1,574 → 1,945 MiB`), lifting `#10` idle receipts to **`150.3 tok/s` math** and **`173.1 tok/s` coding (`3.34×` vs stock `51.9`)**.
+- **Phase 17 (`e6023ac`):** Added `STRATA_PLE_COMPACT=1` (compact BF16/Q8_0/IQ4_NL PLE packing) + `STRATA_CUDA_STACK_BYTES=256` (pushing `#10` free VRAM to **`2,067 MiB`**, `+493 MiB` total over P16, with same-session A/B `+1.4%` cold math `147.4 → 149.5` and `+0.9%` coding `169.2 → 170.7 t/s`), while `#9` QUASAR Basalt picked up `RX-190` GQA tail skip.

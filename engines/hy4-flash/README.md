@@ -1,12 +1,12 @@
 # Hy4-Flash (`119B SQ-64` & `220B Uncensored IQ2_XXS`, Hybrid `sm_120a` + Zen 5 AVX-512)
 
 **Target Models:**
-- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#13`, `maya-hy4f.exe` `8f4276a0aa57`, `2,067` kernels `LOCAL:0` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
+- **`Hy4-Flash Uncensored 220B IQ2_XXS`** (`#13`, `maya-hy4f.exe` `1277620509a7`, `2,072` kernels `LOCAL:0, STACK:0`, Phase 17 `e6023ac` — AngelSlim `Q3_K` trunk + AtomicChat `IQ2_XXS` experts + embedded `Q3_K` MTP + Win32 `O_DIRECT` `QD=64` NVMe Engram + `43`-point `HY4F_ABLATE` refusal vector + `BF16` ViT, `256K` `Q8` MLA)
 - **`Hy4-Flash 119B-A6.6B SQ-64`** (historical `strata-hy4.exe` receipt series — `63.1 GB` `S2_K..S6_K` `.strata` pack, `56` MoE layers × `384` experts, 128K elastic `Q8` MLA + `DFly2` Tree-8 + `Splash` Suffix Automaton + SigLIP2 ViT)
 
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`) + `maya-hy4f` (`project-maya` Win32 port) + Phases 10–11 (`c69c6aa`)  
-**Binaries:** `maya-hy4f.exe` (`#13`, `8f4276a0aa57`, `2,067` kernels) & `strata-hy4.exe`  
-**Spill Status:** **`LOCAL:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
+**Binaries:** `maya-hy4f.exe` (`#13`, `1277620509a7`, `2,072` kernels `LOCAL:0, STACK:0`) & `strata-hy4.exe`  
+**Spill Status:** **`LOCAL:0, STACK:0`** (`0` register spills, CUDA 13.5 `120a-real` + isolated `/arch:AVX512`)
 
 ---
 
@@ -65,10 +65,12 @@
 
 ---
 
-## Dec 11–14 Phases 13–16 Receipts (`fde35bb` / `64746fa69433`, `2,068` Kernels, `LOCAL:0, STACK:0`)
+## Dec 11–16 Phases 13–17 & Audit Wave 6 Receipts (`e6023ac` / `1277620509a7`, `2,072` Kernels, `LOCAL:0, STACK:0`)
 
-1. **Barrier-Free AVX-512 CPU Lane Flow (`HY4F_LANE_FLOW=1`, P13) & Win11 `hy4f_set_device` Skip (`#1547`, P14):**
-   - Added barrier-free CPU lane flow + QPC spin throttle + parallel prefault + NaN-safe ReLU (P13 ABBA: **100% bit-exact SHA**, cold math **`21.4 → 44.2 tok/s` [`+106%`]**, code **`+2.5%`**) and `#1547` Win11 `cudaSetDevice` skip across 50 sites (P14 ABBA: **100% bit-exact SHA**, math **`+3.05%`**, coding **`61.9 → 64.6 tok/s`, `+4.36%`**).
-2. **AVX-512 VNNI + CUDA 13.5 Vision Fix + Batched `PrefetchVirtualMemory` (P15–P16):**
-   - Ported PR `#1719` AVX-512 `_mm512_dpbusd_epi32` `iq1v_rows` + `ik_llama #3155` shift-mask `IQ1_S/IQ2_S/IQ3_S`, fixed **`hy4f_vision.cu` cuBLAS `beta=1.0f`** (`k_add_f32`, NVIDIA Bug `6854729`), PR `#1720` `ds4_iq.cuh` struct-padding fix, PR `#1715` compact `SuffixDrafter`, **`ik_llama cbccaf3` Win32 batched `PrefetchVirtualMemory`**, and opt-in **`HY4F_HOST_HUGE=1`** Win32 large pages (`exllamav3 #684`).
-   - **Phase 16 Live Receipt (`#13` Hy4-Flash 220B Uncensored, busy desktop GPU):** **load dropped `53.0s → 45s` (`-15.1%`)**, math **`61.8` cold / `103.2 tok/s` warm** (`78–81%` acc, exact `1591`), coding `45.3 tok/s` (`79.6%` acc).
+1. **Phases 13–16 (`HY4F_LANE_FLOW=1`, `#1547`, `#1719`, `cbccaf3`, `hy4f_vision` cuBLAS fix):** Barrier-free CPU lane flow + Win11 `hy4f_set_device` skip + AVX-512 `_mm512_dpbusd_epi32` VNNI + Win32 batched `PrefetchVirtualMemory` + `hy4f_vision.cu` cuBLAS `6854729` fix cut load time **`53.0s → 45s` (`-15.1%`)** and pushed warm math up to `103.2 tok/s`.
+2. **Audit Wave 6 (`W6-01`–`W6-04`) Huge MSVC x64 SIMD Sampling & Safety Fix (`ea6743e`):**
+   - **`W6-01` MSVC x64 `__SSE2__` Fix:** MSVC x64 never defines `__SSE2__`, previously compiling out SIMD sparse sampling across all 131,072 vocab logits on every sampled token! Upgrading to **AVX2 8-wide SIMD sparse sampling** jumped sampled coding (`T=0.7`) from `45.3 →` **`51.8` cold / `85.7 tok/s` warm**!
+   - Also fixed SWA `rewind()` `hw_` tracking (`W6-02`), direct `encode_rgb` eliminating 4× Vision PPM copies (`W6-03`), and atomic temp-replace `routing-stats.txt` writes (`W6-04`, preventing seed-file truncation on graceful exit).
+3. **Phase 17 Track 2 Fused iHC+RMSNorm + Zen5 Dual-CCD Barrier & LPT MoE (`e6023ac`):**
+   - Ported single-launch 0-spill **fused decode/verify iHC pre-mix + RMSNorm (`tessera 9020d7ef`)**, **Zen5 2-level CCD barrier + LPT CPU MoE (`ik_llama #2988/#3000`)**, and bare `</think>` fallback close (`0.2`, stopping answers/tool calls from getting trapped inside `reasoning_content`).
+   - **Phase 17 Live `#13` Receipts (Busy Desktop GPU):** Warm greedy math **`71.2 → 92.6 tok/s` (`+30.1%` vs W7!)** and sampled coding (`T=0.7`) **`51.8 / 85.7 → 52.4` cold / `98.7 tok/s` warm (`+15.2%` vs W7, `91.4%` MTP acc!)**.

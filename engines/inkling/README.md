@@ -3,7 +3,7 @@
 **Target Model:** `Inkling-2-Mini` (`SQ-20`, 26.4B total / 5.4B active, 24 physical layers × 3-pass looped core = `48` attention/MoE visits, `128×8` MoE, `20` SWA-1024 + `4` Global attention layers, native `1M` context, 23-layer BF16 Vision Encoder)  
 **Upstream Base:** Strata `v0.2.21` (`d46f5f268f8ed797e83a5c63a69bffbd7a581cf6`)  
 **Reference Cross-Pollinations:** `satellitedown/ingine` / `atlas-ingine` (`187148e`), `Niko1221.Strata` (`8c758f80d`), `inkling-2-mini-abliterated-ingine` (`226aa2e`)  
-**Spill Status:** `547` compiled CUDA kernels (`65df81333ea8`, Phase 16 `fde35bb`), **`LOCAL:0, STACK:0`** (`0` register spills)
+**Spill Status:** `547` compiled CUDA kernels (`195af3b6c065`, Phase 17 `e6023ac`), **`LOCAL:0, STACK:0`** (`0` register spills)
 
 ---
 
@@ -64,6 +64,7 @@
 
 ---
 
-## Dec 11–14 Phases 13–16 Upgrades (`fde35bb` / `65df81333ea8`, `547` Kernels, `LOCAL:0, STACK:0`)
-- **Warp-Parallel `k_ink_attn_res_mix` (`Infernix af86116b9`, P13):** Rebuilt cleanly (`#1` live smoke `11.8s` load, `411.0` math / `450.1` coding, `7,250 MiB` free).
-- **`ptxas 13.x` `cvta.to.shared.u64` Safety & 0-ULP Write Gating (P16):** Added explicit `asm volatile("cvta.to.shared.u64 ...")` before `cp.async...L2::cache_hint` in `ink_attn_verify.cuh` and `ink_dense_l2.cuh` (`G16-02`), and 0-ULP `ink_runner.cuh` gating skipping 48 wasted BF16 writes/tok on non-TC Inkling decode.
+## Dec 11–16 Phases 13–17 & Audit Wave 4 Upgrades (`e6023ac` / `195af3b6c065`, `547` Kernels, `LOCAL:0, STACK:0`)
+- **Phases 13–16:** Warp-parallel `k_ink_attn_res_mix` (`Infernix af86116b9`), explicit `asm volatile("cvta.to.shared.u64 ...")` before `cp.async...L2::cache_hint` (`G16-02`), and 0-ULP `ink_runner.cuh` write gating.
+- **Wave 4 (`W4-01`–`W4-04`) Huge Multi-Turn KV Reuse Fix:** Fixed all 4 DFlash2 speculative commit paths failing to advance `df2_ring_end_` (`W4-03` — restoring Turn-2 KV reuse from **`0` → `1,029/1,029` tokens**!), disarmed `hold_budget` cleanly (`W4-01`, `fin=stop`), wired `--cpu-threads`, and reclaimed idle Vision VRAM under KV pressure (`W4-04`).
+- **Phase 17 Track 3 (`e6023ac`):** Ported exact FMA RoPE (`wavecut b665e8700`, eliminating up to `0.03 rad` phase drift at 1M) + `STRATA_INK_MIX_DECODE` + single-stream B=1 fast path + wider prefill attn scratch + hoisted DFlash2 selector projection — lifting `#1` warm budgeted math **`573.9 → 619.9 tok/s` (`+8.0%`)** with `596.9 tok/s` coding and **`1,029/1,029` Turn-2 KV reuse (`OK=True`)**.
