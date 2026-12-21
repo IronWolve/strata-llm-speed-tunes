@@ -213,3 +213,16 @@
    - **`wavecut #871` `s8 m16n8k32` INT8 Tensor-Core QSA Prompt Attention (`#22, #26, #27`):** Lifted `#26` Swift-Qwen4 256K INT8 + `--lora hermes` to **`887.4 tok/s` coding (`+2.5%`)** and **`37,950 tok/s` 24.8K INT8 prefill (`+2.9%`)** with `0%` LoRA penalty.
    - **`tessera #3325` Multi-Span Guided JSON Spec-Decode (`walk_ff`) + `wavecut #886` 2-Pass QSA Top-512 (`>24K`) + `RX-120` 256T PLE Gate + `RX-188`/`RX-190`/`RX-124` + `>4 GiB` Disk ConvCache Streaming:** Verified **`8/8` valid guided JSON items at `839.1 tok/s`** on `#24`, weight-cached `grouped_up_wide_kernel` + `down_small` bounds guard (`G17-01`), `O(1)` LUT pre-tokenizers (`#4–#6, #15`), and Track 0 serving fixes (DS4.1 unclosed `</｜DSML｜invoke>` flush `0.1`, PNG `eXIf` orientation `0.3`, SSE error/`[DONE]` flush `0.4`, `O(N)` streaming `0.6`, Anthropic `count_tokens` media + `thinking.display` + Responses `agent_message` `0.7`).
    - **DeepSeek-V4.1 (`#15`, `basalt 739f1159d`):** Capping `copy_from_mapped` to `16` CTAs (**154/170 RTX 5090 SMs free!**) + coalesced `gather_q8` MMQ + DS4.1 unclosed `invoke` fix jumped `#15` coding to **`24.1` cold (`+4.3%`) / `38.6 tok/s` warm (`+22.2%`, `91.4%` DSpark acc, `0.1%` SSD, `3,635 MiB` free)**.
+
+---
+
+## Dec 18–20 Phase 18 + Tier-2 Upgrades (`a5448a6` / `567d4e46d3ab`, `6,382` Kernels, `LOCAL:0, STACK:0`)
+
+1. **Phase 18 Qwen4 & Swift-Qwen4 Speedups (`2d3949012759`, `10–13s` load):**
+   - **`#24` Qwen4-35B 1M `nvfp4_rk`:** Hit **`1,418.7 tok/s` struct / `712.6` conv / `529.8` prose / `39,895` pp16K / `41,326` pp64K** (`+16–24%` decode, `+23%` pp64K vs Phase 14/16).
+   - **`#22` Qwen4-35B 256K INT8:** Hit **`1,352.9` struct / `711.9` conv / `513.9` prose / `38,602` pp16K / `36,866` pp64K** (`10s` load).
+   - **`#28` Swift-Qwen4 1M + `--lora hermes`:** Hit **`1,390.9` struct / `625.6` conv / `506.7` prose / `39,800` pp16K / `38,132` pp64K** (`12s` load).
+2. **Tier-2 66-File Cross-Family Port + Windows 11 System-Managed Pagefile Fix (`567d4e46d3ab`, `6,382` Kernels `LOCAL:0`):**
+   - Ported 13 Qwen4/Qwen3.8/Inkling-2 PRs (`#3786–#3820`, incl. `#3801` INT8 GQA, `#3803` FP4 GQA, `#3794` `fp4_dense`), DS4.1 LUT Engram + L1 overlap + 1× embed GPU broadcast (`ed48b252d`/`a5cca2f97`) + compact CPU D2H (`2f3e47f9d`) + `#3772`/`#3784`/`#3793`/`#3817`, and cross-family P0s (`26e45634b` 8s Windows conv-switch stall, Inkling-2/DS4.1/Qwen3.5 fixes).
+   - **Critical Windows 11 `MemoryWatchdog`/`ram_guard` Fix (`G18-01`):** Gated `capped_commit_available(..., ms.ullAvailPageFile)` in `src/platform/memory.cpp` strictly to systems with no active pagefile (`ullTotalPageFile <= ullTotalPhys`), preventing false-positive OOM kills/aborts during transient Windows 11 system-managed pagefile growth with 26+ GiB physical RAM free.
+   - **Verified Live Tier-2 Receipts:** **`#24` 1M `tg conv` jumped to `755.2 tok/s` (`+6.0%` vs P18, `+29.5%` vs P16)** (`struct 1,347.3`, `pp64K 38,485`, zero RAM-guard aborts); **`#9` Qwen3.8-27B QUASAR dropped load `5.1s → 4.0s` (`-21.6%`) and jumped `conv` to `276.9 tok/s` (`+9.8–13.9%` vs P14, `struct 794.5`, `pp16K 14,144`)**.

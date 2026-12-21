@@ -1,0 +1,37 @@
+# Mistral-5-Nano-95B-A7B Uncensored Strata (`strata-nemochonk.exe`, `sm_120a`)
+
+**Target Models (`#32–#33`):**
+- **`#32` Mistral-5-Nano-95B-A7B Uncensored Strata 64K MTP-3:** `72` sublayers → `40` fused blocks (`32` GDP + `8` DSA, `28×512` MXFP4 MoE top-10 + shared, `4` Dense), `4.56 GiB` `q6all` dense/KV + `23.20 GiB` VRAM experts (`257/512` auto slots/MoE) + `23.02 GiB` static host arena (`--freeze-cache --promote 0`) + NCV1 rank-3 `cvec` (`L8–35`, scale `0.7`).
+- **`#33` Mistral-5-Nano-95B-A7B Uncensored Strata 128K MTP-3:** `5.26 GiB` `q6all` dense/128K KV + `22.30 GiB` VRAM experts (`247/512` auto slots/MoE) + `23.92 GiB` static host arena + `--prompt-cache` + Hermes-ready `128K` context (`>= 64K` minimum).
+
+**Binary:** `strata-nemochonk.exe` (`ff76b225660b`, Phase 18 + Tier-2 `a5448a6`)  
+**Spill Status:** **`LOCAL:0, STACK:0`** (`277` CUDA kernels, `0` register spills, CUDA 13.5 `sm_120a`, `nc_unit_test.exe: ALL UNIT TESTS PASS`)
+
+---
+
+## Headline Results (Single RTX 5090, 32 GiB GDDR7 + Ryzen 9 9950X3D 64 GiB DDR5)
+
+| Profile | Workload / Mode | Before | **After (Phase 18 + Tier-2)** | Gain |
+| :--- | :--- | ---: | ---: | ---: |
+| **`#33` 128K MTP-3** | Sampled Decode (`T=0.7, top_p=0.95`) | `76.36 tok/s` (`--mtp-sample 0`) | **`116.87–135.27 tok/s`** (`83.0–87.3%` MTP-3 acc) | **`+53.1%` to `+77.1%`** |
+| **`#33` 128K MTP-3** | Greedy Decode (`tg128`) | — | **`119.0–137.1 tok/s`** (`79.1–79.5%` VRAM hit) | `20.95s` load |
+| **`#33` 128K MTP-3** | `pp2048` Prefill (`09d0ced2c` GDP + `--chunk 512`) | `845 tok/s` *(init)* | **`1,419.7 tok/s`** (`1,400.2` on `#32` 64K) | **`+68.0%`** (`+58%` `#32`) |
+| **`#33` 128K MTP-3** | Multi-Turn Prompt Cache (`3,072`-tok prompt) | `3.23 s` (`ttft 2.6 s`, `cached_tokens=0`) | **`0.58 s`** (`ttft 0.3 s`, **`cached_tokens=2560`**) | **`-82.0%` wall (`5.6×`)** |
+| **`#33` 128K MTP-3** | Streaming Client Disconnect (`STOP` cancel) | Hung until `max_tokens` | **`0.21 s`** cancel (`end=cancelled`), next req `0.31 s` | Instant cancel |
+
+---
+
+## Key Phase 18 & Tier-2 Optimizations
+
+1. **MTP-3 Speculative Sampling for `temp > 0` (`905646045`, `+53–77%`):**
+   - Ported NaN/Inf-safe speculative rejection sampling (`nc_sampling.hpp`), GPU Gumbel-Max `< 1.0f` clamp (`aa4ca3ba0`/`03fc0da11`), and `--mtp-sample 1` (default ON), unlocking full 3-token MTP speculation on sampled requests (`T=0.7` jumped `76.36 → 116.87–135.27 tok/s`).
+2. **Background-Thread `STOP` Cancellation (`READY <ctx> 2 stop`):**
+   - Decoupled stdin reader onto a dedicated background thread so client disconnects and thinking-budget wraps immediately abort GPU decode via `STOP` (`0.21s` verified live).
+3. **Win32 Overlapped Loader + `09d0ced2c` GDP + `--chunk 512 --prompt-cache --cpu-idle-sleep 500`:**
+   - Loads `58.9 GiB` safetensors + `q6all` dense + static host arena in `20.95s`, preserves `247–257/512` VRAM slots/MoE with zero host duplication (`--freeze-cache --promote 0`), and reports exact `prompt_tokens_details.cached_tokens` on multi-turn prompt-cache hits (`_parse_done` in `finally:` drain).
+
+---
+
+## Do Not Re-Try
+
+- **Keep `--chunk 512` default over `--chunk 1024` on 32 GiB VRAM (`G18-02`):** `--chunk 1024` lifted `pp4096` to `1,994.9 t/s` at 64K, but cost `5` VRAM expert slots/MoE (`257 → 252`) and doubled `--prompt-cache` checkpoint stride (`512 → 1024` tok).

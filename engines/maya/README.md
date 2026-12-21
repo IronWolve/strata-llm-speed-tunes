@@ -73,3 +73,10 @@
 3. **Phase 17 Track 2 Zen5 Dual-CCD Barrier, LPT MoE, FMA RoPE & Atomic Shutdown (`e6023ac`):**
    - Ported `ik_llama #2988/#3000` **2-level CCD-grouped barrier + LPT largest-expert-first CPU MoE** for Ryzen 9 9950X3D, `wavecut b665e8700` exact FMA RoPE in `native_rope.cu`, and Track 0 atomic `_SPAWN_LOCK`/`_ENDING` shutdown latch (`0.5`), lifting `#14` to **`32.9` cold math (`+4.1%` vs W7, `+38.2%` vs P13) / `63.1 tok/s` warm math (`+6.9%` vs W7, `+80.3%` vs P13, `96.6%` acc!) / `42.2 tok/s` warm coding**!
    - Also implemented opt-in Windows unpinned overflow RAM tier (`MAYA_GLM_UNPIN_RAM_GB`), early-layer `disk_skip` exemption + weight renorm (`MAYA_GLM_DISK_SKIP_LAYER`), and demand-preempted NVMe lookahead — kept **opt-in (`0` default)** on 64 GiB DDR5 per guardrail **`G17-02`** (enabling them together by default regressed cold math `31.6 → 15.8 t/s`).
+
+---
+
+## Dec 20 Tier-2 Upgrades (`a5448a6` / `f47860ae7797`, `3,439` Kernels, `LOCAL:0, STACK:0`)
+
+- Ported **`project-maya#2007` Zen5 AVX-512 `vpmovqd` sign-packing** (`iq1v_rows.cpp`, `iq2v_rows.cpp`), `glm_event_wait.hpp` Windows wait oversleep/spin overflow fix (`16c9b478`/`142afcc8`), MCP `::` tool-name HTTP 400 fix (`fbff62e5`), `#1794` multi-tool batch `loop_guard` (`ccb009bd`), cached `DS4_IQ_AVX2` (`c3ca271b`), and Hy4 warmup bounds (`178fdab0`).
+- **Live `#14` Tier-2 Receipt (`strata-maya.exe` `f47860ae7797` + `strata-maya-vision.exe` `08aa27a2caf7`, `5,223` vision kernels `LOCAL:0`):** Warm OS-cache load dropped **`28s → 14s` (`-50.0%`)**, exact `1591` verified (`15.0` cold / `29.8` warm wall, `17.7` coding engine at `91.2%` hit after `#13` eviction).

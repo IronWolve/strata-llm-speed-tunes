@@ -98,3 +98,13 @@
      - **6.5K Prefill (`pp6k`):** `15,594 →` **`16,512–16,660 tok/s` (`+5.9%` to `+6.8%` vs W7, `+14.9%` vs P16)** via Free-Half **`STRATA_PROMPT_ATTN_P2=3`** (`109×–152×` lower FP64 error!), while busy warm math holds **`767.2–774.3 tok/s`** (`86.1%` acc).
    - **VRAM, Correctness & Optional Resident $E_8$ Lattice KV:** Fixed live `verify.cpp` `rows_ok` stack overflow (`affc7f6d0`) & CUDA 13.5 1-ULP `fused_gr` contraction drift (`8f9a4a315`), added `cap_auto_cache_slots` (reclaiming up to **`6.80 GiB`** of phantom expert slots on auto cache), defaulted `--draft-tap block-input`, and ported opt-in **`--kv e8` / `e8_asym`** (`alesha-pro PR #31`, `104 B/head/cell` = **`4.92×` smaller than FP16**).
    - **Bisected Guardrail (`G17-03`):** Do **NOT** enable `STRATA_QSA_SPLIT_ATTN=2` on Q4-Lite `#16–#21` — 6-arm ablation proved it drops coding DFlash2 acceptance by **`-9.4 pp`** (`76.7% → 67.3%`, `643.9 → 572.5 t/s`). Keep `STRATA_PROMPT_ATTN_P2=3` + the strictly 0-ULP stack above.
+
+---
+
+## Dec 18–20 Phase 18 + Tier-1 Unwired Flag Wiring (`a5448a6` / `bd22e4a1ff9c`, `3,716` Kernels, `LOCAL:0, STACK:0`)
+
+1. **Phase 18 Correctness & Feature Ports (`bd22e4a1ff9c`, `3,716` Kernels `LOCAL:0`):**
+   - Ported GPU Gumbel `< 1.0f` clamp, NaN quant fixes, `--vram-physical`, `--hybridspec`, and `StrataEngine.sampling_keys` + `loop_passes=1` (`loop_direct_t1` bypass in `run_server.py`).
+2. **Tier-1 Unwired Proven Env Vars Wired Across `#16–#21`:**
+   - Enabled 6 already-compiled, proven wins across Q4-Lite profiles (`STRATA_GDN_FUSE_QK=1`, `STRATA_DRAFT_PROBE_FULL=1`, `STRATA_FLAGB_MEMOP=1`, `STRATA_VRAM_FREE=physical`, `STRATA_AUX_CPUS=auto`, `STRATA_SELECT_TWO_PASS=1`).
+   - **Verified Live `#19` Looped `T=3` Receipt:** Load time dropped **`11s → 10s` (`-9.1%`)**, greedy math wall throughput jumped **`274.7 → 300.5 tok/s` (`+9.4%`, `436.9` engine)**, and `loop_passes=1` forwards cleanly into `GEN`.

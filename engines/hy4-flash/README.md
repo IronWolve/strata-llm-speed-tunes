@@ -74,3 +74,10 @@
 3. **Phase 17 Track 2 Fused iHC+RMSNorm + Zen5 Dual-CCD Barrier & LPT MoE (`e6023ac`):**
    - Ported single-launch 0-spill **fused decode/verify iHC pre-mix + RMSNorm (`tessera 9020d7ef`)**, **Zen5 2-level CCD barrier + LPT CPU MoE (`ik_llama #2988/#3000`)**, and bare `</think>` fallback close (`0.2`, stopping answers/tool calls from getting trapped inside `reasoning_content`).
    - **Phase 17 Live `#13` Receipts (Busy Desktop GPU):** Warm greedy math **`71.2 → 92.6 tok/s` (`+30.1%` vs W7!)** and sampled coding (`T=0.7`) **`51.8 / 85.7 → 52.4` cold / `98.7 tok/s` warm (`+15.2%` vs W7, `91.4%` MTP acc!)**.
+
+---
+
+## Dec 20 Tier-2 Upgrades (`a5448a6` / `eee5f7dc5d7f`, `2,072` Kernels, `LOCAL:0, STACK:0`)
+
+- Ported **`project-maya#2007` Zen5 AVX-512 `vpmovqd` sign-packing** (`iq1v_rows.cpp`, `iq2v_rows.cpp`), `glm_event_wait.hpp` Windows spin/sleep overflow fix (`16c9b478`/`142afcc8`), MCP `::` tool-name HTTP 400 fix (`fbff62e5`), `#1794` multi-tool batch `loop_guard` (`ccb009bd`), and MCP `max_rounds` answer (`af92ff8b`).
+- **Live `#13` Tier-2 Receipt:** C++20 coding reached **`59.4 tok/s` engine (`51.8` wall, `+31.1%` vs P16's `45.3 t/s`)** and warm math held **`101.2 tok/s` engine (`100.8` wall, exact `1591`)**.
