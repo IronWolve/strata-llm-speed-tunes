@@ -83,7 +83,9 @@ Cross-engine performance tuning playbooks, extracted CUDA/AVX-512/Win32 source c
 
 ## Continuous Stock → Dec 20 Phase 18 + Tier-1/Tier-2 Progression Across All 8 CUDA Engines (`33` Profiles)
 
-<img src="charts/continuous-speed-timeline.png" alt="Continuous Stock-to-Latest Speed Progression Across All 8 Tuned CUDA Engines" width="900" />
+<img src="charts/continuous-speed-timeline.png" alt="Continuous Stock-to-Latest Speed Progression Across Core 6 CUDA Engines" width="900" />
+
+<img src="charts/glimmer-mistral5-timeline.png" alt="New Engines 7 & 8 Progression — Muse-Glimmer-1.5-30B (#29–#31) & Mistral-5-Nano-95B (#32–#33)" width="900" />
 
 | Engine Folder | Binary (`#` Profiles) | Target Models & Quantization | Context / KV | Speculative Path | Stock / Init → Tuned Results (`2026-12-20`, `a5448a6`) |
 | :--- | :---: | :--- | :--- | :--- | :--- |
@@ -153,7 +155,7 @@ Roughly **80% of the wins in this repository are hardware-agnostic** (applicable
 - **[`METHODOLOGY.md`](METHODOLOGY.md)** — Verification gates (`LOCAL:0, STACK:0` across **`29,054` main kernels / 8 CUDA engines**, SASS PDL order check, FP16/KL parity, mirrored ABBA discipline) and the complete **"Do Not Re-Try" / Bisected Regression Ledger** (Phases 6–18 `G6-09..G18-03`: incl. `G18-01` Windows 11 system-managed pagefile `MemoryWatchdog`/`ram_guard` false-OOM fix, `G18-02` Mistral-5 `--chunk 512` vs `1024` checkpoint/slot tradeoff, `G17-01..G17-03`, and `G16-01..G16-02`).
 - **[`profiles/profiles.template.json`](profiles/profiles.template.json)** — All **33 consolidated live-measured tuned profiles (`#1–#33`, incl. `#29–#31` Muse-Glimmer-1.5-30B 512K/Uncensored/`4×128K`, `#32–#33` Mistral-5-Nano-95B 64K/128K MTP-3, `#22–#28` Qwen4 & Swift-Qwen4 Basalt, `#16–#21` Q4-Lite w/ 6 Tier-1 env flags, and `#13–#15` Hy4/Maya/DS4.1)** with machine-local paths replaced by `<MODELS_DIR>`, `<STRATA_DATA_DIR>`, `<CACHE_DIR>`, and `<WORK_DIR>`.
 - **[`profiles/amd-vulkan-suffix/`](profiles/amd-vulkan-suffix/README.md)** — Community Radeon 8060S (Ryzen AI Max+ 395 / Mesa RADV Vulkan) confirmed-suffix drafting benchmark (`Laguna-S 2.1 Q5 + DFlash`, `56.2 → 100.2 tok/s` copy, `53.2 → 76.2 tok/s` one-line edit) by `@Mainkill1` ([PR #1](https://github.com/IronWolve/strata-llm-speed-tunes/pull/1)), with stdlib `replay.py` fixtures and side-by-side RTX 5090 CUDA `sm_120a` replication (`959–999 tok/s` copy/repeat, `805.5 tok/s` 7.1K long-edit).
-- **[`charts/`](charts/)** — **15 dark-theme charts**: 3 updated Dec 20 Phase 18 + Tier-1/Tier-2 continuous progression showcases (`tunes-hero-progression.png`, `continuous-speed-timeline.png`, `qwen4-basinkv-looped-progression.png`), 6 updated multi-engine charts (`all-engines-overview.png`, `before-after-speedups.png`, `phase4-gains.png`, `hybrid-tier-breakdown.png`, `q35-qfn-scaling.png`, `maya-1socket-ab.png`), plus 6 legacy deep-dive charts.
+- **[`charts/`](charts/)** — **16 dark-theme charts**: 4 updated Dec 20 Phase 18 + Tier-1/Tier-2 continuous progression showcases (`tunes-hero-progression.png`, `continuous-speed-timeline.png`, `glimmer-mistral5-timeline.png`, `qwen4-basinkv-looped-progression.png`), 6 updated multi-engine charts (`all-engines-overview.png`, `before-after-speedups.png`, `phase4-gains.png`, `hybrid-tier-breakdown.png`, `q35-qfn-scaling.png`, `maya-1socket-ab.png`), plus 6 legacy deep-dive charts.
 
 ---
 
