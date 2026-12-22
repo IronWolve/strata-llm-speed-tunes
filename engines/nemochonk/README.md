@@ -35,3 +35,18 @@
 ## Do Not Re-Try
 
 - **Keep `--chunk 512` default over `--chunk 1024` on 32 GiB VRAM (`G18-02`):** `--chunk 1024` lifted `pp4096` to `1,994.9 t/s` at 64K, but cost `5` VRAM expert slots/MoE (`257 → 252`) and doubled `--prompt-cache` checkpoint stride (`512 → 1024` tok).
+
+
+---
+
+## Phase 19 Update (`2026-12-22`, `c82723c`): Basalt `v0.10.0` Native Engine (`#8`, `strata-basalt-v10.exe`)
+
+Repacking Mistral-5-Nano-95B-A7B Abliterated Short-Thinking into `.basalt` and running on **`strata-basalt-v10.exe`** (`01fa892aee4a`, `8d6c007` + PRs `#3759`, `#3842`, `#4001`, `#3570`, `#4007`, `#3996`, `2,619` kernels `LOCAL:0`) doubled context to **`256K` INT8 KV (`--spec 8`)** and unlocked SM120 TC SDSA + TMA MXFP8 + AVX-512 sparse `W_down`:
+
+| Metric | `strata-nemochonk.exe` (128K P18) | `v0.10.0` (`c411390` 256K) | **`v0.10.0` P19 (`8d6c007` + PRs)** | Gain |
+| :--- | ---: | ---: | ---: | ---: |
+| **Context / Ready** | `128K` / `21 s` | `256K` / `20 s` | **`256K` / `20 s`** (`9 s` weights) | **2× context** |
+| **Prose / Conv Decode** | `135.3` sampled (`T=0.7`) | `190.4` prose / `189.7` conv | **`196.1` prose / `190.3` conv** | **`+44.9%` vs nemochonk** |
+| **Structured (`struct`)** | `137.1` greedy | `895.5 tok/s` (`17.96` dl) | **`951.7 tok/s`** | **`6.94×` vs nemochonk / `+6.3%`** |
+| **Prefill (`pp16K` / `pp64K`)** | `1,419.7` (`pp2048`) | `16,254` / `16,957` | **`17,194` / `18,711 tok/s`** | **`13.2×` vs nemochonk / `+10.3%`** |
+| **SSD Spill Stability** | `0` SSD (128K) | Latent `learn()` race | **Fixed via PR `#3759`** + `#3842` graph eviction | Zero NaN/`<unk>` loops |

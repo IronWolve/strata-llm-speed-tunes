@@ -26,3 +26,18 @@
 1. **`--ngram 63` + DFlash2-15 Tail Copy:** Expanding n-gram lookahead from `8 → 63` with DFlash2 tail-copy drafting jumped copy/refactor throughput **`628.6 → 1,653.2 tok/s` (`2.63×`)** with zero prose regression (`137.5 t/s` engine).
 2. **ATEM Token-ID Framing & Template Hardening:** Wired ATEM token-ID framing, `json_schema` template forwarding (`de39ebad9`), `late_system` handling (`eaee34f79`), literal tag protection (`dc7238e1d`), and `--dflash-min-joint-p` forwarding in the server wrapper.
 3. **Zero-Spill Blackwell `sm_120a` Build:** All `8,994` compiled kernels verified `LOCAL:0` via `cuobjdump --dump-resource-usage`.
+
+
+---
+
+## Phase 19 Update (`2026-12-22`, `c82723c`): Basalt `v0.10.0` Native Engine (`#7`, `strata-basalt-v10.exe`)
+
+Moving Muse-Glimmer-1.5-30B NVFP4 Uncensored (`512K` INT8 KV, embedded DFlash2 + dynamic BF16 Vision) to **`strata-basalt-v10.exe`** (`01fa892aee4a`, `8d6c007` + PRs `#4007`, `#3996`, `#3842`, `#4001`, `#3570`, `#3759`, `2,619` kernels `LOCAL:0`) delivered a generational jump over both `strata-glimmer.exe` and initial `v0.10.0` (`c411390`):
+
+| Metric (`512K` KV) | `strata-glimmer.exe` (P18) | `v0.10.0` (`c411390`) | **`v0.10.0` P19 (`8d6c007` + PRs)** | Gain |
+| :--- | ---: | ---: | ---: | ---: |
+| **Ready / Load Time** | `18 s` | `3 s` | **`3 s`** (`2 s` weights) | **`6.0×` faster** |
+| **Prose Decode** | `137.5 tok/s` | `205.9 tok/s` | **`221.1 tok/s`** | **`+60.8%` vs glimmer / `+7.4%` vs c411390** |
+| **Conversational (`conv`)** | — | `288.7 tok/s` | **`314.0 tok/s`** | **`+8.8%`** |
+| **Structured (`struct`)** | `628.6` (`ng8`) / `1,653.2` (`ng63` copy) | `1,010.7 tok/s` (`14.94` dl) | **`1,651.6 tok/s`** (`30.21` dl!) | **`+63.4%` vs c411390** |
+| **Prefill (`pp16384`)** | — | `11,878 tok/s` | **`13,018 tok/s`** (`pp64K 9,623`) | **`+9.6%` (PR `#4007`)** |

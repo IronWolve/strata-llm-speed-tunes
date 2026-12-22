@@ -226,3 +226,21 @@
    - Ported 13 Qwen4/Qwen3.8/Inkling-2 PRs (`#3786–#3820`, incl. `#3801` INT8 GQA, `#3803` FP4 GQA, `#3794` `fp4_dense`), DS4.1 LUT Engram + L1 overlap + 1× embed GPU broadcast (`ed48b252d`/`a5cca2f97`) + compact CPU D2H (`2f3e47f9d`) + `#3772`/`#3784`/`#3793`/`#3817`, and cross-family P0s (`26e45634b` 8s Windows conv-switch stall, Inkling-2/DS4.1/Qwen3.5 fixes).
    - **Critical Windows 11 `MemoryWatchdog`/`ram_guard` Fix (`G18-01`):** Gated `capped_commit_available(..., ms.ullAvailPageFile)` in `src/platform/memory.cpp` strictly to systems with no active pagefile (`ullTotalPageFile <= ullTotalPhys`), preventing false-positive OOM kills/aborts during transient Windows 11 system-managed pagefile growth with 26+ GiB physical RAM free.
    - **Verified Live Tier-2 Receipts:** **`#24` 1M `tg conv` jumped to `755.2 tok/s` (`+6.0%` vs P18, `+29.5%` vs P16)** (`struct 1,347.3`, `pp64K 38,485`, zero RAM-guard aborts); **`#9` Qwen3.8-27B QUASAR dropped load `5.1s → 4.0s` (`-21.6%`) and jumped `conv` to `276.9 tok/s` (`+9.8–13.9%` vs P14, `struct 794.5`, `pp16K 14,144`)**.
+
+
+---
+
+## Dec 21–22 Phase 19: Basalt `v0.10.0` Engine (`#7` Glimmer, `#8` Mistral-5) + Basalt C++/PLE/DS4.1/Parser Wave (`#4–#6`, `c82723c`)
+
+### 1. New 9th CUDA Engine — `strata-basalt-v10.exe` (`01fa892aee4a`, `2,619` Kernels `LOCAL:0`)
+- Synced `basalt-v10-repo` from `c411390` → `origin/main` (`8d6c007`) while preserving the Win11 system-managed pagefile `memory_available.cpp` fix (`G18-01`), and stacked 6 verified open PRs:
+  - **PR `#4007`** (`museglimmer`): +16% prompt attention kernel (12 compute warps, bit-identical) → `#7` `pp16384 11,878 → 13,018 (+9.6%)`, `struct 1,010.7 → 1,651.6 (+63.4%, 30.21 dl)`, `conv 288.7 → 314.0 (+8.8%)`, `prose 205.9 → 221.1 (+7.4%)`, **`3s` ready**.
+  - **PR `#3759`** (`mistral5`): defer `learn()` when file-backed SSD experts are active — eliminates host-memory data race causing non-finite logits / `<unk>` loops under SSD spill.
+  - **PR `#3842`** (`mistral5`): evict stale CUDA graphs & trim graph pool under VRAM pressure.
+  - **PR `#4001`** (`mistral5`: system message after tool result), **PR `#3570`** (narrower chunk retry before dropping extra), **PR `#3996`** (`--kv-host-vmm` opt-in for 13 global KV layers).
+  - **`#8` Mistral-5-Nano-95B (`256K` INT8 KV, `--spec 8`, `20s` ready):** `struct 895.5 → 951.7 (+6.3%, 6.94× vs nemochonk)`, `prose 190.4 → 196.1 (+3.0%)`, `pp16384 16,254 → 17,194 (+5.8%)`, `pp65536 16,957 → 18,711 (+10.3%, 13.2× vs nemochonk)`.
+
+### 2. `strata-basalt.exe` C++ Speedups & Safety Fixes (`707e200e6a17`, `6,382` Kernels `LOCAL:0`)
+- **`61a5d094a` Solo DFlash2 PLE Anchor Prefetch (8 lines in `qfn_solo.cpp`):** Prefetches the anchor token's 16 PLE rows right after `commit_flush()` before waiting on `dflash2.take()`. On `#6` Qwen4-35B Unbound v1.4 Q8 (`--ple-io direct`), surged **`conv 438.7 → 573.0 (+30.6%)`**, **`struct 983.9 → 1,331.9 (+35.4%)`**, **`prose 386.9 → 459.7 (+18.8%)`**; `--ple-io auto` jumped **`pp16384 21,462 → 41,074 (+91.4%)`**, **`prose 413.4 → 509.8 (+23.3%)`**, **`conv 568.5 → 601.4 (+5.8%)`**, **`struct 1,310.6 → 1,383.2 (+5.5%)`**.
+- **DS4.1 IQ2_XXS & AVX2/VNNI Kernels + ABBA-Confirmed `BASALT_NO_PREFETCH=1` (`#4`):** Ported `61857997e` (`gu2.cuh` 4 IQ2_XXS blocks/SM at 5120 inputs) + `555adadbe` (`#2536` spill-free AVX2 `Q8_K`), `19a5ea4a8` (`#2259` single-pass `NT=5..8` `q2_avx2`), `5a940254b` (`#2535` 8-tok AVX2/VNNI `IQ1_S`/`IQ1_M`). Verified `conv 25.6 → 27.3 (+6.6%)` from kernels alone, plus **`27.2 → 29.0 tok/s avg (+6.6% more, +13.3% total)`** from `BASALT_NO_PREFETCH=1` confirmed in both forward (`27.3 → 29.3`) and reversed (`28.7 → 27.1`) ABBA runs; enabled on `#4` in `profiles.json`.
+- **Correctness & Memory Hardening:** `c9dfe786c` (turn-end anchor checkpoint retained across tool calls — fixes `#2885` 584K re-prefill), `59b6c3a7e` (chunk non-reservoir `ElasticArray` VMM extents at 8 MiB so partial `trim()` reclaims tail KV VRAM), `559bbe58b` (atomic `ExpertPool::mode_`), DS4.1 `conversation_identity()` override hashing `route.prior`/`route.tail_skip` (preventing cross-routing cache collisions), grammar fixes (`2773fd4cb`, `02d37c45f`, `6ddef3bdb`), and 10 Python parser/serve fixes (`4d8e2389f`, `bff8784e8`, `b61c7b57a`, `dcd5f7470`, PR `#3963`, `maya d1e42a02`, `fe169674d`, `698aa98b0`, PR `#3988`, `38e3d7f8e`).

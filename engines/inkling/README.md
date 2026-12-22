@@ -68,3 +68,10 @@
 - **Phases 13–16:** Warp-parallel `k_ink_attn_res_mix` (`Infernix af86116b9`), explicit `asm volatile("cvta.to.shared.u64 ...")` before `cp.async...L2::cache_hint` (`G16-02`), and 0-ULP `ink_runner.cuh` write gating.
 - **Wave 4 (`W4-01`–`W4-04`) Huge Multi-Turn KV Reuse Fix:** Fixed all 4 DFlash2 speculative commit paths failing to advance `df2_ring_end_` (`W4-03` — restoring Turn-2 KV reuse from **`0` → `1,029/1,029` tokens**!), disarmed `hold_budget` cleanly (`W4-01`, `fin=stop`), wired `--cpu-threads`, and reclaimed idle Vision VRAM under KV pressure (`W4-04`).
 - **Phase 17 Track 3 (`e6023ac`):** Ported exact FMA RoPE (`wavecut b665e8700`, eliminating up to `0.03 rad` phase drift at 1M) + `STRATA_INK_MIX_DECODE` + single-stream B=1 fast path + wider prefill attn scratch + hoisted DFlash2 selector projection — lifting `#1` warm budgeted math **`573.9 → 619.9 tok/s` (`+8.0%`)** with `596.9 tok/s` coding and **`1,029/1,029` Turn-2 KV reuse (`OK=True`)**.
+
+
+---
+
+## Dec 22 Phase 19 Serve & Reasoning-Budget Fixes (`c82723c`)
+- **Strata PR `#10163` (`inkling_dialect.patch`):** Closes `think_end`/`text_end` cleanly on non-whitespace and recovers special channel tool-call openers (`<|content_invoke_tool_json|>`, `<|content_invoke_tool_text|>`, `<|content_xml|>`) even when the model omits intermediate message boundaries, while keeping literal non-special text safe (`8/8` test cases verified).
+- **Strata PR `#10691` (`server.patch`):** Encodes `inkling_dialect.END_MSG` (`<|end_message|>`) instead of `</think>` for Inkling's `HOLD_KEY` reasoning budget cutoff (paired with `ink_serve.h`'s `hold_budget = 0` disarm on `hold_token_id`), preventing drafting engines from overshooting reasoning budgets (`101/101` `serve_patches` hunks verified).
