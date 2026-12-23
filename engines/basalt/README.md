@@ -262,3 +262,19 @@ Retired the legacy split `strata-basalt.exe` (`v0.7.3`) + `strata-basalt-v10.exe
    - **`#6` Qwen4-35B Unbound Q8 (`--ple-io auto --lora hermes`, `--seed 42` A/B, 5/5 wins):** `conv 638.3 → 693.6 (+8.7%)`, **`struct 1,322.0 → 1,522.6 (+15.2%!)`**, **`prose 489.1 → 542.4 (+10.9%!)`**, `pp16384 37,643 → 38,073 (+1.1%)`, `pp65536 38,198 → 39,094 (+2.3%)`.
    - **`#5` Swift-Qwen4-35B Heretic (`--ple-io ram --lora hermes`, `--seed 42` A/B, 5/5 wins):** **`conv 815.8 → 847.2 (+3.8%)`**, **`struct 1,408.5 → 1,512.9 (+7.4%)`**, `prose 529.4 → 549.6 (+3.8%)`, `pp16384 37,900 → 37,986`, `pp65536 38,198 → 38,418`, `14s` ready.
    - **`#4` DeepSeek-V4.1-1214 Uncensored (`IQ2_XXS`):** `conv 31.5 → 32.7 tok/s (+3.8% vs Wave 1, +12.8% vs P19 29.0, 16s ready)`.
+
+---
+
+## Dec 22–23 Phase 21: Unified Basalt `v0.11.0` Waves 3–6 (`ba56d38`, `4f04a205d9c7`, `4,939` Kernels `LOCAL:0`)
+
+Upgraded unified `strata-basalt.exe` from `v0.10.0` to **`v0.11.0` (`origin/main 14a54d723`)** with strictly lossless (`KL = 0.0`, `LOCAL:0`) cross-engine ports:
+
+1. **Upstream Sync & PR Stack:** Merged `v0.11.0` + `#3086` (opt-in Mistral-5 Hadamard `--kv nvfp4` + quantized MTP KV cutting KV `528 → 288 B/tok/layer` while keeping `--kv int8` default), `#3426` (wider BF16 multi-row & router tiles), `#4111` (Mistral-5 long-prompt key filter), `#4028` (short-read hybrid GPU/CPU split), `#4141` (irregular prompt IDs in repeating rows), and `#4112` + `#4079` + `#4021–#4023`.
+2. **Lazy Unified-Diff Shadow Proposer (`TensorFold#11366` `DiffMirror`):** Wired `include/basalt/spec/diff_mirror.hpp` into `SessionRequest::lookup_window` / `observe_policy` (`BASALT_DIFF_MIRROR=1` default, `KL = 0.0`, zero overhead on non-diff traffic; live `#5` 451-tok unified diff hit `715.8 tok/s` wall in `0.63s`).
+3. **Mistral-5 Streaming Tool-Call Recovery (`TensorFold#11272`) & Glimmer Tree-Scale Sweep:** Ported streaming-safe unclosed-`[THINK]` `[TOOL_CALLS]` recovery to `serve/models/mistral5.py` and verified `BASALT_GLIMMER_TREE_SCALE=0.60` as the exact 6-point `--seed 42` optimum (`334.2` conv).
+4. **Verified Wave 3–6 Peak Numbers (`4,939` kernels `LOCAL:0`, `--seed 42`):**
+   - **`#5` Swift-Qwen4 35B (`1M + --lora hermes`, load-time merged `0` runtime overhead):** `conv 915.4–924.3` / `struct 1,594.8–1,602.7` / `prose 591.8` / `pp16K 41,483–41,580` (`10–11s` ready).
+   - **`#6` Qwen4 Unbound Q8 (`1M + Q8_0 PLE + --lora hermes`):** `conv 719.6–730.5` / `struct 1,589.2` / `prose 568.0` / `pp16K 41,483` (`15s` ready).
+   - **`#7` Muse-Glimmer-1.5-30B (`512K INT8`):** `conv 334.2` / `struct 1,684–1,718.4` / `prose 231–237.9` / `pp16K 14,458` / `pp64K 10,606` (`3s` ready).
+   - **`#8` Mistral-5-Nano-95B (`256K INT8`, opt-in `--kv nvfp4`):** `conv 272.8–279.3` / `struct 1,308.7–1,411.4` / `prose 285.5–294.0` / `pp64K 18,335–19,100`.
+   - **`#4` DeepSeek-V4.1-1214 (`128K IQ2_XXS`):** `conv 35.3–36.6` (`+11.9%` vs Wave 2 `32.7`, `+43.0%` vs pre-P19 `25.6`).

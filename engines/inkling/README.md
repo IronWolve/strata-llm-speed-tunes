@@ -75,3 +75,18 @@
 ## Dec 22 Phase 19 Serve & Reasoning-Budget Fixes (`c82723c`)
 - **Strata PR `#10163` (`inkling_dialect.patch`):** Closes `think_end`/`text_end` cleanly on non-whitespace and recovers special channel tool-call openers (`<|content_invoke_tool_json|>`, `<|content_invoke_tool_text|>`, `<|content_xml|>`) even when the model omits intermediate message boundaries, while keeping literal non-special text safe (`8/8` test cases verified).
 - **Strata PR `#10691` (`server.patch`):** Encodes `inkling_dialect.END_MSG` (`<|end_message|>`) instead of `</think>` for Inkling's `HOLD_KEY` reasoning budget cutoff (paired with `ink_serve.h`'s `hold_budget = 0` disarm on `hold_token_id`), preventing drafting engines from overshooting reasoning budgets (`101/101` `serve_patches` hunks verified).
+
+---
+
+## Dec 22–23 Phase 21 Wave 7: Full `Strata v0.2.40` RTX 5090 `sm_120a` Upgrade (`ba56d38`, `ced2c682f1c1`, `659` Kernels `LOCAL:0`)
+
+Upgraded `strata-inkling.exe` from `0.1.67` to **`Niko1221/Strata v0.2.40` (`0.1.92`)**, unlocking the complete RTX 5090 `sm_120a` engine stack (`ink_rtx5090_kernels.cuh`, `ink_rtx5090_fp8.cuh`, `ink_moe_fp4_sm120.cu` `Bk128`/`Tr128`, `ink_5090_draft_policy.cuh`, CUDA-graphed DFlash-2, PDL `924/936` edges, zero-copy CUDA VMM KV grow, DXGI VRAM guard, and multi-turn `ink_pic_reuse.h`) alongside Win11 EcoQoS opt-out and a high-priority primary CUDA stream.
+
+- **Strict Untouched Weights:** Pinned `STRATA_INK_SM120_MX8_TO_SF4=0` in `#1` so all 512 MX8 experts in layers 20–23 stay 100% untouched (zero weight downgrade).
+- **Exact Parity & Zero Spills:** `659` CUDA kernels `LOCAL:0`; `--spec-check` confirmed **`64/64` greedy tokens bit-identical** (`7366dade1c12409f`) to Wave 5 while cutting speculative steps `49 → 21` (**`2.33×`** spec efficiency).
+- **Verified RTX 5090 A/B (`--kv fp8`, 256K, DFlash2, exact MX8):**
+  - Model load (`trunk + 3,072 experts`): `4.93s → 3.42s` (**`-30.6%`**)
+  - `pp=256` decode: `502.9 → 586.7 tok/s` (**`+16.7%`**)
+  - `pp=4K` prefill / decode: `12,809 → 15,184` (**`+18.5%`**) / **`303.2 → 599.4 tok/s` (`+97.7%`)**
+  - `pp=64K` prefill / decode: **`10,327 → 16,793` (`+62.6%`)** / **`136.5 → 392.5 tok/s` (`+187.5%`)**
+  - `pp=128K` prefill / decode: **`8,378 → 13,827` (`+65.1%`)** / **`204.7 → 345.1 tok/s` (`+68.6%`)**

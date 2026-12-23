@@ -80,3 +80,10 @@
 
 - Ported **`project-maya#2007` Zen5 AVX-512 `vpmovqd` sign-packing** (`iq1v_rows.cpp`, `iq2v_rows.cpp`), `glm_event_wait.hpp` Windows wait oversleep/spin overflow fix (`16c9b478`/`142afcc8`), MCP `::` tool-name HTTP 400 fix (`fbff62e5`), `#1794` multi-tool batch `loop_guard` (`ccb009bd`), cached `DS4_IQ_AVX2` (`c3ca271b`), and Hy4 warmup bounds (`178fdab0`).
 - **Live `#14` Tier-2 Receipt (`strata-maya.exe` `f47860ae7797` + `strata-maya-vision.exe` `08aa27a2caf7`, `5,223` vision kernels `LOCAL:0`):** Warm OS-cache load dropped **`28s → 14s` (`-50.0%`)**, exact `1591` verified (`15.0` cold / `29.8` warm wall, `17.7` coding engine at `91.2%` hit after `#13` eviction).
+
+---
+
+## Dec 22–23 Phase 21 Waves 3B + 5C: `project-maya v1.2.35` + `#2070` / `#2071` (`ba56d38`, `31e8c85c906f`, `3,445` Kernels `LOCAL:0`)
+
+1. **Wave 3B (`v1.2.35` sync + Win11 EcoQoS `0x1|0x4` + high-res waitable timer):** Rebased `strata-maya.exe` onto `mw00/project-maya v1.2.35` (`12+` merged Blackwell/Zen-5 PRs), lifting `#3` GLM-5.3-Flash 321B warm math from `60.3 → 70.8 tok/s` (**`+17.4%`**, **`9.44×`** vs pre-V01 `7.5`).
+2. **Wave 5C (`#2070` + `#2071` CUDA Kernels, `3,445` kernels `LOCAL:0`):** Surgically ported `#2070` (bank-conflict-free 32 KB XOR-swizzled SMEM `recon_rows_kernel`, `3 blocks/SM`) and `#2071` (strict-FP32 `mla_attn_mma64_kernel` deferred `Lat8Raw` Q8 dequant + software-pipelined `ldmatrix` + warp-skip rescale, plus opt-in `MAYA_GLM_KDA_WARP=1|4|8`), cutting 7.3K uncached prefill mixer windows **`1,947 → 1,717 ms (-11.8%)`** and lifting post-7.3K decode **`22.7 → 25.2 tok/s (+11.0%)`**.
