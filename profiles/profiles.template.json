@@ -1,15 +1,15 @@
 {
   "_doc": [
-    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21+ / Basalt 0.7.3 & 0.10.0).",
+    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21+ / Basalt 0.10.0).",
     "All 8 profiles are Uncensored. Effort is selected per-request by the client.",
     "1: Inkling-2-Mini SQ-20 Abliterated 256K Vision (run\\strata-inkling.exe) - 715 tok/s.",
     "2: Hy4-Flash Uncensored IQ2_XXS 256K Vision (run\\maya-hy4f.exe) - 220B MoE, 101 tok/s.",
     "3: GLM-5.3-Flash Abliterated Maya-M 128K DFlash2 Vision (run\\strata-maya.exe) - 321B-A18B MoE, 56 tok/s.",
-    "4: DeepSeek-V4.1-Flash-1214 Uncensored GSQ-RCO IQ2_XXS 128K Fast Vision (run\\strata-basalt.exe) - 41 tok/s.",
-    "5: Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 1M Hermes Vision (run\\strata-basalt.exe, --lora hermes) - conv 735.9 / struct 1,418.0 / prose 521.7 / pp64K 40.7K.",
-    "6: Qwen4-35B-A3B Unbound v1.4 Q8 Basalt 1M Hermes Vision (run\\strata-basalt.exe, Q8_0 PLE + --lora hermes + --ple-io auto) - conv 568.5 / struct 1,310.6 / pp64K 39.8K.",
-    "7: Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt 512K Vision (run\\strata-basalt-v10.exe, Basalt 0.10.0) - 3s load, conv 288.7 / struct 1,010.7 / prose 205.9 / pp16K 11.9K.",
-    "8: Mistral-5-Nano-95B-A7B Abliterated Short-Thinking Basalt 256K Vision (run\\strata-basalt-v10.exe, Basalt 0.10.0) - 20s load, conv 189.7 / struct 895.5 / prose 190.4 / pp64K 17.0K."
+    "4: DeepSeek-V4.1-Flash-1214 Uncensored GSQ-RCO IQ2_XXS 128K Fast Vision (run\\strata-basalt.exe, Basalt 0.10.0) - conv 32.7 tok/s.",
+    "5: Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 1M Hermes Vision (run\\strata-basalt.exe, --lora hermes) - conv 847.2 / struct 1,512.9 / prose 549.6 / pp64K 38.4K.",
+    "6: Qwen4-35B-A3B Unbound v1.4 Q8 Basalt 1M Hermes Vision (run\\strata-basalt.exe, Q8_0 PLE + --lora hermes + --ple-io auto) - conv 693.6 / struct 1,522.6 / prose 542.4 / pp64K 39.1K.",
+    "7: Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt 512K Vision (run\\strata-basalt.exe, Basalt 0.10.0) - 3s load, conv 323.6 / struct 1,690.8 / prose 228.4 / pp16K 14.1K / pp64K 10.0K.",
+    "8: Mistral-5-Nano-95B-A7B Abliterated Short-Thinking Basalt 256K Vision (run\\strata-basalt.exe, Basalt 0.10.0) - 20s load, conv 251.8 / struct 1,291.6 / prose 284.2 / pp64K 18.8K."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
@@ -17,11 +17,11 @@
   "engine_sha256": "195af3b6c0659d9d66f151e82797cae0e84b80b392903eb35791f86ccac59f22",
   "strata_engine_sha256": "77bd9c9cd22f5b4b5cbcb4203610233b3736e13c004659de2d39195dd2fbe27f",
   "q4_lite_engine_sha256": "bd22e4a1ff9c328c093f15e2026a04c399cf25e2bc817181aa0b2c4470fe890a",
-  "hy4_engine_sha256": "eee5f7dc5d7f1939ba11c6fea5ea65b1cf5eef3becf1b5615ae89da9b1697664",
-  "maya_engine_sha256": "f47860ae7797b518bb9b143f42ddd85a629d9d2017798178c45e1b89a2bcbb01",
-  "maya_vision_sha256": "08aa27a2caf7869d5f36171376bfde3de8489a18f0d86f246b9d8b005ac9960f",
-  "basalt_engine_sha256": "707e200e6a17c1fcc06c889f85f732d3547ad399a906a1e2e5fedbefc234a5d8",
-  "basalt_vision_sha256": "1112be18467a546db189b9840441c3c8dd569f37fed3bf9e814b13c3198d9593",
+  "hy4_engine_sha256": "fa23a700c5ea9461ae20599f91133117ddd4bbe84d5434919d199a5f69728ca2",
+  "maya_engine_sha256": "55c1d199d2daa93bf80625f00b53486a693b74cef6ba63d87eceaef537c5f28c",
+  "maya_vision_sha256": "10c8629be9591ebd4d758b32a4099839272a99e6af587cf6e446e065e1870161",
+  "basalt_engine_sha256": "31ed061b983f422ac4c1f484712af4103d00182e20799964be3e017b687c6b6d",
+  "basalt_vision_sha256": "24fdc946ee67de9ddca51e16005d735dd463682216fd58880efd5c43b7bf523c",
   "glimmer_engine_sha256": "938174b4bb224311785a1940778019b1ecd3710e186ef51148ed0bea75349a07",
   "nemochonk_engine_sha256": "ff76b225660bb051235dd480b7445f632f86bda8ed2a3e16caae08984eb7ef60",
   "profiles": [
@@ -107,17 +107,14 @@
         "HY4F_PF_SELECT": "1",
         "HY4F_Q3_CACHE": "1",
         "HY4F_DIRECT_DSA": "1",
-        "HY4F_SHORT_GRAPH": "1",
         "HY4F_FFN_OVERLAP": "1",
         "HY4F_PF_MMQ_TILE": "128",
         "HY4F_PACK_ROUTER": "1",
-        "HY4F_PF_HC_FUSE": "1",
         "HY4F_PF_MQA": "12",
         "HY4F_ATTN_OVERLAP": "1",
         "HY4F_MTP_LAST": "1",
         "HY4F_PF_COMPACT": "1",
         "HY4F_PF_PACK_ADD": "1",
-        "HY4F_PF_AG_OVERLAP": "1",
         "HY4F_PF_ROUTE_EVENT": "1",
         "HY4F_Q8_AUTO": "1",
         "HY4F_Q8_KV_PROJ": "3",
@@ -125,12 +122,9 @@
         "HY4F_GROUP_MATCH": "1",
         "HY4F_INDEX_OVERLAP": "1",
         "HY4F_COMPACT_LOGITS": "1",
-        "HY4F_SPARSE_SAMPLE": "1",
-        "HY4F_PARALLEL_LOAD": "1",
         "HY4F_PREFIX_CHECKPOINT": "1",
         "HY4F_PACK_QUERY": "1",
         "HY4F_HC_COLUMNS": "1",
-        "HY4F_REPLICATE_PREFIX": "1",
         "HY4F_LOCAL_QUERY": "1",
         "HY4F_AR_LL4": "1",
         "HY4F_RMS_Q81": "1",
@@ -140,7 +134,6 @@
         "HY4F_PREFIX_TURN_MARK": "1",
         "HY4F_HOST_PREFIX_SLOTS": "2",
         "HY4F_SPARSE_REPLICA": "67072",
-        "HY4F_CB_CONTIG": "1",
         "HY4F_DEEP_HOST_PREFIX": "1",
         "HY4F_HOST_PREFIX_PREALLOC": "1",
         "HY4F_CERT_HEAD": "1",
@@ -150,7 +143,6 @@
         "HY4F_HC_FIXED_POST": "1",
         "HY4F_DEC_PACKED_INDEX": "1",
         "HY4F_DEC_SCORE_SELECT": "1",
-        "HY4F_FINE_HOST_PREFIX": "1",
         "HY4F_Q8_STATIC": "1",
         "HY4F_PREFILL_YIELD": "1",
         "HY4F_PREFILL_WARM_YIELD": "1",
@@ -247,7 +239,7 @@
         "MAYA_GLM_PROMOTE_MIN": "1",
         "MAYA_GLM_RAM_HEADROOM_GB": "2",
         "MAYA_GLM_PREFILL_CPU_GATE": "0",
-        "MAYA_GLM_CKPT_EVERY": "32768",
+        "MAYA_GLM_CKPT_EVERY": "20480",
         "MAYA_GLM_PREFILL_MIN": "96",
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
@@ -288,7 +280,7 @@
       },
       "mmproj": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
       "vision_vocab": "vision/GLM-5.3-Flash-vocab.gguf",
-      "prefill": "16384",
+      "prefill": "20480",
       "type": "Uncensored",
       "speed": "56 tok/s"
     },
@@ -345,17 +337,14 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-14",
+        "date": "2026-12-22",
         "vram_gib": 29.9,
         "free_vram_mib": 1607,
         "ram_note": "5.46 GiB dense + 3.61 GiB Q8_0 DSpark (32/128 experts/stage) + 58/384 elastic VRAM experts/layer + --resident-budget-gib 22 (22.15 GiB 100% CUDA-pinned DDR5, 68/384 experts/layer, 0 unpinned layers, 15 page-locked checkpoints) + IOCP direct NVMe (240.8 GiB pack) + dynamic BF16 ViT (0 idle VRAM; 3,392 MiB free idle) + Phase 16 PR #2685 whole-blob aligned NVMe demand reads + per-expert CPU overlap (run_reading_cpu) + decay RAM LRU + 1-layer lookahead SSD prefetch (BASALT_NO_PREFETCH=1 killswitch) + PR #2704 8-way set-local LRU lazy-slab PleReader + PR #2672 pageable-RAM H2D guard",
-        "perf": "Basalt 2026-12-22 (707e200e6a17, IQ2_XXS gu2 + AVX2/VNNI Q8_K/q2/IQ1 + BASALT_NO_PREFETCH=1): 15s ready, conv 29.0 tok/s avg (28.7-29.3 vs 25.6 pre-patch, +13.3%; +6.6% from NO_PREFETCH), pp4096 277 t/s | Prior P16 warm coding 32.1 / warm math 41.4 tok/s"
+        "perf": "Basalt 0.10.0 unified Wave 2 (31ed061b983f, LOCAL:0 4,913 kernels, origin/main 313fe4163 + 31 PRs incl. #4075/#3719/#3890/#3817/#3496/#4097 + E01/E03): 16s ready (5s weights), conv 32.7 tok/s (+12.8% vs 29.0, 72.3% acc)"
       },
       "type": "Uncensored",
-      "speed": "41 tok/s",
-      "env": {
-        "BASALT_NO_PREFETCH": "1"
-      }
+      "speed": "33 tok/s"
     },
     {
       "id": 5,
@@ -374,7 +363,7 @@
       "vision": true,
       "vision_mode": "dynamic",
       "ctx": 1048576,
-      "kv": "nvfp4_rk",
+      "kv": "nvfp4",
       "ple_io": "ram",
       "spec": 8,
       "suffix_draft": 3,
@@ -387,7 +376,7 @@
       ],
       "args_extra": [
         "--prompt-cache",
-        "2",
+        "6",
         "--max-running",
         "1"
       ],
@@ -411,11 +400,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-20",
-        "perf": "Basalt 2026-12-22 (707e200e6a17, --ple-io ram --ram-reserve-mib 6144 --lora hermes, turn-anchor + 8M VMM + PLE prefetch): 17s ready (6s weights), conv 666.3 / struct 1,420.4 (94.1% acc, 6.80 dl) / prose 490.8 / pp16384 40,087 / pp65536 40,571 t/s (39,795 wall)"
+        "date": "2026-12-22",
+        "perf": "Basalt 0.10.0 unified Wave 2 (31ed061b983f, LOCAL:0 4,913 kernels, --kv nvfp4 --ple-io ram --lora hermes, PRs #4057/#4066/#4020-#4023/#3354/#4097): 14s ready (7s weights), conv 847.2 (+3.8% A/B) / struct 1,512.9 (+7.4% A/B) / prose 549.6 (+3.8% A/B) / pp16384 37,986 / pp65536 38,418 t/s (seed 42)"
       },
       "type": "Uncensored",
-      "speed": "1420 tok/s"
+      "speed": "1513 tok/s"
     },
     {
       "id": 6,
@@ -457,10 +446,10 @@
       "recommended": true,
       "badge": "UNBOUND 1M",
       "ctx": 1048576,
-      "kv": "nvfp4_rk",
+      "kv": "nvfp4",
       "args_extra": [
         "--prompt-cache",
-        "2",
+        "6",
         "--max-running",
         "1"
       ],
@@ -472,10 +461,10 @@
         "sha256": "c0021c45376a18fb489c5338aa91b1812fb34bcee4944a1811723d6fe47f5b75"
       },
       "measured": {
-        "date": "2026-12-20",
-        "perf": "Basalt 2026-12-22 (707e200e6a17, --ple-io auto --ram-reserve-mib 4096 --lora hermes, +61a5d094a PLE prefetch): 16s ready (5s weights), conv 601.4 (+5.8%) / struct 1,383.2 (+5.5%, 91.8% acc, 6.86 dl) / prose 509.8 (+23.3%) / pp16384 41,074 / pp65536 38,912 t/s; --ple-io direct fallback: conv 573.0 (+30.6%) / struct 1,331.9 (+35.4%) / prose 459.7 (+18.8%) t/s"
+        "date": "2026-12-22",
+        "perf": "Basalt 0.10.0 unified Wave 2 (31ed061b983f, LOCAL:0 4,913 kernels, --kv nvfp4 --ple-io auto->ram --lora hermes, PRs #4057/#4066/#4020-#4023/#3354/#4097): 16s ready (8s weights), conv 693.6 (+8.7% A/B) / struct 1,522.6 (+15.2% A/B) / prose 542.4 (+10.9% A/B) / pp16384 38,073 / pp65536 39,094 t/s (seed 42)"
       },
-      "speed": "1383 tok/s"
+      "speed": "1523 tok/s"
     },
     {
       "id": 7,
@@ -525,11 +514,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-20",
-        "perf": "Basalt v0.10.0 (01fa892aee4a, 8d6c007 + PRs #4007/#4001/#3842/#3570/#3759/#3996, CUDA 13.5 sm_120a, 512K INT8 KV): 3s ready (2s weights), conv 314.0 (+8.8%) / struct 1,651.6 (+63.4%, 30.21 dl) / prose 221.1 (+7.4%) / pp16384 13,018 (+9.6%) / pp65536 9,623 t/s, 2026-12-22"
+        "date": "2026-12-22",
+        "perf": "Basalt 0.10.0 unified Wave 2 (31ed061b983f, LOCAL:0 4,913 kernels, origin/main 313fe4163 + PRs #3438/#3805/#4090/#3687/#3519/#4097 + D02, 512K INT8 KV): 3s ready (2s weights), conv 323.6 (+2.6% A/B) / struct 1,690.8 (+2.0% A/B, 30.10 dl) / prose 228.4 (+0.7% A/B) / pp16384 14,142 (+6.9% A/B) / pp65536 9,954 (+6.7% A/B) t/s (seed 42)"
       },
       "type": "Uncensored",
-      "speed": "1652 tok/s"
+      "speed": "1691 tok/s"
     },
     {
       "id": 8,
@@ -580,11 +569,11 @@
         "repetition_penalty": 1.0
       },
       "measured": {
-        "date": "2026-12-20",
-        "perf": "Basalt v0.10.0 (01fa892aee4a, 8d6c007 + PRs #4007/#4001/#3842/#3570/#3759/#3996, CUDA 13.5 sm_120a, 256K INT8 KV, --spec 8): 20s ready (9s weights), conv 190.3 / struct 951.7 (+6.3%) / prose 196.1 (+3.0%) / pp16384 17,194 (+5.8%) / pp65536 18,711 (+10.3%) t/s, 2026-12-22"
+        "date": "2026-12-22",
+        "perf": "Basalt 0.10.0 unified Wave 2 (31ed061b983f, LOCAL:0 4,913 kernels, SM120 SDSA+TMA+colmajor + PRs #3896/#4035/#4079/#4112/#4028/#4111/#4095/#3496/#3749/#3852/#4097 + D01, 256K INT8 KV): 20s ready, conv 251.8 (+9.1% vs W1) / struct 1,291.6 (+1.3% A/B, 93.9% VRAM hit) / prose 284.2 (+5.1% vs W1) / pp65536 18,835 (+2.4% vs W1) t/s (62.0 GB/s CPU)"
       },
       "type": "Uncensored",
-      "speed": "952 tok/s"
+      "speed": "1292 tok/s"
     }
   ]
 }
