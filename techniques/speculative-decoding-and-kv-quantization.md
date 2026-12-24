@@ -74,3 +74,18 @@ Measured on **Inkling-2-Mini** against true `FP16 KV + BF16 dense` full-vocabula
    - **When to revisit (if ever building a sub-4-bit KV tier for 8–16 GB GPUs or >2M context):** Only two write-side ideas are worth borrowing: **zero-bit unbiased radial key scaling** ($\alpha_K = \|k\|^2 / \langle k, k_q\rangle$, clamped $\le 1.35\|k\|/\|k_q\|$, eliminating MMSE $\cos^2\theta$ logit shrinkage at 2–3 bits with zero extra bits and zero decode kernel changes — negligible on 4-bit `nvfp4_rk` micro-scales) and **per-block mean centering ($\mu_K$)** if sub-4-bit dense Layer-0 DC outliers appear. Skip MEB pruning (use QSA), algebraic Voronoi $E_8$ decoding, Ozaki `m16n8k8` MMA, and V-rotation (preserve unrotated-V fused merge).
 10. **Phase 17 Opt-In Strata Resident $E_8$ Lattice KV (`--kv e8` / `e8_asym`, `alesha-pro PR #31`, `e6023ac`):**
     - Ported full GPU encode/decode `--kv e8` / `e8_asym` (`104 B/head/cell` = **`4.92×` smaller than FP16**, `27.8%` smaller than `q4_0`, reusing existing `fwht256`) into `strata-q4-lite.exe` and `strata.exe` as an opt-in mode for pulling 512K–1M Q4-Lite KV off DDR5 into all-VRAM on 32 GiB GPUs (keeping BasinKV Rotated `INT8` as the lossless default).
+
+---
+
+## 3. Phase 22 Speculative & Sampler Upgrades (`Waves 8–10` + Engram L1 V3, `3424f11`)
+
+1. **Engram L1 V3 Boosts DFlash2 Speculative Acceptance by `+5.7` to `+5.9 pp` (`#11` / `#12` / `#9`):**
+   - Sharper Layer-1 factual/lexical conditioning makes the target model's next-token distribution easier for the existing DFlash2 drafter to predict: on `#11` Swift-Qwen4 + Clean-Room Engram V3, `tg conv` acceptance jumped **`68.7% → 74.4%` (`+5.7 pp`)** and on `#12` Qwen4 Unbound Q8 + Engram V3, `tg conv` acceptance jumped **`50.4% → 56.3%` (`+5.9 pp`)**. Once the `2026-12-24` `0-ULP` runtime overhaul removed host/I/O overhead, **Engram profiles actually outperformed their non-Engram bases**: `#9` hit **`1,857` struct** (vs `#7` `1,727`), `#11` hit **`973` conv / `610` prose** (vs `#5` `862` / `590`), and `#12` hit **`739` conv** (vs `#6` `658`)!
+2. **`DiffMirror` v2 Multi-View Shadow Suffix Proposer (`basalt` Wave 10A `8198f4883`):**
+   - Reusable `ShadowIndex` with 3 lazy shadow views (`line_idx_` line-number-stripped, `json_idx_` JSON-escaped over raw+stripped, `diff_idx_` upgraded to `{'+', ' ', '-'}` over raw+stripped), 32K prompt window, isolated per-view backoff, and zero call-site edits.
+3. **1-Launch Bitonic Sorted Split Sampler for `32 < top_k <= 64` (`basalt pr-4323`, Wave 8A):**
+   - Accelerates Muse-Glimmer's native `top_k = 64` sampling in a single kernel launch while preserving the fast `kSortBlockSpan=16384` ballot sampler for `k <= 32` (`#7` new base high `1,727` struct / `328` conv).
+4. **Cross-Engine DraftPolicy & Suffix Hygiene (`Waves 8–10`):**
+   - **`#2024` Smooth Affine Dinkelbach `DraftPolicy` (`maya` & `maya-hy4f`):** Calibrated per-step speculation length across hybrid VRAM/DDR5/NVMe tiers.
+   - **`9a783539` Compact 4 MiB `SuffixDrafter` + `3657d454` Locus-Continuity Guard (`maya-hy4f`):** Eliminates false suffix triggers while trimming memory footprint (`#2` live code `48.1 → 52.1 t/s`, boot `64.7s → 49.6s`).
+   - **`#11211` Early Lookup Window Retry (`inkling` Wave 8B):** Cuts retry wait `300 → 16` rounds with cheaper-retry repricing (`#1` live code `278.6 → 301.2 t/s`).

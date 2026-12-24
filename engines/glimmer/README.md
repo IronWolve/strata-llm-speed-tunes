@@ -41,3 +41,18 @@ Moving Muse-Glimmer-1.5-30B NVFP4 Uncensored (`512K` INT8 KV, embedded DFlash2 +
 | **Conversational (`conv`)** | — | `288.7 tok/s` | **`314.0 tok/s`** | **`+8.8%`** |
 | **Structured (`struct`)** | `628.6` (`ng8`) / `1,653.2` (`ng63` copy) | `1,010.7 tok/s` (`14.94` dl) | **`1,651.6 tok/s`** (`30.21` dl!) | **`+63.4%` vs c411390** |
 | **Prefill (`pp16384`)** | — | `11,878 tok/s` | **`13,018 tok/s`** (`pp64K 9,623`) | **`+9.6%` (PR `#4007`)** |
+
+---
+
+## Phase 22 Update (`2026-12-24`, `3424f11`): Basalt `v0.11.0+` Waves 8A–10A (`#7` Base) & Engram L1 V3 Overhaul (`#9` Record!)
+
+Unified **`strata-basalt.exe`** (`a246729e9925`, `4,975` kernels `LOCAL:0`) pushed Muse-Glimmer-1.5-30B to new highs on both base (`#7`) and Engram L1 V3 (`#9`, `0` extra donor GB, `64M` lazy row cache + `sm_copy` 512 KiB + 8-thread BPE/L1-RMSNorm + `QD=1024` + 4-tile async prefill ring):
+
+| Metric (`512K` INT8 KV, `--seed 42`) | `#7` Base (W8A–10A) | `#9` Engram V3 (Pre-Overhaul) | **`#9` Engram V3 (Cold / Warm Overhaul)** | Gain (`#9` Overhaul) |
+| :--- | ---: | ---: | ---: | ---: |
+| **Prefill (`pp16384`)** | **`14,630` pk** (`14,302` mean) | `6,701` | **`11,317` / `14,227`** | **`+112.3%`** |
+| **Structured (`struct`)** | **`1,727` (NEW BASE HIGH)** | `1,638` | **`1,706` / `1,857` (NEW RECORD!)** | **`+13.4%`** (beats base `#7`!) |
+| **Conversational (`conv`)** | **`328`** | `262` | **`280` / `323`** | **`+23.1%`** |
+| **Prose (`prose`)** | **`237`** | `176` | **`183` / `214`** | **`+21.6%`** |
+
+Key Waves 8A–10A additions on `#7`/`#9`: `#4323` 1-launch bitonic sampler for `top_k <= 64`, `#4324` single-pass FP4 quant + fused `add_norm_rms_quantize`, `#4292` 24/48-row NVFP4 decode windows, `e7e642bb1` `0..512K` single decode graph, `DiffMirror` v2, and the `2026-12-24` `0-ULP` Engram runtime overhaul (`3s` boot). *(Legacy `strata-glimmer.exe` `938174b4bb22` remains archived at `8,994` kernels `LOCAL:0`.)*

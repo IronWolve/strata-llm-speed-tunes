@@ -90,3 +90,13 @@ Upgraded `strata-inkling.exe` from `0.1.67` to **`Niko1221/Strata v0.2.40` (`0.1
   - `pp=4K` prefill / decode: `12,809 → 15,184` (**`+18.5%`**) / **`303.2 → 599.4 tok/s` (`+97.7%`)**
   - `pp=64K` prefill / decode: **`10,327 → 16,793` (`+62.6%`)** / **`136.5 → 392.5 tok/s` (`+187.5%`)**
   - `pp=128K` prefill / decode: **`8,378 → 13,827` (`+65.1%`)** / **`204.7 → 345.1 tok/s` (`+68.6%`)**
+
+---
+
+## Dec 23–24 Phase 22 Waves 8B–10B (`3424f11`, `868f293147f8`, `643` Kernels `LOCAL:0`)
+
+Hardened live profile **`#1` Inkling-2-Mini 256K (`strata-inkling.exe`, SHA-256 `868f293147f8`, `643 / 643` CUDA kernels `LOCAL:0`)** across Waves 8B, 9B, and 10B:
+- **Wave 8B (`b52af08e7` / `#11087` + `#11211` + `#11177`):** Added `cudaSetDevice`, `cudaDeviceSynchronize()`, and `drop_all_graphs()` before `kv_vmm_map_all()` (plus post-map sync) in `ink_runner.cuh` to eliminate Win11 WDDM VMM+CUDA Graph freezes; added `#11211` early lookup retry (`16` rounds vs `300`) + cheaper-retry repricing in `draft_policy.{hpp,cpp}`; rejected non-finite `NaN`/`Infinity` float coercion (`#11177`).
+- **Wave 9B (`#11052`):** Rebased compiled literal-tag regex plan cache (`_TagsPlan` / `_build_tags_plan`) into `serve_patches/frontend.patch`.
+- **Wave 10B (`#11220` + `#11216`, `128/128` `serve_patches` hunks verified):** Added `_element_closes()` + `param_end()` XML `<parameter>` protection (`#11220`) and pre-closed `</think>` answer-mode detection (`#11216`).
+- **Verified Live `#1` Results:** Retains `599.4 t/s` 4K / `392.5 t/s` 64K (`pp64K 16.8K`, untouched MX8), with live 256-tok code rising **`278.6 → 301.2 t/s` (W8B, `+8.1%`) / `296.1` (W9B) / `284.1` (W10B)**, `14.9–15.3s` server ready, smoke `17*23 → 391` PASS.

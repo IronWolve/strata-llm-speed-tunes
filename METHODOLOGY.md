@@ -1,6 +1,6 @@
 # Verification Methodology & "Do Not Re-Try" Guardrails
 
-The six CUDA engine profiles passed empirical gating on a single **NVIDIA RTX 5090 (`32,607 MiB` GDDR7, `sm_120a`) + AMD Ryzen 9 9950X3D (`64 GiB` DDR5) + NVMe** workstation running **Windows 11 + CUDA 13.5 (`V13.5.37`) + MSVC 2022**.
+All **8 tuned CUDA engine builds** (`4` active live + `4` archived reference) passed empirical gating on a single **NVIDIA RTX 5090 (`32,607 MiB` GDDR7, `sm_120a`) + AMD Ryzen 9 9950X3D (`64 GiB` DDR5, `OMP_NUM_THREADS=12`) + NVMe** workstation running **Windows 11 + CUDA 13.5 (`V13.5.79`) + MSVC 2022 (`14.44`)**.
 
 A separate [Radeon 8060S Vulkan profile](profiles/amd-vulkan-suffix/README.md) records its hardware, counterexamples, per-request data and scope of verification.
 
@@ -13,7 +13,17 @@ A separate [Radeon 8060S Vulkan profile](profiles/amd-vulkan-suffix/README.md) r
    ```powershell
    cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
    ```
-   Verified clean across all **6 CUDA engines** (`strata-q4-lite.exe`, `strata-inkling.exe`, `strata.exe`, `maya-hy4f.exe` / `strata-hy4.exe`, `strata-maya.exe`, `strata-basalt.exe` built with `-DBASALT_MODELS="deepseek41;inkling2;qwen35;qwen4exp"` — **`19,656` main kernels audited, `0` spilling kernels `LOCAL:0, STACK:0`, `0` live PDL races**, build `e6023ac`, **28 consolidated Vision-ready live-measured profiles `#1–#28`**, `0` unmeasured, plus **`100/100` serve patch hunks, `356` Python files `py_compile` clean, `23/23` `test_wave2_fixes.py` + `18/18` `test_phase17_fixes.py` PASS**, and `1,990/1,990` + `268/268` upstream Basalt tests PASS).
+   Verified clean across all **8 CUDA engines** (**`11,142 / 11,142` active** + **`16,614 / 16,614` archived** = **`27,756 / 27,756` total main kernels audited, `0` spilling kernels `LOCAL:0, STACK:0`, `0` live PDL races**, build `3424f11`, **`12` unified Uncensored+Vision profiles `#1–#12`**, `128/128` `serve_patches` hunks verified):
+
+   | Engine Binary | Status | Build SHA-256 (short) | CUDA Kernels | `LOCAL > 0` |
+   |---|---|---|---:|---:|
+   | `strata-basalt.exe` (`basalt-v10-repo@c16a873f9`, `#4–#12`) | **Active** | `a246729e9925` | **4,975** | **0** |
+   | `strata-maya.exe` (`#3` GLM-5.3-Flash 321B) | **Active** | `43e66b97e60a` | **3,452** | **0** |
+   | `maya-hy4f.exe` (`#2` Hy4-Flash 220B) | **Active** | `d05ca54996db` | **2,072** | **0** |
+   | `strata-inkling.exe` (`#1` Inkling-2-Mini 256K) | **Active** | `868f293147f8` | **643** | **0** |
+   | **Active 4-Engine Subtotal** | — | — | **11,142** | **0** |
+   | `strata-glimmer.exe` / `strata-q4-lite.exe` / `strata.exe` / `strata-nemochonk.exe` | Archived | `938174b4bb22` / `bd22e4a1ff9c` / `77bd9c9cd22f` / `ff76b225660b` | `8,994` + `3,716` + `3,627` + `277` = **16,614** | **0** |
+   | **8-Engine Total** | — | **`strata-port@3424f11`** | **27,756** | **0** |
 2. **Numerical & Lossless Distribution Parity:**
    - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
    - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
@@ -177,3 +187,16 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
 - **`G21-04` (Revert Basalt `#4147` `dense_sk.cu` `32*sms` Threshold on 170-SM RTX 5090):** Raising the `dense_sk` grid threshold regressed `#5` Qwen4 decode `-4.6%` (`898 → 857`) and struct `-3.9%` (`1,598 → 1,535`); reverted to restore `924.3` conv.
 - **`G21-05` (NO Qwen4 2-Band `[0, 98304)` Draft LM Head Slice on `#7` Muse-Glimmer):** Disk inspection of `Muse-Glimmer-1.5-30B-NVFP4` revealed a 202,048 Meta BPE vocabulary (`specials 200,000..202,047`) with common English tokens spread across `[0, 200000)` (only `51.46%` ASCII `< 98,304`); slicing `[0, 98304)` would drop half of English vocabulary.
 - **`G21-06` (Keep `#7` Muse-Glimmer `BASALT_GLIMMER_TREE_SCALE=0.60` Default & `#1` Inkling `STRATA_INK_SM120_MX8_TO_SF4=0`):** A 6-point `--seed 42` sweep (`0.45 / 0.50 / 0.60 / 1.0 / 1.5 / 2.5`) confirmed `0.60` is the exact optimum (`334.2` conv; sharpening `1.5/2.5` regressed to `284.6/275.8` and softening `0.45/0.50` regressed to `297.4/316.8`). On `#1` Inkling `v0.2.40`, pinning `STRATA_INK_SM120_MX8_TO_SF4=0` preserves all 512 MX8 experts in layers 20–23 untouched while beating `MX8_TO_SF4=1` at 64K decode (`392.5` vs `375.9 tok/s`) with `64/64` exact greedy token parity (`7366dade1c12409f`).
+
+### Dec 23–24 Phase 22 (Waves 8–10 + Clean-Room Engram L1 V3 `#9–#12` & `0-ULP` Runtime Overhaul) Guardrails (`G22-01`–`G22-06`, `3424f11`)
+- **`G22-01` (Reverted Custom `005511076` Engram Whole-Chunk Ascending-LBA Host Sort):** Sorting and deduplicating Engram LBAs across a whole prompt chunk on host before issuing reads stalled GPU tile 0 and regressed `#9` Muse-Glimmer Engram V3 by **`-4.0%` `pp16K` (`6,886 → 6,608`)** and **`-5.9%` `struct` (`1,643 → 1,546`)** because `PleReader::issue()` already sorts and coalesces pages internally; reverting restored `6,701` / `1,638` prior to the full 4-tile async ring overhaul.
+- **`G22-02` (Reject Lossy `#4203` 64B BF16 `gdp_scan_tc`, 1-ULP `fast_tanh`, and `#4290` `beside_homes` VRAM Policy):** From Basalt PR `#4203`, take only the 5 strictly lossless zero-spill kernels (`step_rows_v4`, `gdp_conv_prep_rows4`, `sdsa_keys` KV-only MTP `mx_slice`, `Session::settle` `DrainSide` overlap, coalesced `uint2` `mx_codes` + exact `tanhf`) and `#4290`'s `grow_start()` VRAM clamp; reject `gdp_scan_tc` (lossy/spilling), `fast_tanh` (1-ULP drift), and `beside_homes` (starves `#4112` `DecodeCopies`).
+- **`G22-03` (Keep `HY4F_LANE_CCD=0` Opt-In Default on `#2` Hy4-Flash 220B):** Static Dual-CCD L3-domain whole-expert partitioning (`RelationCache`) introduced CPU-lane tail load imbalance (`0.548 → 0.738 ms/req`) across DDR5-streaming 220B experts on a 16C Zen-5 Ryzen 9 9950X3D; keep shared work-stealing default (`HY4F_LANE_CCD=0`) alongside the safe WDDM `MEM_LARGE_PAGES` budget guard (`HY4F_HUGE_HEADROOM_GB=10`).
+- **`G22-04` (Audited & Skipped Lossy `Niko1221/Strata#11236` and `aktor-lab 8c0fb6213`):** `Strata#11236` targets 1–2× RTX 3090 (`sm_86`) + AVX2 on `IQ1_S`/`Q1_0` (`kMmaHalfAcc` is lossy on `sm_120` with `Forward_KL = 0.002026`, and its 65% RAM pin cap regressed RTX 5090 `IQ2_XXS` by `-34.2%` prefill / `-9.2%` decode); `aktor-lab 8c0fb6213` switches decode from `Q8_1` to lossy `MXFP8 E4M3` + lossy FP16 WY scan.
+- **`G22-05` (Clean-Room Engram L1 V3 Causal Verification & Anti-Collapse Protocol):**
+  - **Preventing dying-ReLU gate collapse:** Early hard `tau` clamping + step-1 shuffled penalty drove `g_t → 0.0000` by update 25; use a 2-phase `tau = 0.0` curriculum (Phase 1 pure `CE + 0.08 * KL`, Phase 2 ramped shuffled suppression + top-20% true-gate anti-collapse floor) followed by held-out causal `(tau, alpha)` Pareto calibration (`tau = 0.95, alpha = 10.0` -> `-0.1900 NLL`, `876×` selectivity, `act_s = 0.0081%`).
+  - **Mandatory 3-Way Live `--serve` Causal Control:** Verify (1) `alpha = 0.0` matches base bit-exact (`0.0 max Δlogit`, `0/16` diffs), (2) `ShuffledHash` produces `0/16` diffs (proving zero spurious firing), and (3) `TrueHash` triggers `16/16` hits with genuine factual enrichments (`5/16` causal shifts). Also avoid C++ designated-initializer shadowing (`.engram_graft = context.engram_graft` inside `serve::Context context{...}` self-initialized `nullptr` in `--serve` until hoisted in `05f7544c8`).
+- **`G22-06` (`0-ULP` Engram Runtime Overhaul Guardrails — `c16a873f9`):**
+  - Keep `#10` Mistral-5 Engram lazy `cache_rows = 1M` so zero DDR5 RAM experts are displaced, while `#11/#12` Qwen4 use `32M` (`256 MiB` eager index / `4.5 GiB` max lazy) and `#9` Muse-Glimmer uses `64M`.
+  - Keep lock-free `Tokenizer::encode_with_scratch(..., parse_special=false)` so donor type-4 literal tokens (`<think>`, `</think>`, `｜DSML｜`) match single-threaded tokenization bit-for-bit.
+  - Keep `core::sm_upload_mapped` cutoff at `512 KiB` so `T=11..16` DFlash2 verify windows (`384 KiB`) stay off the Win11 WDDM copy engine, and preserve exact FP64 `norm_e` RMSNorm inside the 8-thread normal-priority persistent `WorkerPool` (`G21-03` compliant).

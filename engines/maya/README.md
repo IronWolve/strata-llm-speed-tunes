@@ -87,3 +87,13 @@
 
 1. **Wave 3B (`v1.2.35` sync + Win11 EcoQoS `0x1|0x4` + high-res waitable timer):** Rebased `strata-maya.exe` onto `mw00/project-maya v1.2.35` (`12+` merged Blackwell/Zen-5 PRs), lifting `#3` GLM-5.3-Flash 321B warm math from `60.3 → 70.8 tok/s` (**`+17.4%`**, **`9.44×`** vs pre-V01 `7.5`).
 2. **Wave 5C (`#2070` + `#2071` CUDA Kernels, `3,445` kernels `LOCAL:0`):** Surgically ported `#2070` (bank-conflict-free 32 KB XOR-swizzled SMEM `recon_rows_kernel`, `3 blocks/SM`) and `#2071` (strict-FP32 `mla_attn_mma64_kernel` deferred `Lat8Raw` Q8 dequant + software-pipelined `ldmatrix` + warp-skip rescale, plus opt-in `MAYA_GLM_KDA_WARP=1|4|8`), cutting 7.3K uncached prefill mixer windows **`1,947 → 1,717 ms (-11.8%)`** and lifting post-7.3K decode **`22.7 → 25.2 tok/s (+11.0%)`**.
+
+---
+
+## Dec 23–24 Phase 22 Waves 8C–10C (`3424f11`, `43e66b97e60a`, `3,452` Kernels `LOCAL:0`)
+
+Upgraded live profile **`#3` GLM-5.3-Flash 321B (`strata-maya.exe`, SHA-256 `43e66b97e60a`, companion `strata-maya-vision.exe` `25c9af22dbd3`, `3,452 / 3,452` kernels `LOCAL:0`)** across Waves 8C, 9C, and 10C:
+- **Wave 8C (9 patches):** `#2024` smooth affine Dinkelbach `DraftPolicy`, `#1765` `NG=8` staging + GGUF `W16` prefill cache, `1d704192` `iq1v_rows`, `#1696` `8d7f81de` + mandatory `16c9b478` (`MAYA_GLM_KDA_BAK_PARALLEL` + Win32 yield-only `poll_event_wait`), `#2095` stale `DONE`, `#2098` `MAYA_START_TIMEOUT_S`, `#2109` per-request `thinking_budget`, and `#2155` `loop_guard` answer-penalty leak fix + long-period loop detector.
+- **Wave 9C (`pr-2072` + `pr-2154`):** Full 9-file zero-VRAM `pdsa` scratch + `carve_dsa` warm-chunk fix (**reclaimed `+350 MiB` VRAM directly into the GLM-5.3 expert pool**, `18.67 → 19.00 GiB` VRAM experts) + sticky-CUDA fault auto-reload in `serve/{models,server}.py`.
+- **Wave 10C (`_CallCloser` `#11505` + `sm_copy` WDDM bypass + full `0..128K` graphed DSA):** Stateful `_CallCloser` protecting `<arg_value>`/`<parameter=...>` spans from premature `</tool_call>` splits; Win11 WDDM `sm_copy` bypass (`MAYA_NO_SM_COPY=1` killswitch) + `cudaHostAllocMapped` in DFlash2/verify loops; and device-resident `DsaStepPos` (`set_dsa_step_pos_kernel`) + 4-regime `dsa_regime` full-layer DSA CUDA graph capture across `0..128K` (`MAYA_GLM_DSA_MIXER_GRAPH`, default ON).
+- **Verified Live `#3` Results:** Warm math holds **`70.8 t/s`** (`9.44×` vs pre-V01), while live 256-tok code jumped **`8.4 → 13.4 t/s` (W9C, `+59.5%`) / `12.5 t/s` (W10C, `+48.8%`)** with **`0` DSA graph invalidations across `0..128K`**, `1,443 MiB` free VRAM, `35.0 GB` RAM pin, smoke `17*23 → 391` PASS.

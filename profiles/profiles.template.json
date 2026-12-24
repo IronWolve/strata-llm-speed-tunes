@@ -1,27 +1,31 @@
 {
   "_doc": [
-    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.21+ / Basalt 0.10.0 Wave 3).",
-    "All 8 profiles are Uncensored. Effort is selected per-request by the client.",
-    "1: Inkling-2-Mini SQ-20 Abliterated 256K Vision (run\\strata-inkling.exe, Strata v0.2.40 RTX 5090 sm_120a, exact MX8) - 3.4s load, 4K decode 599.4 (+97.7%) / 64K pp 16.8K (+62.6%) decode 392.5 (+187.5%) / 128K pp 13.8K decode 345.1 (+68.6%).",
-    "2: Hy4-Flash Uncensored IQ2_XXS 256K Vision (run\\maya-hy4f.exe) - 220B MoE, 44s load, math 80.0 warm / 101 peak.",
-    "3: GLM-5.3-Flash Abliterated Maya-M 128K DFlash2 Vision (run\\strata-maya.exe) - 321B-A18B MoE, 34s load, math 70.8 warm (+17.4%).",
-    "4: DeepSeek-V4.1-Flash-1214 Uncensored GSQ-RCO IQ2_XXS 128K Fast Vision (run\\strata-basalt.exe, Basalt 0.10.0 Wave 3) - 15s load, conv 36.6 tok/s (+11.9%).",
-    "5: Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 1M Hermes Vision (run\\strata-basalt.exe, --lora hermes) - conv 899-918 / struct 1,603 / prose 588 / pp16K 41.6K / pp64K 39.7K.",
-    "6: Qwen4-35B-A3B Unbound v1.4 Q8 Basalt 1M Hermes Vision (run\\strata-basalt.exe, Q8_0 PLE + --lora hermes + --ple-io auto) - conv 730.5 / struct 1,576.6 / prose 568.0 / pp16K 40.3K / pp64K 39.0K.",
-    "7: Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt 512K Vision (run\\strata-basalt.exe, Basalt 0.10.0 Wave 3) - 3s load, conv 333.3 / struct 1,718.4 / prose 237.9 / pp16K 14.5K / pp64K 10.6K.",
-    "8: Mistral-5-Nano-95B-A7B Abliterated Short-Thinking Basalt 256K Vision (run\\strata-basalt.exe, Basalt 0.10.0 Wave 3) - 19s load, conv 279.3 / struct 1,411.4 / prose 294.0 / pp64K 19.1K."
+    "Unified profiles for <WORK_ROOT>/strata-port (port 18185, SM120a CUDA 13.5 on Strata v0.2.40+ / Basalt 0.11.0+ Waves 8-10 + Engram L1 V3 runtime overhaul / Maya v1.2.38+).",
+    "All 12 profiles are Uncensored with Vision. Effort is selected per-request by the client.",
+    "1: Inkling-2-Mini SQ-20 Abliterated 256K Vision (run\\strata-inkling.exe, Strata v0.2.40 + Wave 8B-10B serve_patches) - 4K decode 599.4 / 64K pp 16.8K decode 392.5 / live 256-tok code 284-301 t/s.",
+    "2: Hy4-Flash Uncensored IQ2_XXS 256K Vision (run\\maya-hy4f.exe, Wave 8C-10C #1252 AVX-512 16-tok + 3657d454) - 220B MoE, math 80-101 / live 256-tok code 51.3-52.1 t/s.",
+    "3: GLM-5.3-Flash Abliterated Maya-M 128K DFlash2 Vision (run\\strata-maya.exe, Wave 8C-10C pr-2072 + sm_copy + graphed 0..128K DSA) - 321B-A18B MoE, math 70.8 / live 256-tok code 12.5-13.4 t/s (+49-60%).",
+    "4: DeepSeek-V4.1-Flash-1214 Uncensored GSQ-RCO IQ2_XXS 128K Fast Vision (run\\strata-basalt.exe, Wave 8A-10A pr-4370 BF16 router + sm_copy) - 20s load, drafter 1.18 ms, conv 36.6 / live code 15.4 t/s.",
+    "5: Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 1M Hermes Vision (run\\strata-basalt.exe, --ple-io ram --lora hermes) - pp16K 41.0K / struct 1,595-1,603 / conv 862-915 / prose 575-590.",
+    "6: Qwen4-35B-A3B Unbound v1.4 Q8 Basalt 1M Hermes Vision (run\\strata-basalt.exe, Q8_0 PLE 20.3 GiB --ple-io ram --draft-vocab 24k --lora hermes) - pp16K 40,973 (+79.1%) / struct 1,607 / conv 658 / prose 590 (+20.2%).",
+    "7: Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt 512K Vision (run\\strata-basalt.exe, Wave 8A-10A pr-4323/4324/4292 + DiffMirror v2) - 3s load, pp16K 14.6K / struct 1,727 / conv 328 / prose 237.",
+    "8: Mistral-5-Nano-95B-A7B Abliterated Short-Thinking Basalt 256K Vision (run\\strata-basalt.exe, Wave 8A-10A pr-4329 + pr-4193 + pr-4203 + sm_copy) - pp8K 12.9K / pp32K 18.6K / struct 1,309 / conv 248 / prose 291.",
+    "9: Muse-Glimmer-1.5-30B NVFP4 + DeepSeek Engram L1 V3 512K Vision (run\\strata-basalt.exe, 64M row cache + SM-copy + 4-tile async ring) - pp16K 11.3K cold / 14.2K warm (+112%) / struct 1,706 cold / 1,857 warm / conv 280 / 323 / prose 183 / 214.",
+    "10: Mistral-5-Nano-95B + DeepSeek Engram L1 V3 256K Vision (run\\strata-basalt.exe, 1M row cache + 4-tile async ring) - pp8K 8.2K cold / 12.2K warm (+84%) / struct 1,135 / 1,209 / conv 246 / 233 / prose 237 / 249.",
+    "11: Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 + DeepSeek Engram L1 V3 1M Hermes Vision (run\\strata-basalt.exe, --ple-io ram + 32M row cache + 4-tile async ring, 0 extra donor GB) - pp16K 18.7K cold / 38.2K warm (+96%) / struct 1,338 / 1,575 / conv 827 / 973 (+24%) / prose 455 / 610 (+29%).",
+    "12: Qwen4-35B-A3B Unbound v1.4 Q8 + DeepSeek Engram L1 V3 1M Hermes Vision (run\\strata-basalt.exe, --ple-io ram + 32M row cache + 4-tile async ring, 0 extra donor GB) - pp16K 23.1K cold / 37.5K warm (+166%) / struct 1,429 / 1,559 / conv 566 / 739 (+36%) / prose 432 / 574 (+36%)."
   ],
   "port": 18185,
   "strata_home": "<WORK_ROOT>/strata",
   "models_root": "<WORK_ROOT>/models",
-  "engine_sha256": "ced2c682f1c1e7b023f41149db95c928322eb40d8f7bb59a867d8bb2735c0aa3",
+  "engine_sha256": "868f293147f8e42004ceb864828bfe9bb4d913a25195619f42a419c7863ff294",
   "strata_engine_sha256": "77bd9c9cd22f5b4b5cbcb4203610233b3736e13c004659de2d39195dd2fbe27f",
   "q4_lite_engine_sha256": "bd22e4a1ff9c328c093f15e2026a04c399cf25e2bc817181aa0b2c4470fe890a",
-  "hy4_engine_sha256": "b8aa9d59f0c3253b7c9e0b8860fc2a9c3429ae0301ba739a751a7f5d25816d53",
-  "maya_engine_sha256": "31e8c85c906fa77dfe30cb6ff812bc2fa90d54d120c095c207a9d106c73ace84",
-  "maya_vision_sha256": "acdcd3f6a946a304d27062627d7c1f0a1316e701205c62609a5f6cd9a4ed8f37",
-  "basalt_engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504",
-  "basalt_vision_sha256": "9dc3f3b9978e5283124552269be629710cc67052a3232b96a83e8170c583c0e1",
+  "hy4_engine_sha256": "d05ca54996dbf512ec08ab0bf69df81c601c45b516cad186d86d432a18ad4876",
+  "maya_engine_sha256": "43e66b97e60a9738c39b8617728ca5801eb973b3545e608dbad529e26dd0c0a8",
+  "maya_vision_sha256": "25c9af22dbd3d1b3631dfbc78cd2e3b25e22f44bced32adeda67f833960518af",
+  "basalt_engine_sha256": "4833a7e9f0592d238ef1b4ffa7f722afaffffc24299fbbf81549f33be9180c56",
+  "basalt_vision_sha256": "b7453d5dd1825d1035b22825898086137c21d64cb7522dff80d2ffa0aa036cba",
   "glimmer_engine_sha256": "938174b4bb224311785a1940778019b1ecd3710e186ef51148ed0bea75349a07",
   "nemochonk_engine_sha256": "ff76b225660bb051235dd480b7445f632f86bda8ed2a3e16caae08984eb7ef60",
   "profiles": [
@@ -71,8 +75,8 @@
         "vram_gib": 24.7,
         "free_vram_mib": 7466,
         "experts_note": "3072/3072 experts in VRAM (exact untouched MX8 L20-23 via STRATA_INK_SM120_MX8_TO_SF4=0); Strata v0.2.40 RTX 5090 sm_120a fast stack (Bk128/Tr128 MoE, FP8 cache trunk, TC global attn, ink_5090_draft_policy, CUDA-graphed DFlash2, PDL 924/936 edges, VMM zero-copy KV grow, DXGI VRAM guard, pic reuse, high-prio stream, Win11 EcoQoS opt-out)",
-        "perf": "Wave 7 Strata v0.2.40 (ced2c682f1c1, LOCAL:0 659 kernels, exact MX8 STRATA_INK_SM120_MX8_TO_SF4=0, 64/64 greedy token parity 7366dade1c12409f, 2.33x spec efficiency): 3.4s load, pp256 dec 586.7 (+16.7%), 4K pp 15,184 (+18.5%) / dec 599.4 (+97.7%), 64K pp 16,793 (+62.6%) / dec 392.5 (+187.5%), 128K pp 13,827 (+65.1%) / dec 345.1 (+68.6%)",
-        "engine_sha256": "ced2c682f1c1e7b023f41149db95c928322eb40d8f7bb59a867d8bb2735c0aa3"
+        "perf": "Wave 10B Strata v0.2.40+ (868f293147f8, LOCAL:0 643 kernels, WDDM VMM+graph fix #11087 + #11211 + serve_patches 128/128 incl. #11052/_TagsPlan, #11177, #11220 XML param_end, #11216 closed-think): 3.4s load, live 256-tok code 284.1-301.2 t/s, 4K dec 599.4 / 64K pp 16.8K dec 392.5 / 128K pp 13.8K dec 345.1, smoke 391 PASS",
+        "engine_sha256": "868f293147f8e42004ceb864828bfe9bb4d913a25195619f42a419c7863ff294"
       },
       "type": "Uncensored",
       "speed": "599 tok/s (393 @ 64K)",
@@ -105,11 +109,8 @@
       "env": {
         "HY4F_SCORE_TILE": "1",
         "HY4F_PF_MTP_KV_ONLY": "1",
-        "HY4F_PF_GROUPS": "1",
         "HY4F_DYNAMIC_SPEC": "1",
-        "HY4F_PF_DMA": "15",
         "HY4F_PF_SELECT": "1",
-        "HY4F_Q3_CACHE": "1",
         "HY4F_DIRECT_DSA": "1",
         "HY4F_FFN_OVERLAP": "1",
         "HY4F_PF_MMQ_TILE": "128",
@@ -122,22 +123,16 @@
         "HY4F_PF_ROUTE_EVENT": "1",
         "HY4F_Q8_AUTO": "1",
         "HY4F_Q8_KV_PROJ": "3",
-        "HY4F_MQA_FOLD": "1",
         "HY4F_GROUP_MATCH": "1",
         "HY4F_INDEX_OVERLAP": "1",
         "HY4F_COMPACT_LOGITS": "1",
         "HY4F_PREFIX_CHECKPOINT": "1",
         "HY4F_PACK_QUERY": "1",
-        "HY4F_HC_COLUMNS": "1",
-        "HY4F_LOCAL_QUERY": "1",
-        "HY4F_AR_LL4": "1",
         "HY4F_RMS_Q81": "1",
         "HY4F_DEC_SCORE_TILE": "1",
-        "HY4F_HC_SCATTER": "1",
         "HY4F_RANKED_SAMPLE": "1",
         "HY4F_PREFIX_TURN_MARK": "1",
         "HY4F_HOST_PREFIX_SLOTS": "2",
-        "HY4F_SPARSE_REPLICA": "67072",
         "HY4F_DEEP_HOST_PREFIX": "1",
         "HY4F_HOST_PREFIX_PREALLOC": "1",
         "HY4F_CERT_HEAD": "1",
@@ -151,14 +146,12 @@
         "HY4F_PREFILL_YIELD": "1",
         "HY4F_PREFILL_WARM_YIELD": "1",
         "HY4F_EXPERT_PIPE": "1",
-        "HY4F_Q4_REPEATED": "1",
         "HY4F_FULL_DSA_LAYERS": "2",
-        "HY4F_PARALLEL_DEEP_CAPTURE": "1",
         "HY4F_PRECAPTURE_DEEP": "1",
         "HY4F_EXPERT_ADAPT": "1",
         "HY4F_CPU_LANE": "1",
         "HY4F_EXPERT_VRAM_MB": "auto",
-        "HY4F_VRAM_RESERVE_MB": "10500",
+        "HY4F_VRAM_RESERVE_MB": "9000",
         "HY4F_LOOKUP": "3",
         "HY4F_SINGLE_PF": "mqa",
         "HY4F_SINGLE_LAYER_TILE": "2048",
@@ -195,8 +188,9 @@
         "date": "2026-12-23",
         "vram_gib": 29.4,
         "free_vram_mib": 2069,
-        "ram_note": "Auto VRAM experts (10.5G reserve incl. BF16 mmproj ViT) + ~45 GiB DDR5 (15-thread AVX-512 CPU lane w/ HY4F_LANE_FLOW=1, Phase 15 PR #1719 AVX-512 _mm512_dpbusd_epi32 iq1v_rows + ik_llama #3155 shift-mask IQ1_S/IQ2_S/IQ3_S, QPC spin throttle, parallel prefault & #1547 Win11 hy4f_set_device skip) + Win32 O_DIRECT QD=64 NVMe Engram + HY4F_ABLATE + SMEM iq2xxs_grid + Phase 16 hy4f_vision cuBLAS beta=1.0f fix + PR #1720 ds4_iq struct-padding fix + PR #1715 compact SuffixDrafter + ik_llama cbccaf3 batched PrefetchVirtualMemory + opt-in HY4F_HOST_HUGE=1",
-        "perf": "Wave 3C (b8aa9d59f0c3, LOCAL:0 2,072 kernels, Win11 0x1|0x4 IGNORE_TIMER_RESOLUTION EcoQoS + exllamav3#678 CreateWaitableTimerExW high-res lane sleep): 44s load, math_cold 36.9 (+1.4%), math_warm 79.8/80.0 (+0.6%), code_cpp 49.7/54.4 (+0.6%, exact 151/206/400 tokens; 101 peak)"
+        "ram_note": "9.0G VRAM reserve (ViT streams through --chunk 57600 arena, 0 MiB persistent VRAM); 2+2 shallow/deep host prefix slots (3.9 GiB pinned); O_DIRECT Engram",
+        "perf": "Wave 10C (d05ca54996db, LOCAL:0 2,072 kernels, #1252 AVX-512 4->16-tok dot_rows_nt + 1d704192 + #2024 affine DraftPolicy + 9a783539 4 MiB SuffixDrafter + 3657d454 locus guard + safe MEM_LARGE_PAGES budget guard + opt-in HY4F_LANE_CCD): 52s boot, live 256-tok code 51.3-52.1 t/s (in VRAM 0.753), math_warm 80.0 / 101 peak, smoke 391 PASS",
+        "engine_sha256": "d05ca54996dbf512ec08ab0bf69df81c601c45b516cad186d86d432a18ad4876"
       },
       "type": "Uncensored",
       "speed": "101 tok/s"
@@ -217,7 +211,7 @@
       "ctx": 131072,
       "kv": "int8",
       "kv_streaming": "off",
-      "vram_reserve_mib": 1024,
+      "vram_reserve_mib": 1280,
       "draft_mode": "dflash2",
       "effort": "high",
       "env": {
@@ -248,14 +242,13 @@
         "MAYA_GLM_CPU_PIN": "1",
         "MAYA_GLM_STREAM_FETCH": "1",
         "MAYA_GLM_READ_CHUNKS": "8",
-        "MAYA_GLM_DISK_SKIP_W": "0.12",
-        "MAYA_GLM_MISS_SKIP_FROM": "23",
-        "MAYA_GLM_MISS_SKIP_W": "0.14",
         "MAYA_GLM_PREFILL_ATTN": "mma64",
         "MAYA_GLM_PRESTAGE_PROP": "1",
         "MAYA_GLM_HC_FUSE": "1",
         "MAYA_GLM_SLOT_KEEP": "1",
-        "MAYA_GLM_REPLY_REUSE": "1"
+        "MAYA_GLM_REPLY_REUSE": "1",
+        "MAYA_GLM_DISK_SKIP_LAYER": "23",
+        "MAYA_GLM_DISK_SKIP_W": "0.12"
       },
       "provenance": {
         "hf_url": "https://huggingface.co/alesha-pro/GLM-5.3-Flash-abliterated-Maya-M-GGUF",
@@ -278,10 +271,10 @@
       "measured": {
         "date": "2026-12-23",
         "vram_gib": 30.4,
-        "free_vram_mib": 1007,
+        "free_vram_mib": 1443,
         "ram_note": "6.86 GiB dense + 717 MiB DFlash2 + 18.67 GiB VRAM experts + 40.95 GiB pinned DDR5 + direct NVMe + VLEND/VRECLAIM F16 ViT + 45L refusal vector + #1547 Win11 glm_set_device skip + FP64 DFlash RoPE + opt-in #1166 MAYA_GLM_LOOKUP + Phase 15 PR #1148 MAYA_GLM_POOL_FILL + #1688 Ampere/safety opt-outs + PR #1719 AVX-512 _mm512_dpbusd_epi32 iq1v_rows + ik_llama #3155 shift-mask IQ + Phase 16 PR #1717 Win11 WDDM small-H2D write_ints512_kernel (__grid_constant__) + exllamav3 #764 decode-only expert hotness + PR #1720/#1715/#1716 + TensorFold #7868 MAYA_GLM_NO_MTP guard",
-        "perf": "Wave 5C (31e8c85c906f, LOCAL:0 3,445 kernels, Wave 3B + #2070 XOR-swizzled 32KB SMEM recon_rows + #2071 deferred-Q8 pipelined mla_attn_mma64 [strict FP32] + opt-in MAYA_GLM_KDA_WARP): 27-34s load, 7.3K prefill mixer windows 1,947->1,717 ms (-11.8%), math_warm 69.7-70.8 (live smoke 391 PASS)",
-        "engine_sha256": "31e8c85c906fa77dfe30cb6ff812bc2fa90d54d120c095c207a9d106c73ace84"
+        "perf": "Wave 10C (43e66b97e60a, LOCAL:0 3,452 kernels, pr-2072 zero-VRAM pdsa -> 19.00 GiB VRAM experts + pr-2154 + _CallCloser #11505 + sm_copy WDDM bypass + full 0..128K graphed DSA DsaStepPos): 33s boot, live 256-tok code 12.5-13.4 t/s (+49-60% vs pre-W8 8.4), math_warm 70.8, smoke 391 PASS",
+        "engine_sha256": "43e66b97e60a9738c39b8617728ca5801eb973b3545e608dbad529e26dd0c0a8"
       },
       "mmproj": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
       "vision_vocab": "vision/GLM-5.3-Flash-vocab.gguf",
@@ -310,19 +303,19 @@
       "suffix_draft": 3,
       "draft_experts": 32,
       "cpu_threads": 15,
-      "vram_reserve_mib": 512,
-      "ram_reserve_mib": 6144,
+      "vram_reserve_mib": 0,
+      "ram_reserve_mib": 2048,
       "conversation_cache_mib": 2048,
       "effort": "high",
       "args_extra": [
+        "--resident-budget-gib",
+        "20",
+        "--max-running",
+        "1",
         "--route-prior",
         "0.1",
         "--route-tail-skip",
-        "3",
-        "--resident-budget-gib",
-        "22",
-        "--max-running",
-        "1"
+        "5"
       ],
       "provenance": {
         "hf_url": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF",
@@ -344,10 +337,10 @@
       "measured": {
         "date": "2026-12-23",
         "vram_gib": 29.9,
-        "free_vram_mib": 1607,
+        "free_vram_mib": 1747,
         "ram_note": "5.46 GiB dense + 3.61 GiB Q8_0 DSpark (32/128 experts/stage) + 58/384 elastic VRAM experts/layer + --resident-budget-gib 22 (22.15 GiB 100% CUDA-pinned DDR5, 68/384 experts/layer, 0 unpinned layers, 15 page-locked checkpoints) + IOCP direct NVMe (240.8 GiB pack) + dynamic BF16 ViT (0 idle VRAM; 3,392 MiB free idle) + Phase 16 PR #2685 whole-blob aligned NVMe demand reads + per-expert CPU overlap (run_reading_cpu) + decay RAM LRU + 1-layer lookahead SSD prefetch (BASALT_NO_PREFETCH=1 killswitch) + PR #2704 8-way set-local LRU lazy-slab PleReader + PR #2672 pageable-RAM H2D guard",
-        "perf": "Basalt 0.11.0 unified Wave 6 (4f04a205d9c7, LOCAL:0 4,939 kernels, v0.11.0 + PRs #3426/#4111/#4028/#3086 + DiffMirror TensorFold#11366 + opt-in BASALT_DSPARK_HOST_EXPERTS=1 [default 0]): conv 35.3-36.6 t/s (seed 42)",
-        "engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504"
+        "perf": "Wave 10A Basalt 0.11.0+ (cb7dc1d913d5, LOCAL:0 4,974 kernels, pr-4370 exact-BF16 router +140 MiB VRAM -> 56/384 experts & 1,200 copy slots + pr-3793/3784 + DiffMirror v2 + sm_copy WDDM bypass): 20s boot, drafter 1.18 ms (-10.6% vs W8), live 256-tok code 15.4 t/s (+10% vs pre-W8 14.0), conv 35.3-36.6 t/s, smoke 391 PASS",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
       },
       "type": "Uncensored",
       "speed": "37 tok/s"
@@ -374,7 +367,7 @@
       "spec": 8,
       "suffix_draft": 3,
       "vram_reserve_mib": 700,
-      "ram_reserve_mib": 6144,
+      "ram_reserve_mib": 2048,
       "conversation_cache_mib": 4096,
       "effort": "xhigh",
       "lora": [
@@ -407,8 +400,8 @@
       },
       "measured": {
         "date": "2026-12-23",
-        "perf": "Basalt 0.11.0 unified Wave 6 (4f04a205d9c7, LOCAL:0 4,939 kernels, --kv nvfp4 --ple-io ram --lora hermes, v0.11.0 + PR #3426 wider BF16/router tiles + DiffMirror TensorFold#11366): 10-11s ready, conv 915.4 / struct 1,588.1-1,594.8 / prose 577.4-591.8 / pp16384 39,610-41,483, live DiffMirror 715.8 t/s wall, live smoke 391 PASS (seed 42, exact 964/7230/665)",
-        "engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504"
+        "perf": "Wave 10A Basalt 0.11.0+ (cb7dc1d913d5, LOCAL:0 4,974 kernels, --kv nvfp4 --ple-io ram --lora hermes, Wave 8A-10A incl. #3054/#3794/#3724/#3093 + #4379 41.9x doc TTFT + DiffMirror v2 + sm_copy): pp16384 40,973 (+4.9%) / struct 1,595 (+4.4%) / prose 575 (+7.1%) / conv 785-915 (seed 42), smoke 391 PASS",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
       },
       "type": "Uncensored",
       "speed": "1603 tok/s"
@@ -423,11 +416,11 @@
       "model": "Qwen4-35B-A3B-Unbound-NVFP4-PLE-Q8_0.basalt",
       "vision": true,
       "vision_mode": "dynamic",
-      "ple_io": "auto",
+      "ple_io": "ram",
       "spec": 8,
       "suffix_draft": 3,
       "vram_reserve_mib": 700,
-      "ram_reserve_mib": 4096,
+      "ram_reserve_mib": 2048,
       "conversation_cache_mib": 4096,
       "effort": "high",
       "lora": [
@@ -458,7 +451,9 @@
         "--prompt-cache",
         "6",
         "--max-running",
-        "1"
+        "1",
+        "--draft-vocab",
+        "<WORK_DIR>/data/draft-vocab/qwen4-mtp-24k.bin"
       ],
       "provenance": {
         "hf_url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-Basalt",
@@ -468,11 +463,11 @@
         "sha256": "c0021c45376a18fb489c5338aa91b1812fb34bcee4944a1811723d6fe47f5b75"
       },
       "measured": {
-        "date": "2026-12-23",
-        "perf": "Basalt 0.11.0 unified Wave 6 (4f04a205d9c7, LOCAL:0 4,939 kernels, --kv nvfp4 --ple-io auto --lora hermes, v0.11.0 + PR #3426 + DiffMirror TensorFold#11366): 15s ready, conv 719.6 / struct 1,589.2 / prose 546.2 / pp16384 41,483 t/s (seed 42)",
-        "engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504"
+        "date": "2026-12-24",
+        "perf": "Basalt 0.11.0+ (a246729e9925, c16a873f9, LOCAL:0 4,975 kernels, --kv nvfp4 --ple-io ram [20.3 GiB Q8_0 PLE in DDR5] --draft-vocab 24k --lora hermes, seed 42): pp16384 40,973 (+79.1% vs direct) / struct 1,607 (95.3% acc, +6.5%) / conv 658 (50.4% acc, +13.3%) / prose 590 (43.5% acc, +20.2%), 17s boot",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
       },
-      "speed": "1577 tok/s"
+      "speed": "1607 tok/s"
     },
     {
       "id": 7,
@@ -480,7 +475,7 @@
       "basalt_arch": "museglimmer",
       "draft_mode": "dflash2",
       "family": "Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt",
-      "group_suffix": "512K INT8 KV, NVFP4 QAT + baked Bzzimmy uncensoring + DFlash2 + dynamic Vision (Basalt 0.10.0)",
+      "group_suffix": "512K INT8 KV, NVFP4 QAT + baked Bzzimmy uncensoring + DFlash2 + dynamic Vision (Basalt 0.11.0)",
       "name": "Muse-Glimmer-1.5-30B NVFP4 Uncensored Basalt 512K Vision",
       "short_name": "512K Unc Basalt",
       "alias": "muse-glimmer-15-30b-uncensored-basalt-512k",
@@ -492,13 +487,13 @@
       "vision_mode": "dynamic",
       "ctx": 524288,
       "kv": "int8",
-      "vram_reserve_mib": 700,
-      "ram_reserve_mib": 4096,
+      "vram_reserve_mib": 1024,
+      "ram_reserve_mib": 2048,
       "conversation_cache_mib": 4096,
       "effort": "high",
       "args_extra": [
         "--prompt-cache",
-        "2",
+        "6",
         "--max-running",
         "1"
       ],
@@ -523,11 +518,12 @@
       },
       "measured": {
         "date": "2026-12-23",
-        "perf": "Basalt 0.11.0 unified Wave 6 (4f04a205d9c7, LOCAL:0 4,939 kernels, v0.11.0 + DiffMirror TensorFold#11366 + opt-in BASALT_GLIMMER_TREE_SCALE [0.60 default confirmed peak] & BASALT_GLIMMER_VERIFY_ADAPT [default 0], 512K INT8 KV): 3s ready, conv 334.2 / struct 1,613.0-1,684.2 / prose 221.0-231.1 / pp16384 14,046-14,338 t/s (seed 42), live smoke 391 PASS",
-        "engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504"
+        "perf": "Wave 10A Basalt 0.11.0+ (cb7dc1d913d5, LOCAL:0 4,974 kernels, 512K INT8 KV, #4323/#4324/e7e642bb1 + pr-4292 + #4383 + DiffMirror v2): 3s ready, pp16384 14,630 peak (14,302 mean) / struct 1,727.2 warm (1,690 mean) / conv 327 / prose 225-237 (seed 42), smoke 391 PASS",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
       },
       "type": "Uncensored",
-      "speed": "1718 tok/s"
+      "speed": "1727 tok/s",
+      "spec": 16
     },
     {
       "id": 8,
@@ -535,7 +531,7 @@
       "basalt_arch": "mistral5",
       "draft_mode": "mtp",
       "family": "Mistral-5-Nano-95B-A7B Abliterated Basalt",
-      "group_suffix": "256K INT8 KV, MXFP4 + MTP + dynamic Vision + rank-1 ablation + -76% short-thinking (Basalt 0.10.0)",
+      "group_suffix": "256K FP8 KV, MXFP4 + MTP + dynamic Vision + rank-1 ablation + -76% short-thinking (Basalt 0.11.0)",
       "name": "Mistral-5-Nano-95B-A7B Abliterated Short-Thinking Basalt 256K Vision",
       "short_name": "256K Short-Think + V",
       "alias": "mistral-5-nano-95b-abliterated-basalt-256k",
@@ -546,15 +542,15 @@
       "vision": true,
       "vision_mode": "dynamic",
       "ctx": 262144,
-      "kv": "int8",
-      "spec": 8,
-      "vram_reserve_mib": 700,
-      "ram_reserve_mib": 4096,
+      "kv": "fp8",
+      "spec": 4,
+      "vram_reserve_mib": 512,
+      "ram_reserve_mib": 2048,
       "conversation_cache_mib": 4096,
       "effort": "high",
       "args_extra": [
         "--prompt-cache",
-        "2",
+        "4",
         "--max-running",
         "1"
       ],
@@ -579,11 +575,263 @@
       },
       "measured": {
         "date": "2026-12-23",
-        "perf": "Basalt 0.11.0 unified Wave 6 (4f04a205d9c7, LOCAL:0 4,939 kernels, v0.11.0 + PRs #3426/#4111/#4028/#3086 opt-in Hadamard --kv nvfp4 + DiffMirror + mistral5.py #11272 tool-call recovery, 256K INT8 KV): conv 272.8 (+9.3% vs W5) / struct 1,308.7 / prose 285.5 / pp16384 16,379 / pp65536 18,335 t/s (seed 42), live smoke 391 PASS",
-        "engine_sha256": "4f04a205d9c7f4b804bdff384641e9ad7d90b6617263869fae6b5b7afaf9b504"
+        "perf": "Wave 10A Basalt 0.11.0+ (cb7dc1d913d5, LOCAL:0 4,974 kernels, 256K FP8 KV, #4329 -> 210-211/512 VRAM experts + #4193 signed log-bin >=32K + 5x #4203 lossless kernels + sm_copy WDDM bypass + DiffMirror v2 + mistral5.py hardening): pp8192 12,879 warm (+27.9% vs pre-W8) / pp32768 18,551 warm / conv 248 (+13.2%) / struct 1,281-1,309 / prose 291.1 warm (+14.6%) (seed 42), live 256-tok 202.7 t/s, smoke 391 PASS",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
       },
       "type": "Uncensored",
       "speed": "1411 tok/s"
+    },
+    {
+      "id": 9,
+      "engine": "basalt",
+      "basalt_arch": "museglimmer",
+      "draft_mode": "dflash2",
+      "family": "Muse-Glimmer-1.5-30B NVFP4 + DeepSeek Engram Basalt",
+      "group_suffix": "512K INT8 KV, NVFP4 QAT + DeepSeek-V4.1 L1 Engram Graft V3 (zero extra donor GB) + DFlash2 + Vision",
+      "name": "Muse-Glimmer-1.5-30B NVFP4 + DeepSeek Engram L1 V3 Basalt 512K Vision",
+      "short_name": "512K + DS Engram",
+      "alias": "muse-glimmer-15-30b-engram-basalt-512k",
+      "recommended": true,
+      "badge": "GLIMMER ENGRAM",
+      "repo": "pfrdn/Muse-Glimmer-1.5-30B-NVFP4-Uncensored-Basalt",
+      "model": "Muse-Glimmer-1.5-30B-NVFP4-Uncensored.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 524288,
+      "kv": "int8",
+      "vram_reserve_mib": 1024,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
+      "effort": "high",
+      "args_extra": [
+        "--prompt-cache",
+        "6",
+        "--max-running",
+        "1",
+        "--engram-graft",
+        "<MODELS_DIR>/engram-grafts/muse-glimmer-v3/engram_graft.json"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/pfrdn/Muse-Glimmer-1.5-30B-NVFP4-Uncensored-Basalt",
+        "base_model": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+        "built_from": "Bzzimmy/Muse-Glimmer-1.5-30B-NVFP4-Uncensored + DFlash2 + Perception Encoder (single-file Basalt v0.10.0 pack)",
+        "revision": "58bcc6426fb90d12c27ce8a0742fb564e8ca09f6",
+        "sha256": "4cdbe76038ec152c90b0c27214aa3a79970500ea32f98437c18c88ef2c134efc",
+        "engram_adapter": "https://huggingface.co/nxtlvltech/Muse-Glimmer-1.5-Engram-L1-Graft-V3",
+        "engram_donor": "Local DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-IQ2_XXS.basalt section[10] engram (offset 139011817472, IQ4_NL O_DIRECT, 0 extra donor GB)"
+      },
+      "quant": {
+        "type": "NVFP4 QAT + embedded DFlash2 + BF16 Vision + 156 MiB Engram L1 V3 adapter (reuses local DS4.1 IQ4_NL Engram)",
+        "by": "pfrdn / Bzzimmy"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 64,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-24",
+        "perf": "Basalt 0.11.0+ Engram L1 V3 overhaul (a246729e9925, c16a873f9, LOCAL:0 4,975 kernels, 64M lazy row cache + SM-copy 512 KiB + 8-thread BPE/L1-RMSNorm + QD=1024 + 4-tile async prefill ring, --kv int8 --spec 16, seed 42 r=2): pp16384 11,317 cold / 14,227 warm (+112.3%) / struct 1,706 cold / 1,857 warm (96.7% acc, +13.4%) / conv 280 cold / 323 warm (+23.1%) / prose 183 cold / 214 warm (+21.6%), 3s boot",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
+      },
+      "type": "Uncensored",
+      "speed": "1857 tok/s",
+      "spec": 16
+    },
+    {
+      "id": 10,
+      "engine": "basalt",
+      "basalt_arch": "mistral5",
+      "draft_mode": "mtp",
+      "family": "Mistral-5-Nano-95B-A7B + DeepSeek Engram Basalt",
+      "group_suffix": "256K FP8 KV, MXFP4 + DeepSeek-V4.1 L1 Engram Graft V3 (zero extra donor GB) + MTP + Short-Think + Vision",
+      "name": "Mistral-5-Nano-95B-A7B + DeepSeek Engram L1 V3 Basalt 256K Vision",
+      "short_name": "256K + DS Engram",
+      "alias": "mistral-5-nano-95b-engram-basalt-256k",
+      "recommended": true,
+      "badge": "M5 ENGRAM",
+      "repo": "SummonGovernance/Mistral-5-Nano-95B-A7B-abliterated-short-thinking-Basalt",
+      "model": "Mistral-5-Nano-95B-A7B-Preview-abliterated-short-thinking-MXFP4.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 262144,
+      "kv": "fp8",
+      "spec": 4,
+      "vram_reserve_mib": 512,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
+      "effort": "high",
+      "args_extra": [
+        "--prompt-cache",
+        "4",
+        "--max-running",
+        "1",
+        "--engram-graft",
+        "<MODELS_DIR>/engram-grafts/nemochonk-v3/engram_graft.json"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/SummonGovernance/Mistral-5-Nano-95B-A7B-abliterated-short-thinking-Basalt",
+        "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+        "built_from": "mrfakename/NemoChonk-Nano-95B-A7B-Preview-abliterated (rank-1 83 tensors) + SummonGovernance [/THINK] short-thinking head edit (-76% think tokens) + embedded MTP + BF16 Vision",
+        "revision": "e1be60d09ba2915b48b1012ea1f5312b7b2f6c19",
+        "sha256": "564b56a96bd7c657d7bd8f9585111f65db5ea873080e1fa5d4b759191cd74b1c",
+        "engram_adapter": "https://huggingface.co/nxtlvltech/NemoChonk-Nano-95B-A7B-Engram-L1-Graft-V3",
+        "engram_donor": "Local DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-IQ2_XXS.basalt section[10] engram (offset 139011817472, IQ4_NL O_DIRECT, 0 extra donor GB)"
+      },
+      "quant": {
+        "type": "MXFP4 experts + embedded MTP + BF16 Vision + 151 MiB Engram L1 V3 adapter (reuses local DS4.1 IQ4_NL Engram)",
+        "by": "SummonGovernance / mrfakename"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-24",
+        "perf": "Basalt 0.11.0+ Engram L1 V3 overhaul (a246729e9925, c16a873f9, LOCAL:0 4,975 kernels, 1M row cache + SM-copy 512 KiB + 8-thread BPE/dequant + QD=1024 + 4-tile async prefill ring, --kv fp8 --spec 4, seed 42 r=2): pp8192 8,162 cold / 12,223 warm (+83.7%) / struct 1,135 cold / 1,209 warm (98.0% acc, +13.4%) / conv 246 cold / 233 warm (+10.6% cold) / prose 237 cold / 249 warm, 21s boot",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
+      },
+      "type": "Uncensored",
+      "speed": "1209 tok/s"
+    },
+    {
+      "id": 11,
+      "engine": "basalt",
+      "basalt_arch": "qwen4exp",
+      "draft_mode": "dflash2",
+      "family": "Swift-Qwen4-35B-A3B Dual-Cyber + DeepSeek Engram",
+      "group_suffix": "1M nvfp4_rk KV + Swift Dual-Cyber v4 + DeepSeek-V4.1 L1 Engram V3 (zero extra donor GB) + Hermes LoRA",
+      "name": "Swift-Qwen4-35B-A3B Heretic Dual-Cyber v4 + DeepSeek Engram L1 V3 1M Hermes Vision",
+      "short_name": "1M + DS Engram",
+      "alias": "swift-qwen4-heretic-cyber-engram-1m",
+      "recommended": true,
+      "badge": "SWIFT ENGRAM",
+      "repo": "CreeJee/Swift-Qwen4-35B-A3B-Heretic-Cyber-Multilingual-Fix-Basalt",
+      "model": "Swift-Qwen4-35B-A3B-Heretic-Cyber-NVFP4-Multilingual-Fix.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ctx": 1048576,
+      "kv": "nvfp4",
+      "ple_io": "ram",
+      "spec": 8,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 700,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
+      "effort": "xhigh",
+      "lora": [
+        "hermes"
+      ],
+      "args_extra": [
+        "--prompt-cache",
+        "6",
+        "--max-running",
+        "1",
+        "--engram-graft",
+        "<MODELS_DIR>/engram-grafts/qwen4-35b-v3/engram_graft.json"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/CreeJee/Swift-Qwen4-35B-A3B-Heretic-Cyber-Multilingual-Fix-Basalt",
+        "base_model": "ukisai/Swift-Qwen4-35B-A3B (Qwen/Qwen4-35B-A3B)",
+        "built_from": "UkisAI Swift + OS-Software Heretic v3 + Blackfrost Cyber-Frost-35B + rezraf Qwen4-Cyber v3 (Frozen-GDN Dual-Cyber v4) + Baguvics/LPFchan v3.2 Multilingual-Fix + --lora hermes",
+        "revision": "5f5eea81d69fe42409878b67c94e3f77e5d8dbcc",
+        "sha256": "ed34f7b362284b80ef4664fdab3092cd8dc252f2187dff34fb8ebaf4c8bb5a24",
+        "engram_adapter": "Local clean-room RTX 5090 Phase-1 V3 (qwen4-35b-v3, 48.0 MiB, stream s3 after-ple, tau=0.95 alpha=10.0, -0.1900 NLL / 876x selectivity)",
+        "engram_donor": "Local DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-IQ2_XXS.basalt section[10] engram (offset 139011817472, IQ4_NL O_DIRECT, 0 extra donor GB)"
+      },
+      "quant": {
+        "type": "GPTQ NVFP4 experts + INT8 dense/head + FP8 HC + IQ4_NL PLE + DFlash2 + BF16 ViT + 48 MiB Engram L1 V3 adapter (reuses local DS4.1 IQ4_NL Engram)",
+        "by": "CreeJee / ukisai"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "measured": {
+        "date": "2026-12-24",
+        "perf": "Basalt 0.11.0+ qwen4exp Engram L1 V3 overhaul (a246729e9925, c16a873f9, LOCAL:0 4,975 kernels, stream s3 after-ple, tau=0.95 alpha=10.0, 876x sel, -0.1900 NLL, 0 extra donor GB, 32M lazy row cache + SM-copy 512 KiB + 8-thread BPE/L1-RMSNorm + QD=1024 + 4-tile async prefill ring, --kv nvfp4 --ple-io ram --lora hermes, seed 42 r=2): pp16384 18,674 cold / 38,160 warm (+96.3%) / struct 1,338 cold / 1,575 warm (95.6% acc, +18.8%) / conv 827 cold / 973 warm (74.4% acc, +23.9%, beats base #5) / prose 455 cold / 610 warm (+28.5%, beats base #5)",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
+      },
+      "type": "Uncensored",
+      "speed": "1575 tok/s"
+    },
+    {
+      "id": 12,
+      "engine": "basalt",
+      "basalt_arch": "qwen4exp",
+      "draft_mode": "dflash2",
+      "family": "Qwen4-35B-A3B Unbound v1.4 Q8 + DeepSeek Engram",
+      "repo": "nokeepai/Qwen4-35B-A3B-Unbound-Basalt",
+      "model": "Qwen4-35B-A3B-Unbound-NVFP4-PLE-Q8_0.basalt",
+      "vision": true,
+      "vision_mode": "dynamic",
+      "ple_io": "ram",
+      "spec": 8,
+      "suffix_draft": 3,
+      "vram_reserve_mib": 700,
+      "ram_reserve_mib": 2048,
+      "conversation_cache_mib": 4096,
+      "effort": "high",
+      "lora": [
+        "hermes"
+      ],
+      "quant": {
+        "type": "NVFP4 experts + INT8 dense/head + FP8 HC + Q8_0 PLE (41.56 GiB .basalt) + 48 MiB Engram L1 V3 adapter (reuses local DS4.1 IQ4_NL Engram)",
+        "by": "nokeepai"
+      },
+      "sampling": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1.0
+      },
+      "type": "Uncensored",
+      "group_suffix": "1M nvfp4_rk KV + Unbound v1.4 Q8_0 PLE + DeepSeek-V4.1 L1 Engram V3 (zero extra donor GB) + Hermes LoRA",
+      "name": "Qwen4-35B-A3B Unbound v1.4 Q8 + DeepSeek Engram L1 V3 1M Hermes Vision",
+      "short_name": "1M Q8 + DS Engram",
+      "alias": "qwen4-unbound-q8-engram-basalt-1m",
+      "recommended": true,
+      "badge": "UNBOUND ENGRAM",
+      "ctx": 1048576,
+      "kv": "nvfp4",
+      "args_extra": [
+        "--prompt-cache",
+        "6",
+        "--max-running",
+        "1",
+        "--draft-vocab",
+        "<WORK_DIR>/data/draft-vocab/qwen4-mtp-24k.bin",
+        "--engram-graft",
+        "<MODELS_DIR>/engram-grafts/qwen4-35b-v3/engram_graft.json"
+      ],
+      "provenance": {
+        "hf_url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-Basalt",
+        "base_model": "Qwen/Qwen4-35B-A3B",
+        "built_from": "nokeepai/Qwen4-35B-A3B-Unbound v1.4 (NVFP4 experts + INT8 dense/head + FP8 HC + Q8_0 PLE + embedded DFlash2 + BF16 Vision) + --lora hermes",
+        "revision": "379b092470d8424b25ec62049c96654acb3dac1f",
+        "sha256": "c0021c45376a18fb489c5338aa91b1812fb34bcee4944a1811723d6fe47f5b75",
+        "engram_adapter": "Local clean-room RTX 5090 Phase-1 V3 (qwen4-35b-v3, 48.0 MiB, stream s3 after-ple, tau=0.95 alpha=10.0, -0.1900 NLL / 876x selectivity)",
+        "engram_donor": "Local DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-IQ2_XXS.basalt section[10] engram (offset 139011817472, IQ4_NL O_DIRECT, 0 extra donor GB)"
+      },
+      "measured": {
+        "date": "2026-12-24",
+        "perf": "Basalt 0.11.0+ qwen4exp Engram L1 V3 overhaul (a246729e9925, c16a873f9, LOCAL:0 4,975 kernels, stream s3 after-ple, tau=0.95 alpha=10.0, 876x sel, -0.1900 NLL, 0 extra donor GB, --ple-io ram [20.3 GiB Q8_0 PLE] + 32M lazy row cache + SM-copy 512 KiB + 8-thread BPE/L1-RMSNorm + QD=1024 + 4-tile async prefill ring, --kv nvfp4 --draft-vocab 24k --lora hermes, seed 42 r=2): pp16384 23,065 cold / 37,474 warm (+166.3%) / struct 1,429 cold / 1,559 warm (95.6% acc, +12.6%) / conv 566 cold / 739 warm (56.3% acc, +36.1%, beats base #6) / prose 432 cold / 574 warm (+36.1%), 18s boot",
+        "engine_sha256": "a246729e99252c530b2621dfbda8aec7db40057c3ff01b90b7e823a0cfb24360"
+      },
+      "speed": "1559 tok/s"
     }
   ]
 }

@@ -81,3 +81,13 @@
 
 - Ported **`project-maya#2007` Zen5 AVX-512 `vpmovqd` sign-packing** (`iq1v_rows.cpp`, `iq2v_rows.cpp`), `glm_event_wait.hpp` Windows spin/sleep overflow fix (`16c9b478`/`142afcc8`), MCP `::` tool-name HTTP 400 fix (`fbff62e5`), `#1794` multi-tool batch `loop_guard` (`ccb009bd`), and MCP `max_rounds` answer (`af92ff8b`).
 - **Live `#13` Tier-2 Receipt:** C++20 coding reached **`59.4 tok/s` engine (`51.8` wall, `+31.1%` vs P16's `45.3 t/s`)** and warm math held **`101.2 tok/s` engine (`100.8` wall, exact `1591`)**.
+
+---
+
+## Dec 23–24 Phase 22 Waves 8C–10C (`3424f11`, `d05ca54996db`, `2,072` Kernels `LOCAL:0`)
+
+Updated live profile **`#2` Hy4-Flash 220B Uncensored (`maya-hy4f.exe`, SHA-256 `d05ca54996db`, `2,072 / 2,072` kernels `LOCAL:0`)** across Waves 8C, 9C, and 10C:
+- **Wave 8C:** `#1252` AVX-512 `dot_rows_nt` 4→16-token register reuse, `1d704192` `iq1v_rows` drop `volatile`, `#2024` smooth affine Dinkelbach `DraftPolicy`, and `9a783539` compact 4 MiB grow/shrink `SuffixDrafter`.
+- **Wave 9C:** `3657d454` copy-draft locus-continuity guard (`hy4f_prompt_lookup.hpp`).
+- **Wave 10C:** Safe Win11 WDDM non-pageable `MEM_LARGE_PAGES` budget guard (`HY4F_HUGE_HEADROOM_GB=10`) + opt-in Win32 `RelationCache` Dual-CCD L3 dispatch (`HY4F_LANE_CCD=0` default after live A/B caught `0.548 → 0.738 ms/req` CPU-lane tail imbalance vs shared work-stealing — see `G22-03`).
+- **Verified Live `#2` Results:** Boot dropped **`64.7s → 49.6s` (`-23.3%`)**, live 256-tok code rose **`48.1 → 52.1 t/s` (W9C, `+8.3%`) / `51.3 t/s` (W10C)** (`in VRAM 0.753`), warm math held **`80–101 t/s`**, smoke `17*23 → 391` PASS.

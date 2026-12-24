@@ -50,3 +50,18 @@ Repacking Mistral-5-Nano-95B-A7B Abliterated Short-Thinking into `.basalt` and r
 | **Structured (`struct`)** | `137.1` greedy | `895.5 tok/s` (`17.96` dl) | **`951.7 tok/s`** | **`6.94×` vs nemochonk / `+6.3%`** |
 | **Prefill (`pp16K` / `pp64K`)** | `1,419.7` (`pp2048`) | `16,254` / `16,957` | **`17,194` / `18,711 tok/s`** | **`13.2×` vs nemochonk / `+10.3%`** |
 | **SSD Spill Stability** | `0` SSD (128K) | Latent `learn()` race | **Fixed via PR `#3759`** + `#3842` graph eviction | Zero NaN/`<unk>` loops |
+
+---
+
+## Phase 22 Update (`2026-12-24`, `3424f11`): Basalt `v0.11.0+` Waves 8A–10A (`#8` Base) & Engram L1 V3 Overhaul (`#10`)
+
+Unified **`strata-basalt.exe`** (`a246729e9925`, `4,975` kernels `LOCAL:0`) landed major lossless Mistral-5 gains across `#8` (Base) and `#10` (DeepSeek Engram L1 V3, `1M` lazy cache preserving 100% of DDR5 RAM experts):
+
+| Metric (`256K` FP8 KV, `--seed 42`) | `#8` Pre-W8 | **`#8` Base (W8A–10A)** | `#10` Engram (Pre-Overhaul) | **`#10` Engram (Cold / Warm Overhaul)** |
+| :--- | ---: | ---: | ---: | ---: |
+| **Prefill (`pp8192` / `pp32768`)** | `10,073` / — | **`12,879` (`+27.9%`) / `18,551` warm** | `6,652` | **`8,162` / `12,223` (`+83.7%`)** |
+| **Structured (`struct`)** | `1,122` | **`1,309` (`+16.7%`)** (`1,411` W6 pk) | `1,066` | **`1,135` / `1,209` (`+13.4%`)** |
+| **Conversational (`conv`)** | `219` | **`248` (`+13.2%`)** | `222` | **`246` cold (`+10.6%`) / `233` warm** |
+| **Prose (`prose`)** | `254` | **`291` (`+14.6%`)** | `249` | **`237` / `249`** |
+
+Key Waves 8A–10A additions on `#8`/`#10`: `pr-4329` dense arena packing (`+8` VRAM experts/layer -> **`211/512`** on `#8`, `+6`/layer on `#10`), `#4193` bit-exact signed 512+512 `>=32K` SDSA cutoff fix, 5× lossless `#4203` (`step_rows_v4`, `gdp_conv_prep_rows4`, `sdsa_keys` MTP `mx_slice`, `DrainSide` overlap, coalesced `uint2` `mx_codes` + exact `tanhf`) + `#4290` `grow_start()` VRAM clamp, Win11 WDDM `sm_copy` bypass, `mistral5.py` null-tool & post-assistant `system` hardening, and the `0-ULP` Engram runtime overhaul (`8T` BPE/dequant + `QD=1024` + 4-tile async ring). *(Legacy `strata-nemochonk.exe` `ff76b225660b` remains archived at `277` kernels `LOCAL:0`.)*
