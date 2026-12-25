@@ -97,3 +97,13 @@ Upgraded live profile **`#3` GLM-5.3-Flash 321B (`strata-maya.exe`, SHA-256 `43e
 - **Wave 9C (`pr-2072` + `pr-2154`):** Full 9-file zero-VRAM `pdsa` scratch + `carve_dsa` warm-chunk fix (**reclaimed `+350 MiB` VRAM directly into the GLM-5.3 expert pool**, `18.67 → 19.00 GiB` VRAM experts) + sticky-CUDA fault auto-reload in `serve/{models,server}.py`.
 - **Wave 10C (`_CallCloser` `#11505` + `sm_copy` WDDM bypass + full `0..128K` graphed DSA):** Stateful `_CallCloser` protecting `<arg_value>`/`<parameter=...>` spans from premature `</tool_call>` splits; Win11 WDDM `sm_copy` bypass (`MAYA_NO_SM_COPY=1` killswitch) + `cudaHostAllocMapped` in DFlash2/verify loops; and device-resident `DsaStepPos` (`set_dsa_step_pos_kernel`) + 4-regime `dsa_regime` full-layer DSA CUDA graph capture across `0..128K` (`MAYA_GLM_DSA_MIXER_GRAPH`, default ON).
 - **Verified Live `#3` Results:** Warm math holds **`70.8 t/s`** (`9.44×` vs pre-V01), while live 256-tok code jumped **`8.4 → 13.4 t/s` (W9C, `+59.5%`) / `12.5 t/s` (W10C, `+48.8%`)** with **`0` DSA graph invalidations across `0..128K`**, `1,443 MiB` free VRAM, `35.0 GB` RAM pin, smoke `17*23 → 391` PASS.
+
+---
+
+## Dec 24 Phase 23: Waves 11B + 12B (`2bc4e12`, `82ab505489ba`, `3,453` + `5,223` vis Kernels `LOCAL:0`)
+
+- **Wave 12B `mw00/project-maya#2014` `vec4_ok` GPU Sampler Pre-Filter (`src/kernels/cuda/sampler.cu` + 16B `sc_logits` align in `glm_model.cu`):** Cuts shared-memory atomics **~151×** on `#3` GLM-5.3's `V = 154,880` logits across single-token decode and DFlash2 verify rows (`T=1.0, top_p=0.95`). Verified `LOCAL:0` (`REG:40..64`) and **`456/456` bit-exact parity tests PASS** (376 coarse fast-path + 80 radix fallback).
+- **Wave 11B CPU/Hybrid/Safety Stack + Purged Hidden Win11 Anti-Pattern (`G23-02`):**
+  - Purged legacy `MAYA_GLM_WIN_PRIO` (`SetThreadPriority(+1)`) from `src/core/glm_fast_path.cu` that starved the CUDA host submission thread on Windows 11.
+  - Ported `#1880` AVX-512 `Q8_K` (`400× memcmp` bit-exact), `#630` `MAYA_GLM_ROUTE_ONE`, `#1748` `MAYA_GLM_CPU_DISK_OVERLAP` + `EVICT_USAGE_TIE`, `#960` `MAYA_GLM_DEMOTE=all`/`ADMIT=all`, `#2200` (`30/30` C++ tests), NaN-safe `fclamp.hpp`, and 9 `serve/` PRs (`#2155/#2164/#2154/#2098/#2109/#2143/#1828/#1704/#1956`, `72/72` unit tests PASS; `_CallCloser` preserved; all 10 GLM CUDA files audited barrier-clean).
+- **Verified Clean Idle Live `#3` Results:** **`33.0s` boot**, live 256-tok code jumped **`12.5–13.4 → 17.5` cold (`+30.6%`) / `21.0` warm greedy (`+56.7%` vs W10, `+150%` vs pre-W8 `8.4`!) / `18.6` sampled `top_p=0.95` t/s** (`58.0%` VRAM hit, `92.5%` DFlash2 acc, `0` DSA graph invalidations across `0..128K`, `1,267 MiB` free VRAM, smoke `17*23 → 391` PASS).

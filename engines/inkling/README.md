@@ -100,3 +100,11 @@ Hardened live profile **`#1` Inkling-2-Mini 256K (`strata-inkling.exe`, SHA-256 
 - **Wave 9B (`#11052`):** Rebased compiled literal-tag regex plan cache (`_TagsPlan` / `_build_tags_plan`) into `serve_patches/frontend.patch`.
 - **Wave 10B (`#11220` + `#11216`, `128/128` `serve_patches` hunks verified):** Added `_element_closes()` + `param_end()` XML `<parameter>` protection (`#11220`) and pre-closed `</think>` answer-mode detection (`#11216`).
 - **Verified Live `#1` Results:** Retains `599.4 t/s` 4K / `392.5 t/s` 64K (`pp64K 16.8K`, untouched MX8), with live 256-tok code rising **`278.6 → 301.2 t/s` (W8B, `+8.1%`) / `296.1` (W9B) / `284.1` (W10B)**, `14.9–15.3s` server ready, smoke `17*23 → 391` PASS.
+
+---
+
+## Dec 24 Phase 23: Wave 11C Strata `v0.2.42+` Serve Patches (`2bc4e12`, `868f293147f8`, `659` Kernels `LOCAL:0`)
+
+- **Wave 11C `serve_patches` (`178/178` hunks verified clean across 8 patch files + `111/111 + 6/6 + 3/3` tests PASS):**
+  - `#11391` (`watch_lock` disconnect synchronization), `#11314 + #11459` (prefix-safe reasoning scope), `#11177 + 8f301fa62` (deep `strict_json` validation + `charset=utf-8`), and `#11049` (`STRATA_ORJSON=1` fast JSON serialization).
+- **Verified Live `#1` Results:** `15s` live boot, live 256-tok code **`301.6–311.7 t/s`** (`+3.5–9.7%` vs W10), `4K dec 599.4 / 64K dec 392.5`, smoke `17*23 → 391` PASS.

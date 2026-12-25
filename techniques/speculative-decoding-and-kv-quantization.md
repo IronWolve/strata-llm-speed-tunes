@@ -89,3 +89,9 @@ Measured on **Inkling-2-Mini** against true `FP16 KV + BF16 dense` full-vocabula
    - **`#2024` Smooth Affine Dinkelbach `DraftPolicy` (`maya` & `maya-hy4f`):** Calibrated per-step speculation length across hybrid VRAM/DDR5/NVMe tiers.
    - **`9a783539` Compact 4 MiB `SuffixDrafter` + `3657d454` Locus-Continuity Guard (`maya-hy4f`):** Eliminates false suffix triggers while trimming memory footprint (`#2` live code `48.1 → 52.1 t/s`, boot `64.7s → 49.6s`).
    - **`#11211` Early Lookup Window Retry (`inkling` Wave 8B):** Cuts retry wait `300 → 16` rounds with cheaper-retry repricing (`#1` live code `278.6 → 301.2 t/s`).
+
+## 4. Phase 23 Waves 11–12 Sampler, Drafter & KV Receipts (`2bc4e12`)
+
+1. **`PolyStrata#1101` `0-ULP` `O(V)` Fast `top_p` (`top_k == 0`, `maya-hy4f.exe` Wave 12B):** Eliminates full-vocab sort on `V = 120,832` (`518/518` bit-exact `memcmp == 0`, **`1.86×–6.51×` faster sampling** at `top_k=0, top_p=0.95`, opt-out `HY4F_NO_FAST_TOPP=1`).
+2. **`mw00/project-maya#2014` `vec4_ok` GPU Sampler Pre-Filter (`strata-maya.exe` Wave 12B):** Cuts SMEM atomics **~151×** on `V = 154,880` across single-token and DFlash2 verify rows (`456/456` bit-exact, `LOCAL:0`).
+3. **Basalt Wave 11A–12A Speculative & KV Upgrades (`strata-basalt.exe`):** `#4314` multi-column `SuffixDrafter`, `#4251` DFlash2 `mean_layers`, `#4301` `row_seed(p, t)` fix, `397483e56` Mistral-5 `draft_rows` unfused fallback, `#4330` demand-staged prompt (`129..1024`), and `84d2c9d37` bounded single-card prompt KV slices (`stage_cells=0`) — lifting `#11` Swift+Engram to **`1,146.5` conv (`79.2%` DFlash2 acc)**, `#8` Mistral-5 Spellbreak to **`1,401.4` struct (`97.9%` acc)**, and `#12` Q8+Engram to **`1,604.7` struct (`96.3%` acc)**.

@@ -91,3 +91,13 @@ Updated live profile **`#2` Hy4-Flash 220B Uncensored (`maya-hy4f.exe`, SHA-256 
 - **Wave 9C:** `3657d454` copy-draft locus-continuity guard (`hy4f_prompt_lookup.hpp`).
 - **Wave 10C:** Safe Win11 WDDM non-pageable `MEM_LARGE_PAGES` budget guard (`HY4F_HUGE_HEADROOM_GB=10`) + opt-in Win32 `RelationCache` Dual-CCD L3 dispatch (`HY4F_LANE_CCD=0` default after live A/B caught `0.548 → 0.738 ms/req` CPU-lane tail imbalance vs shared work-stealing — see `G22-03`).
 - **Verified Live `#2` Results:** Boot dropped **`64.7s → 49.6s` (`-23.3%`)**, live 256-tok code rose **`48.1 → 52.1 t/s` (W9C, `+8.3%`) / `51.3 t/s` (W10C)** (`in VRAM 0.753`), warm math held **`80–101 t/s`**, smoke `17*23 → 391` PASS.
+
+---
+
+## Dec 24 Phase 23: Waves 11B + 11D-1 + 12B (`2bc4e12`, `6d8061796a6c`, `2,087` Kernels `LOCAL:0`)
+
+- **Wave 11D-1 Clean-Room `0-ULP` `BF12 + CSR` `output.weight` (`src/hy4f/hy4f_bf12_head.cuh`):** Top-15 exponents cover **`99.983%`** (`64,484` CSR entries) of Hy4-Flash's `708.00 MiB` `BF16` head (`[3072, 120832]`), packing into 3 coalesced 128-byte planes (**`531.71 MiB`**, saving **`176.29 MiB` VRAM**, 100% 371M-element `0-ULP` bit-exact verified at load, `38–48` regs `LOCAL:0`, opt-out `HY4F_NO_BF12_HEAD=1`). Lifted live VRAM expert residency from **`0.753 → 0.839` (`+8.6 pp`)** and cut CPU lane busy time `-34.5%`.
+- **Wave 12B Inter-Layer Fused `kd_ar_tail_ablate_hc<HasAr, WriteQ8>` + Point-0 Skip (`42/43` active refusal points):** Profile `#2` runs with `Hy4-flash-refusal-directions.bin` (`abl_k=2`), which previously disabled inter-layer `fuse_ok()` (`!abl_k`) across all 42 transitions. Fusing post-norm + refusal projection + pre-norm eliminates **`-81` kernel launches/step** and **`-80` full `d.X` DRAM round-trips/step** (`LOCAL:0`, `63–64` regs, live RTX 5090 parity **`max_q8_diff = 0`**, CUDA-graph microbench **`1.33×–1.45×`**, `-0.264 ms/step`).
+- **Wave 12B `PolyStrata#1101` `0-ULP` `O(V)` Fast `top_p` (`top_k == 0`, `hy4f_serve.cpp`):** Default ON (`HY4F_NO_FAST_TOPP=1` opt-out); **`518/518` bit-exact (`memcmp == 0`)** at `V = 120,832`, **`1.86×–6.51×` faster sampling** at `top_k=0, top_p=0.95`.
+- **Wave 11B + 12B Serve & CPU:** Ported `#1880` AVX-512 `Q8_K` (`400×` bit-exact), `#2189` (`-86` no-op `kd_push_seq` launches/step at `S=1`), `#2200` (`21/21` C++ tests), and 7 `serve/` PRs (`#2155/#2164/#2154/#2098/#2109/#2143/#1956`, `178/178` Python tests PASS).
+- **Verified Clean Idle Live `#2` Results:** Boot dropped **`49.6s → 45.8s` (`-29.2%` vs pre-W8 `64.7s`)**, live 256-tok code hit **`59.9` cold (`+16.8%`) / `88.0` warm greedy (`+72%`, `90.8` W11 pk) / `65.4` sampled `top_p=0.95` t/s**, VRAM hit **`0.839`**, smoke `17*23 → 391` PASS.

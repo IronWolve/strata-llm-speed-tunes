@@ -302,3 +302,29 @@ Upgraded `strata-basalt.exe` (`basalt-v10-repo@c16a873f9`, SHA-256 `a246729e9925
      - **`#12` Qwen4 Unbound Q8 Engram V3 (`ram`+`32M`):** `pp16K 14,073 → 23,065 / 37,474 (+166.3%)`, `struct 1,384 → 1,429 / 1,559 (+12.6%)`, **`conv 543 → 566 / 739 (+36.1%, 56.3% acc vs base 50.4%, BEATS BASE #6!)`**, `prose 422 → 432 / 574 (+36.1%)`.
 
 <img src="../../charts/engram-l1-v3-overhaul.png" alt="Phase 22 Clean-Room Engram L1 V3 (#9–#12), Q8_0 PLE RAM (#6) & 0-ULP Runtime Overhaul" width="840" />
+
+---
+
+## Dec 24 Phase 23: Waves 11A–12A + Spellbreak Mistral-5 (`2bc4e12`, `cfde1acfb294`, `5,012` + `30` vis Kernels `LOCAL:0`)
+
+Upgraded `strata-basalt.exe` (`basalt-v10-repo@a625a64ae`, SHA-256 `cfde1acfb294`, companion `basalt-vision.exe` `80a0a898bf60`) across **Wave 11A + Wave 12A** (`5,012/5,012` + `30/30` kernels `LOCAL:0`, `104/104` Python tests + `5/5` static checks PASS):
+
+1. **Wave 11A + Post-11A Blackwell/Win11 Fixes (`494019c51..dda505cff`):**
+   - **P0 Core & WDDM Safety:** `#4553` (`qsa_dec_attn_body_chunk.inc` PDL `__ldg` hoist fix), `#4508` (`moe_mxfp8.cu` UE8M0 `0xFF` mask), Win11 host-VMM cap (`bf5c7b816+b741b9dba+9849d44c0`), `ElasticArray` OOM (`490a1ff9b`), fail-closed `init_sparse_down`, TensorFold NaN-propagating SwiGLU/ReLU² clamps, `#4530+#4510` Mistral-5 Win11 vision lend retry, Qwen4 RGBA over-white, Glimmer grammar/tool guard suite (`d715dd319..af5d4754a`), and `#4227` bounded `ConversationStore` locks.
+   - **Boot & Memory Breakthroughs:** **`#4484` single host-VMM range + async `HostSpan` backing** (halved Mistral-5 `#8/#10` boot **`21–22s → 10–11s`** and DS4.1 `#4` boot **`20s → 11.9s`**!), **`#4422` DS4.1 DSpark `Q8_0 markov_w2` + mapped `w1`** (reclaimed **`92.7 MiB` VRAM -> `2.80 GiB` DSpark, `57/384` VRAM experts, `3,066 MiB` free**, drafter head **`0.73 → 0.46 ms`, `-37%`**), `#3676` exp-decay `heat_` + hysteresis, `5bb7dcc21` 4-panel SDSA, `#1880` AVX-512 `Q8_K`, `#4314` multi-col `SuffixDrafter`.
+   - **Blackwell Discrete High-SM Fixes (`G23-03`):** Added lock-free single-GPU (`cudaGetDeviceCount == 1`) fast path in `cuda_launch.hpp` across all 12 hot launchers, restored `RowsOnX=true` + `128×32 st4` on discrete high-SM GPUs (`!integrated && sm >= 128`) in `dense_sk.cu` (`pp16K 38.7K → 40,476`), and templated `thin_kernel<F16, HasExtra>` to drop dead `ex_acc` registers.
+2. **Wave 12A (`a9bff9024..a625a64ae`):**
+   - **Qwen4 (`#5/#6/#11/#12`):** `Verifier::PleAsync` overlap for single-GPU `ar_on()` + `after_combine4` PDL2 + `PdlScope` in `record_head.cpp`, `gdn_commit` `STREAM_L2` (`__ldcs`/`__stcs`), single-step pipelined `px::score_tile`, `#3723` `Big16` 16-warp `128×256` `i8_gemm` (`LOCAL:0`), `#3536` `cublasLt` width-invariance, `#4251` DFlash2 `mean_layers`.
+   - **Mistral-5 (`#8/#10` Spellbreak Zero-SFT Bounded-IPO `KL=0.00001`):** `#4330` demand-staged single-bank prompt path for medium prompts (`129..1024`, `chunk_from 320→128`), `#4376` opt-in `--late-edit-checkpoint`, `397483e56` `draft_rows` unfused fallback.
+   - **Muse-Glimmer (`#7/#9`) & Sampler:** `84d2c9d37` bounded single-card quantized prompt KV slices (`stage_cells=0`), `#4301` `row_seed(p, t)` fix, `#4576` preserve rejected tool text/logprobs on retry cutoff.
+3. **Verified Clean Idle-GPU Wave 12A Results (`--seed 42 -r 2`):**
+   - **`#4` DeepSeek-V4.1-1214:** **`11.9s` boot (`-40.5%`)**, drafter `1.21 ms` (`0.46 ms` head), live idle **`25.0` cold / `33.8` warm / `48.9` peak t/s (`3.18×` vs W10 `15.4`)**, `57/384` VRAM experts, `3,066 MiB` free.
+   - **`#5` Swift-Qwen4 1M:** **`struct 1,629.1` warm RECORD**, **`prose 644.3` warm (`+12.1%` RECORD)**, `conv 879–956`, `pp16K 40,476`.
+   - **`#6` Qwen4 Unbound Q8 RAM:** **`conv 734` warm (`+11.6%` RECORD)**, **`struct 1,611.1` RECORD**, `prose 593.9`, `pp16K 39.8–40.5K`.
+   - **`#8` Mistral-5 Spellbreak 256K:** **ALL-TIME RECORDS** — **`11s` boot (`2.0×`)**, **`pp8K 12,946` (`+8.3%`)**, **`struct 1,401.4` (`97.9%` acc, `+19.1%` vs W10)**, **`conv 257.8`**, **`prose 288.3` (`+10.0%`)**.
+   - **`#9` Muse-Glimmer + Engram V3:** **`pp16K 14,301` RECORD**, **`prose 215.4` RECORD**, `conv 331.3`, `struct 1,850` (`3s` boot).
+   - **`#10` Mistral-5 Spellbreak + Engram V3:** **`10s` boot (`2.2×` RECORD)**, `pp8K 11.5–12.3K`, `struct 1,277–1,321`, **`conv 238.0` RECORD**, `prose 258.8`.
+   - **`#11` Swift-Qwen4 + Engram V3:** **ALL-TIME RECORDS ON ALL 4 METRICS** — `pp16K 21,942` cold / **`38,336` warm**, **`struct 1,597.4`**, **`conv 1,146.5` (`79.2%` acc — crushes `#5`!)**, **`prose 639.6`**.
+   - **`#12` Qwen4 Unbound Q8 + Engram V3:** **`struct 1,604.7` (`96.3%` acc, RECORD)**, **`prose 587.5` RECORD**, `conv 694.1`, `pp16K 37,390`.
+
+<img src="../../charts/waves11-12-breakthroughs.png" alt="Phase 23 Waves 11–12 Breakthroughs" width="840" />

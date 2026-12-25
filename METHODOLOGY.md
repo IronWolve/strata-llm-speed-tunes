@@ -13,17 +13,17 @@ A separate [Radeon 8060S Vulkan profile](profiles/amd-vulkan-suffix/README.md) r
    ```powershell
    cuobjdump --dump-resource-usage <engine>.exe | Select-String "LOCAL:[1-9]"
    ```
-   Verified clean across all **8 CUDA engines** (**`11,142 / 11,142` active** + **`16,614 / 16,614` archived** = **`27,756 / 27,756` total main kernels audited, `0` spilling kernels `LOCAL:0, STACK:0`, `0` live PDL races**, build `3424f11`, **`12` unified Uncensored+Vision profiles `#1–#12`**, `128/128` `serve_patches` hunks verified):
+   Verified clean across all **8 CUDA engines** (**`11,211 / 11,211` active main** + **`5,253 / 5,253` active vision** = **`16,464 / 16,464` active**; + **`16,614 / 16,614` archived** = **`27,825 / 27,825` main / `33,078` total kernels audited, `0` spilling kernels `LOCAL:0, STACK:0`, `0` live PDL races**, build `2bc4e12`, **`12` unified Uncensored+Vision profiles `#1–#12`**, `178/178` `serve_patches` hunks verified):
 
    | Engine Binary | Status | Build SHA-256 (short) | CUDA Kernels | `LOCAL > 0` |
    |---|---|---|---:|---:|
-   | `strata-basalt.exe` (`basalt-v10-repo@c16a873f9`, `#4–#12`) | **Active** | `a246729e9925` | **4,975** | **0** |
-   | `strata-maya.exe` (`#3` GLM-5.3-Flash 321B) | **Active** | `43e66b97e60a` | **3,452** | **0** |
-   | `maya-hy4f.exe` (`#2` Hy4-Flash 220B) | **Active** | `d05ca54996db` | **2,072** | **0** |
-   | `strata-inkling.exe` (`#1` Inkling-2-Mini 256K) | **Active** | `868f293147f8` | **643** | **0** |
-   | **Active 4-Engine Subtotal** | — | — | **11,142** | **0** |
+   | `strata-basalt.exe` (`basalt-v10-repo@a625a64ae`, `#4–#12`) | **Active** | `cfde1acfb294` | **5,012** *(+30 vis)* | **0** |
+   | `strata-maya.exe` (`#3` GLM-5.3-Flash 321B) | **Active** | `82ab505489ba` | **3,453** *(+5,223 vis)* | **0** |
+   | `maya-hy4f.exe` (`#2` Hy4-Flash 220B) | **Active** | `6d8061796a6c` | **2,087** | **0** |
+   | `strata-inkling.exe` (`#1` Inkling-2-Mini 256K) | **Active** | `868f293147f8` | **659** | **0** |
+   | **Active 4-Engine Subtotal** | — | — | **11,211** *(16,464 w/ vis)* | **0** |
    | `strata-glimmer.exe` / `strata-q4-lite.exe` / `strata.exe` / `strata-nemochonk.exe` | Archived | `938174b4bb22` / `bd22e4a1ff9c` / `77bd9c9cd22f` / `ff76b225660b` | `8,994` + `3,716` + `3,627` + `277` = **16,614** | **0** |
-   | **8-Engine Total** | — | **`strata-port@3424f11`** | **27,756** | **0** |
+   | **8-Engine Total** | — | **`strata-port@2bc4e12`** | **27,825** *(33,078 w/ vis)* | **0** |
 2. **Numerical & Lossless Distribution Parity:**
    - Standalone CUDA/CPU kernel tests against FP32/GGML reference implementations (`0` mismatches on exact paths).
    - Full-vocabulary teacher-forced KL divergence (`mean_kl`, `rms_logit`, top-1 match) against unquantized `FP16 KV + BF16 dense` ground truth whenever quantization or routing changes are introduced.
@@ -200,3 +200,9 @@ Every item below was actually tested on RTX 5090 (`sm_120a`) + 9950X3D (`64 GiB`
   - Keep `#10` Mistral-5 Engram lazy `cache_rows = 1M` so zero DDR5 RAM experts are displaced, while `#11/#12` Qwen4 use `32M` (`256 MiB` eager index / `4.5 GiB` max lazy) and `#9` Muse-Glimmer uses `64M`.
   - Keep lock-free `Tokenizer::encode_with_scratch(..., parse_special=false)` so donor type-4 literal tokens (`<think>`, `</think>`, `｜DSML｜`) match single-threaded tokenization bit-for-bit.
   - Keep `core::sm_upload_mapped` cutoff at `512 KiB` so `T=11..16` DFlash2 verify windows (`384 KiB`) stay off the Win11 WDDM copy engine, and preserve exact FP64 `norm_e` RMSNorm inside the 8-thread normal-priority persistent `WorkerPool` (`G21-03` compliant).
+
+### Dec 24 Phase 23 (Waves 11–12 · 48-Repo / 2,533-PR Audit) Bisected Guardrails (`G23-01`–`G23-04`, `2bc4e12`)
+- **`G23-01` (NO Multi-Threaded RAM PLE Decode `BASALT_PLE_MT_MIN=96/64` on `#6` Qwen4 Q8 PLE):** Controlled `--seed 42` A/B on `#6` proved single-threaded `MT_MIN=1024` beat `MT_MIN=96/64` across every metric (`1,611.1` vs `1,527.6` warm struct, `40,378` vs `39,123` `pp16K`, `593.8` vs `569.3` prose) because Win11 `GatherPool` thread-wakeup + `make_shared` overhead exceeds 1-core Zen-5 gather for `n = 96..256` rows. Reverted cleanly.
+- **`G23-02` (Purge Hidden `MAYA_GLM_WIN_PRIO` `SetThreadPriority(+1)` in `maya-repo`):** Found and purged a legacy `SetThreadPriority(+1)` path in `src/core/glm_fast_path.cu` that violated `G21-03` by starving the CUDA submission thread on Windows 11. Combined with `#1880` AVX-512 `Q8_K`, `#630`, `#1748`, `#960`, and `#2014 vec4_ok`, live `#3` code surged to **`17.5` cold / `21.0` warm greedy / `18.6` sampled t/s**.
+- **`G23-03` (Preserve Discrete High-SM `dense_sk` & Lock-Free Single-GPU `cuda_launch` on RTX 5090):** Compact DGX Spark `dense_sk` plans (`RowsOnX=false`) regressed 170-SM RTX 5090 `pp16K` from `40.5K → 38.7K`; gating `RowsOnX=true` + `128×32 st4` on `!integrated && sm >= 128` restored `40,476 t/s` while keeping `__ldcs` decode wins. Likewise, adding a lock-free `cudaGetDeviceCount == 1` fast path in `cuda_launch.hpp` eliminated per-launch `cudaGetDevice`/`cudaStreamIsCapturing`/`cudaStreamGetDevice` overhead across all 12 hot CUDA launchers.
+- **`G23-04` (Confirm Clean Idle GPU VRAM Before Recording Receipts & Avoid `nvidia-smi | Select-Object -First 1` on PS 5.1):** Background 3D/game processes steal RTX 5090 VRAM and boost headroom (`~1.5–1.7 GiB` idle desktop VRAM is the clean baseline). Also, in PowerShell 5.1, piping `nvidia-smi.exe` into `Select-Object -First 1` aborts `nvidia-smi.exe` early (`$LASTEXITCODE = -1`), and CUDA 13.5 driver `621.47` emits float `temperature.gpu` (`54.81`) — capture full stdout array and parse with invariant `[double]::TryParse` + round.
