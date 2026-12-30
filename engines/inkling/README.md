@@ -108,3 +108,11 @@ Hardened live profile **`#1` Inkling-2-Mini 256K (`strata-inkling.exe`, SHA-256 
 - **Wave 11C `serve_patches` (`178/178` hunks verified clean across 8 patch files + `111/111 + 6/6 + 3/3` tests PASS):**
   - `#11391` (`watch_lock` disconnect synchronization), `#11314 + #11459` (prefix-safe reasoning scope), `#11177 + 8f301fa62` (deep `strict_json` validation + `charset=utf-8`), and `#11049` (`STRATA_ORJSON=1` fast JSON serialization).
 - **Verified Live `#1` Results:** `15s` live boot, live 256-tok code **`301.6–311.7 t/s`** (`+3.5–9.7%` vs W10), `4K dec 599.4 / 64K dec 392.5`, smoke `17*23 → 391` PASS.
+
+---
+
+## Dec 29–30 Phase 24: Wave 14C Strata `v0.2.46+` P0 `spec_cap` & `193/193` `serve_patches` (`14c941c`, `c555446a18f2`, `660` Kernels `LOCAL:0`)
+
+- **P0 `#12294` `ink_serve.h` Hold-Budget `spec_cap` Clamp:** Clamps speculative draft window to remaining `hold_budget` so greedy and sampled requests with reasoning budgets never overshoot (verified live with `hold=64` clamped cleanly @ `345.0` greedy / `181.7` sampled tok/s). Confirmed `#12183` already fixed.
+- **`10/10` `serve_patches` (`193/193` Hunks Clean):** Rebased `#12013` (lazy history tools + `_MarkPlan` + `PromptEncoder`), `PolyStrata 8377f6320` `_CHUNK_CACHE` + `50423e62b` `mrab-regex` concurrent gating, and `Niko1221 7d69cd00e` Win11 70% CPU Vision worker cap.
+- **Verified Live `#1` Results (`--seed 42`, `660/660` kernels `LOCAL:0`):** **`12s` cold boot**, live **`441.2` short (`+15.0%` vs W13 `383.5`) / `390.5` greedy code (`+18.3%` vs `330.0`) / `369.9` JSON (`+15.2%` vs `321.2`) / `217.4` sampled code / `170.2` sampled prose (`+2.8%`)**, `4K bench 599.4 / 64K 392.5`, smoke `391` PASS.

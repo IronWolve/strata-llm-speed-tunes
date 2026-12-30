@@ -328,3 +328,37 @@ Upgraded `strata-basalt.exe` (`basalt-v10-repo@a625a64ae`, SHA-256 `cfde1acfb294
    - **`#12` Qwen4 Unbound Q8 + Engram V3:** **`struct 1,604.7` (`96.3%` acc, RECORD)**, **`prose 587.5` RECORD**, `conv 694.1`, `pp16K 37,390`.
 
 <img src="../../charts/waves11-12-breakthroughs.png" alt="Phase 23 Waves 11–12 Breakthroughs" width="840" />
+
+---
+
+## Dec 29–30 Phase 24: Waves 13–14B + 14D Cross-Engine Ports, `512K INT8` Qwen4 & `qjet` SVD Draft Head (`14c941c`, `4d6f6265e27c`, `5,090` + `30` vis Kernels `LOCAL:0`)
+
+Upgraded `strata-basalt.exe` (`basalt-v10-repo@89b3a4fbc`, SHA-256 `4d6f6265e27c`, companion `basalt-vision.exe` `bc59740f8c5a` & `strata-basalt-bench.exe` `f96da55cd678`) across **Wave 14B + Wave 14D** (`5,090/5,090` + `30/30` kernels `LOCAL:0`, `0` odd `desc[UR*]` registers in CUDA 13.5 SASS, strict `KL = 0.0` / `0-ULP` target math):
+
+1. **Wave 14B Core & Per-Model Speedups (`ba51f5ee3..1e89c0ff8`):**
+   - **P0 Python & C++/CUDA Fixes:** PR `#5338`, `#5285` `console_flags()`, DS4.1 DSML / Mistral-5 scores / Glimmer ATEM / `O(N)` Qwen parser / lone surrogates / `Niko1221#12269` ATEM recovery; C++/CUDA `#5350/#5383`, `#5365`, `#5398`, `#5044`, `#5378`, Win11 `DirectFile`/`FileReads`/`PleReader`/Philox/grammar fixes.
+   - **DeepSeek-V4.1 (`#4` OpenUncensored `288.9 GiB` w/ `Q5_K` Engram):** `#4653` INT8 TC `moe_iq` prefill + final-layer prompt skip.
+   - **Muse-Glimmer (`#7`/`#9`):** 4K prompt chunk, 96 MiB solo slack, `#5204` alias, `#4528` INT8 KV pipeline, PR `#5024` 170-SM tail + `ldsm4` DB + SMEM quantize.
+   - **Mistral-5 (`#8`/`#10` Spellbreak):** `#4626` `gdp_scan_tc`, `#4874` `kv_ensure`, `2c766dbe8` `mx_pk_loop` + `stream_step`, `32c94d56b` PDL, PR `#5095` `moe_merge_combine` + L2 warm + MTP `route_first`, PR `#5396` prompt layout credit.
+   - **Qwen4 (`#5/#6/#11/#12`, switched to `512K --kv int8` + Unbound v2.0 Q8):** Streaming QSA (`589737324` + `#5027`), `#5280`, `#5135`, `#5399` Vision scratch `3.22 → 0.98 GiB`, `#5405`, live `--kv int8` QSA `expand()` `__syncthreads()` race fix (`d54b10809`, `G24-04`), and **2-branch DFlash2 fork on `--kv int8`** (`bdd143409`). Preserved `--lora hermes`, `--engram-graft`, live `dense_sk.cu`, and `mid_chain.cu` without `OUT_DB` (`G24-01`).
+2. **Wave 14D Deferred Basalt PRs & Cross-Engine Lossless Ports (`a70c888a5..89b3a4fbc`):**
+   - **Deferred Basalt PRs:** `#5335` Win11 `FileCache::Bypass` unbuffered large-piece spilling reads + 4K RAM align, `#5356` DS4.1 `host.stage[1]` prefetch during attention, `7d00b435a` in-place `hc_post` + bounded Engram scratch (`-1.25 GiB`), `f0c2f8516`/`26b3e1d9a` RAM tier retention, `ab7517c29` QSA visible tail fix, `#5158` retain last user/tool turn as prompt-cache checkpoint.
+   - **Cross-Engine Ports (`KL = 0.0`):**
+     - **`qjet 68596fb` Muse-Glimmer 512-Dir SVD Draft LM Head (`fbae380de` + `89b3a4fbc`):** Screens 202,048-vocab draft logits in 512-dim SVD space (`glimmer-basis-512.bin`, `3.4 MiB` disk / `62 MiB` VRAM, `kBins=256 / kKeep=24`) then rescores with exact NVFP4 LM head — `100% KL = 0.0` target parity.
+     - **`Tessera #4956` (`921ac2fc1`):** `gdn_prompt` `PrepareShared` SMEM union lifting occupancy `2 → 4` CTAs/SM.
+     - **`Wavecut #1613` (`34f5fb889`) + `222043b6e/701d1c5ca` (`53274a46d`):** `+32 B` QSA radix histogram bank-conflict pad + `IQ1/IQ2/Q2_K/Q3_K` MMQ 0-conflict SMEM tile-store swizzles.
+     - **`Niko1221/Strata #12166` (`5f37749a6`):** `0-ULP` `float4` vectorized DSpark MoE combine (`k_combine_f4`).
+     - **`ik_llama 319e6da6` + `TensorFold da541932cd` (`d849ea812`):** 4-block Zen-5 AVX-512 `quantize_row_q8_1` + draft token ID bounds validation.
+   - **Reverted (`89b3a4fbc`, `G24-02`):** Caught and reverted `Wavecut af035dfd8` FTZ `sigmoid_approx` in target `fp8_tma/common.cuh` & `mistral5/kernels/streams.cu` (`1–3 ULP` drift dropped `#6` struct `1,700.7 → 1,623.6`), restoring `0-ULP` target parity and all-time highs.
+3. **Verified All-Time Record Wave 14D Results (`--seed 42 -r 2`, all 9 Basalt profiles `#4–#12` set new highs):**
+   - **`#4` DeepSeek-V4.1-1214 OpenUncensored (`288.9 GiB`):** **`9s` boot (`-33%`)**, **`211.7 pp/s` 2K (`+38.9%`)**, **`20.8` cold / `42.5` warm JSON (`46` peak, `+69.3%` vs W13)**.
+   - **`#5` Swift-Qwen4 (`512K INT8`):** **`pp16K 38,602` / `struct 1,707.0` (`+7.0%`) / `conv 897.9` / `prose 668.3` (`+11.6%`)**.
+   - **`#6` Qwen4 Unbound v2.0 Q8 (`512K INT8`):** **`pp16K 38,248` / `struct 1,700.7` (`+11.7%`) / `conv 783.1` (`+26.7%`) / `prose 631.6` (`+9.8%`)**.
+   - **`#7` Muse-Glimmer-1.5 (+ SVD):** **`pp16K 15,278` (`+10.3%`) / `struct 1,776.7` (`+9.5%`) / `conv 358.5` (`+13.1%`) / `prose 253.9` (`+12.3%`)**.
+   - **`#8` Mistral-5 Spellbreak:** **`10s` boot / `pp8K 13,966` (`+10.9%`) / `struct 1,494.4` (`+6.8%`) / `conv 310.3` (`+14.9%`) / `prose 318.3` (`+12.9%`)**.
+   - **`#9` Muse-Glimmer + `Q5_K` Engram (+ SVD):** **`pp16K 14,642` / `struct 1,867.8` (`+7.0%`, ALL-TIME RECORD!) / `conv 325.2` (`+12.1%`) / `prose 251.6` (`+9.4%`)**.
+   - **`#10` Mistral-5 + `Q5_K` Engram:** **`pp8K 13,510` (`+16.7%`) / `struct 1,450.9` (`+3.5%`) / `conv 285.2` (`+12.7%`) / `prose 297.0` (`+13.8%`)**.
+   - **`#11` Swift-Qwen4 + `Q5_K` Engram (`512K INT8`):** **`pp16K 35,557` / `struct 1,635.9` (`+10.3%`) / `conv 1,034.7` (`+13.1%`) / `prose 646.6` (`+12.8%`)**.
+   - **`#12` Unbound v2.0 Q8 + `Q5_K` Engram (`512K INT8`):** **`pp16K 34,033` / `struct 1,681.7` (`+14.8%`) / `conv 729.3` (`+13.4%`) / `prose 626.5` (`+15.0%`)**.
+
+<img src="../../charts/waves13-14-breakthroughs.png" alt="Phase 24 Waves 13–14 Breakthroughs" width="840" />

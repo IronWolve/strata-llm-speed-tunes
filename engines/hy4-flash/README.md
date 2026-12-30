@@ -101,3 +101,21 @@ Updated live profile **`#2` Hy4-Flash 220B Uncensored (`maya-hy4f.exe`, SHA-256 
 - **Wave 12B `PolyStrata#1101` `0-ULP` `O(V)` Fast `top_p` (`top_k == 0`, `hy4f_serve.cpp`):** Default ON (`HY4F_NO_FAST_TOPP=1` opt-out); **`518/518` bit-exact (`memcmp == 0`)** at `V = 120,832`, **`1.86×–6.51×` faster sampling** at `top_k=0, top_p=0.95`.
 - **Wave 11B + 12B Serve & CPU:** Ported `#1880` AVX-512 `Q8_K` (`400×` bit-exact), `#2189` (`-86` no-op `kd_push_seq` launches/step at `S=1`), `#2200` (`21/21` C++ tests), and 7 `serve/` PRs (`#2155/#2164/#2154/#2098/#2109/#2143/#1956`, `178/178` Python tests PASS).
 - **Verified Clean Idle Live `#2` Results:** Boot dropped **`49.6s → 45.8s` (`-29.2%` vs pre-W8 `64.7s`)**, live 256-tok code hit **`59.9` cold (`+16.8%`) / `88.0` warm greedy (`+72%`, `90.8` W11 pk) / `65.4` sampled `top_p=0.95` t/s**, VRAM hit **`0.839`**, smoke `17*23 → 391` PASS.
+
+---
+
+## Dec 29–30 Phase 24: Hy4.1-Flash Maya-S Upgrade + Waves 14A & 14D Part 2 (`14c941c`, `maya-hy4.exe` `d10a2bffe5db`, `2,282` Kernels `LOCAL:0`)
+
+Upgraded profile **`#2`** from legacy `Hy4-Flash` (`maya-hy4f.exe`) to **`Hy4.1-Flash Uncensored Maya-S`** (`maya-hy4.exe`, `maya-hy4-repo` branch `wave14a-hy4` @ `b949c780`, `2,282 / 2,282` CUDA kernels `LOCAL:0`):
+- **Upstream `v1.2.43 → v1.2.47` Fast-Forward (`8c9921ba`, +72 commits) + Wave 14A (`b2786bb9`):**
+  - Ported PRs `#2352` (M-RoPE vision), `#2382` (slot `pics`), and `#2380/#2381/#2384` (strict CLI/config parsing + fixed upstream `#2381` `--chunk`/`--tp` double-`next()` bug, `G24-03`).
+  - Ported Wave 12B **fused `--ablate` HC kernels (`HY4_ABLATE_FUSE=1`, `0.000000` layer parity)** and **`PolyStrata #1101` exact `O(V)` CPU `top_p`**.
+  - Enabled **`HY4_LEND=1`** (+900 lent VRAM experts → **`8,157 / 20,992` experts in VRAM**, `73–78%` hit), **`HY4_ENGRAM_LRU_MB=256`**, and **`HY4_LANE_WAVE=1`** in `#2` env.
+- **Wave 14D Part 2 Cross-Engine Port (`b949c780`):**
+  - Ported **`maya-repo #1880` Zen-5 AVX-512 bit-exact `Q8_K` activation quantizer** (`MAYA_Q8K_FAST=1` default, `400× memcmp` `0-ULP` exact parity, `+7.4%` IQ2_XXS K=4 T=8 CPU lane microbench, `+3.4%` IQ3_XXS T=32, 100% SHA-256 bit-identical live outputs).
+- **Verified Live `#2` Hy4.1-Flash Results (`--seed 42`, `3.0×` speedup vs Wave 13 `26.2 tok/s`!):**
+  - **Warm Boot:** `23s →` **`17s` (`-26%`)**
+  - **Warm Code:** `26.2 →` **`76.1–78.9 tok/s`** (**`99.0` burst**, **`+201% / 3.0×`** overall, **`+9.8%` paired** from AVX-512 `Q8_K` alone)
+  - **Warm JSON:** `39.4 →` **`72.1–77.7 tok/s`** (**`+97%`**, **`+8.0%` paired**)
+  - **High-Effort Thinking:** `21.2 →` **`38.2–39.8 tok/s`** (**`+88%`**, **`+14.4%` paired**)
+  - **3.6K Warm Prefill:** `598 →` **`1,022 pp/s` (`+71%`)**, smoke `17*23 → 391` PASS.

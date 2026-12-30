@@ -12,10 +12,12 @@ cmake --build build-basalt --target basalt basalt-bench basalt-vision --parallel
 ```
 *(Copy `<BASALT_REPO>/data/draft-vocab/inkling2-dflash2.txt` into your runtime `data/draft-vocab/` folder so Basalt's embedded `DFlash 2` draft shortlist activates automatically on `#4` Unbound v3.1!)*
 
-### Phases 7–16 Runtime Killswitches & Opt-In Flags (All Enabled by Default Unless Noted, `LOCAL:0, STACK:0`)
+### Phases 7–24 Runtime Killswitches & Opt-In Flags (All Enabled by Default Unless Noted, `LOCAL:0, STACK:0`)
 | Env Var / Flag | Default | Role |
 | :--- | :---: | :--- |
-| `--lora <path\|alias>` | *opt-in* | Phase 13–16 load-time PEFT LoRA merge into `dense_i8` in-place (`521 ms`, **`0 MiB` VRAM delta, `0%` speed penalty**; e.g. `--lora <MODELS_DIR>/loras/hermes` on `#26–#28` Swift-Qwen4 or `#22/#24`) |
+| `BASALT_GLIMMER_SVD_HEAD` | `1` | **Phase 24 (`qjet 68596fb`, `89b3a4fbc`):** 512-dir SVD draft LM head screening (`data/draft-vocab/glimmer-basis-512.bin`, `3.4 MiB` disk / `62 MiB` VRAM, `kBins=256 / kKeep=24`) + exact NVFP4 rescore (`KL=0.0`, lifting `#7` to `1,777` st / `359` cv / `254` pr and `#9` to `1,868` st; `0` disables) |
+| `--max-context 524288 --kv int8` | `#5/#6/#11/#12` | **Phase 24 Qwen4 512K INT8 + 2-Branch DFlash2 Fork (`bdd143409`, `d54b10809`):** Higher accuracy & speed than `1M nvfp4_rk` with 2-branch DFlash2 fork + `Tessera #4956` 4-CTA `gdn_prompt` + `Wavecut #1613` QSA pad (`#5` `1,707` st / `668` pr, `#6` `1,701` st / `783` cv) |
+| `--lora <path\|alias>` | *opt-in* | Phase 13–24 load-time PEFT LoRA merge into `dense_i8` in-place (`521 ms`, **`0 MiB` VRAM delta, `0%` speed penalty**; e.g. `--lora <MODELS_DIR>/loras/hermes` on `#5/#6/#11/#12`) |
 | `--kv k8v5` | *opt-in* | Phase 13 lossless/near-lossless 1M all-VRAM KV option (`10.52 GiB` vs `7.09 GiB` `nvfp4_rk`, `1,103` med struct, `24.7K` pp16K) |
 | `BASALT_SOLO_DF2_RULE` | `1` | Phase 13–15 (`#2323`, `G13-02`/`G14-02`/`G15-01`) solo DFlash2 drafting rule (`+8.0%` conv on solo `#24`; `0` disables) |
 | `BASALT_DF2_BLOCK_KEEP` | `0.7` | Phase 15 (`1692f0b80`) `DraftCumAdapt` block keep factor (`#22` `+4.5%` conv on multi-slot and `RULE=0` fallback) |

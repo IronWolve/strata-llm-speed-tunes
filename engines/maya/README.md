@@ -107,3 +107,12 @@ Upgraded live profile **`#3` GLM-5.3-Flash 321B (`strata-maya.exe`, SHA-256 `43e
   - Purged legacy `MAYA_GLM_WIN_PRIO` (`SetThreadPriority(+1)`) from `src/core/glm_fast_path.cu` that starved the CUDA host submission thread on Windows 11.
   - Ported `#1880` AVX-512 `Q8_K` (`400× memcmp` bit-exact), `#630` `MAYA_GLM_ROUTE_ONE`, `#1748` `MAYA_GLM_CPU_DISK_OVERLAP` + `EVICT_USAGE_TIE`, `#960` `MAYA_GLM_DEMOTE=all`/`ADMIT=all`, `#2200` (`30/30` C++ tests), NaN-safe `fclamp.hpp`, and 9 `serve/` PRs (`#2155/#2164/#2154/#2098/#2109/#2143/#1828/#1704/#1956`, `72/72` unit tests PASS; `_CallCloser` preserved; all 10 GLM CUDA files audited barrier-clean).
 - **Verified Clean Idle Live `#3` Results:** **`33.0s` boot**, live 256-tok code jumped **`12.5–13.4 → 17.5` cold (`+30.6%`) / `21.0` warm greedy (`+56.7%` vs W10, `+150%` vs pre-W8 `8.4`!) / `18.6` sampled `top_p=0.95` t/s** (`58.0%` VRAM hit, `92.5%` DFlash2 acc, `0` DSA graph invalidations across `0..128K`, `1,267 MiB` free VRAM, smoke `17*23 → 391` PASS).
+
+---
+
+## Dec 29–30 Phase 24: Wave 14C P0 Fixes, Zero-VRAM `PROMPT_DSA`, State-Keyed Cache & `float4` Combine (`14c941c`, `e41a56404db2`, `3,461` + `5,223` vis Kernels `LOCAL:0`)
+
+- **P0 `#2398` Token-Only `</think>` Close:** Prevents literal `</think>` text emitted inside code/prose from prematurely terminating reasoning mode (verified live).
+- **Lossless `#2071/#2072` & `#2400`:** `hc_update_mix4` 32 KB SMEM (3 CTAs/SM), zero-VRAM external `MAYA_GLM_PROMPT_DSA` scratch (`0` VRAM stolen during prefill), `ev_route` CPU–GPU overlap, compact prefill buffers, and `#2400` state-keyed `GMPCACH3` prompt cache (**`1,279 / 1,375` tokens cached on Turn 2 with `STRATA_GLM_ABLATE` active**). Confirmed `STRATA_GLM_ABLATE` works cleanly with fused HC.
+- **Cross-Engine & Serve:** Ported `Niko1221/Strata #12166` `0-ULP float4` MoE combine, `#2380/#2381/#2384` strict parsing, and `6b2dee31` `/tokenize`.
+- **Verified Live `#3` Results:** **`25s` boot (`-13%` vs W13 `28.9s`)**, `129 pp/s` 1.3K prefill (`0` VRAM stolen), DF2 `97.2%` greedy / `62.6%` sampled acc, `70.8` math peak, `17.5–21.0` @ 40.5 GiB RAM tier (`10.4–15.8` @ 25.2 GiB), smoke `391` & literal `</think>` PASS.
